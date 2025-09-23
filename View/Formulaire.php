@@ -1,24 +1,21 @@
-<!DOCTYPE html>
 <?php
+
+use Model\Justificatif;
+
+require '../Model/Justificatif.php';
+require '../Representation/JustificatifPresenter.php';
+
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $date_debut = $_POST["date_debut"];
-    $date_fin = $_POST["date_Fin"];
+    $j = new Justificatif();
+    $j->nom = $_POST["nom"];
+    $j->prenom = $_POST["Surname"];
+    $j->date_debut = $_POST["date_debut"];
+    $j->date_fin = $_POST["date_Fin"];
 
-    if ($date_debut && $date_fin) {
-        $debut = strtotime($date_debut);
-        $fin = strtotime($date_fin);
+    $presenter = new JustificatifPresenter($j);
+    echo $presenter->messageValidation();
+}?>
 
-        if ($fin < $debut) {
-            echo "<p style='color:red;'>Erreur : la date de fin ne peut pas être antérieure à la date de début.</p>";
-        } else {
-            echo "<p style='color:green;'>Formulaire soumis avec succès.</p>";
-            // Ici tu peux continuer le traitement (enregistrement, envoi, etc.)
-        }
-    } else {
-        echo "<p style='color:red;'>Veuillez remplir les deux dates.</p>";
-    }
-}
-?>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -27,15 +24,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <body>
 
 <h1> Justificatif d'absence </h1>
-<form method="POST" action="" onsubmit="return verifierDates()">
+<form method="POST" action="" onsubmit="">
     <label> Nom : <input type="text" name="nom">
     </label>
     <br><br>
     <label> Prenom : <input type="text" name="Surname">
     </label>
-    <br><br>
-    <label>Date de naissance :</label>
-    <input type="date" id="date_naissance" name="date_naissance">
     <br><br>
     <label>Date de début :</label>
     <input type="date" id="date_debut" name="date_debut">
@@ -43,22 +37,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <label>Date de fin :</label>
     <input type="date" id="date_Fin" name="date_Fin">
     <br><br>
-    <label>FORMATION :
-        <select name="formation">
-            <option value="Licence">Licence</option>
-            <option value="Master">Master</option>
-            <option value="Doctorat">Doctorat</option>
-        </select>
-    </label>
-    <br><br>
-
-    <label>MOTIF :
-        <select name="motif">
-            <option value="Maladie">Maladie</option>
-            <option value="Rendez-vous">Rendez-vous</option>
-            <option value="Autre">Autre</option>
-        </select>
-    </label>
     <br><br>
 
     <label>COMMENTAIRE :
@@ -70,6 +48,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         <input type="file" name="fichier">
     </label>
     <br><br>
+    <input type="submit" name="valider">
 
 </form>
 
