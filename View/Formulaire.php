@@ -3,7 +3,10 @@
 use Model\Justificatif;
 
 require '../Model/Justificatif.php';
+require '../Model/Bdd.php';
 require '../Representation/JustificatifPresenter.php';
+
+$message = ''; // Initialisation
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $j = new Justificatif();
@@ -11,10 +14,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $j->prenom = $_POST["Surname"];
     $j->date_debut = $_POST["date_debut"];
     $j->date_fin = $_POST["date_Fin"];
-
     $presenter = new JustificatifPresenter($j);
-    echo $presenter->messageValidation();
-}?>
+    $error = $presenter->messageValidation();
+    $bdd=new Bdd();
+
+} ?>
 
 <html lang="en">
 <head>
@@ -24,6 +28,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <body>
 
 <h1> Justificatif d'absence </h1>
+<?php if (!empty($error)) { ?>
+    <ul style="color:red;">
+        <?php foreach ($error as $e) { ?>
+            <li><?= htmlspecialchars($e) ?></li>
+        <?php } ?>
+    </ul>
+<?php } ?>
 <form method="POST" action="" onsubmit="">
     <label> Nom : <input type="text" name="nom">
     </label>
@@ -51,8 +62,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <input type="submit" name="valider">
 
 </form>
-
-
 </body>
 </html>
 <style>
@@ -74,7 +83,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         background-color: #ffffff;
         padding: 30px;
         border-radius: 10px;
-        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     }
 
     label {
