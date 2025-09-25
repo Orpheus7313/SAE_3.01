@@ -10,58 +10,70 @@ $message = ''; // Initialisation
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $j = new Justificatif();
-    $j->nom = $_POST["nom"];
+    $j->nom = $_POST["name"];
     $j->prenom = $_POST["Surname"];
     $j->date_debut = $_POST["date_debut"];
     $j->date_fin = $_POST["date_Fin"];
     $presenter = new JustificatifPresenter($j);
     $error = $presenter->messageValidation();
-    $bdd=new Bdd();
+    $bdd = new Bdd();
 
 } ?>
 
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Justificatif étudiant</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portail Étudiant</title>
+    <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-
-<h1> Justificatif d'absence </h1>
-<?php if (!empty($error)) { ?>
-    <ul style="color:red;">
-        <?php foreach ($error as $e) { ?>
-            <li><?= htmlspecialchars($e) ?></li>
-        <?php } ?>
+<nav class="navbar">
+    <img src="images/logo-uphf.png" alt="Logo UPHF" class="logo">
+    <ul>
+        <li >Accueil</li>
+        <li class="active">Dépôt justificatif</li>
+        <li>Historique absence</li>
+        <li>Connexion</li>
     </ul>
-<?php } ?>
-<form method="POST" action="" onsubmit="">
-    <label> Nom : <input type="text" name="nom">
-    </label>
-    <br><br>
-    <label> Prenom : <input type="text" name="Surname">
-    </label>
-    <br><br>
-    <label>Date de début :</label>
-    <input type="date" id="date_debut" name="date_debut">
-    <br><br>
-    <label>Date de fin :</label>
-    <input type="date" id="date_Fin" name="date_Fin">
-    <br><br>
-    <br><br>
+</nav>
 
-    <label>COMMENTAIRE :
-        <textarea name="commentaire" rows="4" cols="50"></textarea>
-    </label>
-    <br><br>
+<main >
+    <section class="reglement">
+        <h1>Justificatif d'absence</h1>
+        <form method="POST" action="" onsubmit="return validateForm()">
+            <label> Nom : <input type="text" name="name" id="name">
+            </label>
+            <span style="color: red" id="nameError" class="error"></span><br>
+            <br><br>
+            <label> Prenom : <input type="text" name="Surname" id="surname">
+                <span style="color: red" id="surnameError" class="error"></span>
+            </label>
+            <br><br>
+            <label>Date de début :</label>
+            <input type="date" id="date_debut" name="date_debut">
+            <span></span>
+            <br><br>
+            <label>Date de fin :</label>
+            <input type="date" id="date_Fin" name="date_Fin">
+            <br><br>
+            <br><br>
 
-    <label>PIÈCE JOINTE :
-        <input type="file" name="fichier">
-    </label>
-    <br><br>
-    <input type="submit" name="valider">
+            <label>COMMENTAIRE :
+                <textarea name="commentaire" rows="4" cols="50"></textarea>
+            </label>
+            <br><br>
 
-</form>
+            <label>PIÈCE JOINTE :
+                <input type="file" name="fichier">
+            </label>
+            <br><br>
+            <input type="submit" name="valider">
+
+        </form>
+    </section>
+</main>
+
 </body>
 </html>
 <style>
@@ -100,7 +112,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         width: 100%;
         padding: 10px;
         margin-top: 5px;
-        margin-bottom: 20px;
         border: 1px solid #ccc;
         border-radius: 5px;
         box-sizing: border-box;
@@ -129,3 +140,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         font-size: 16px;
     }
 </style>
+<script src="../Check.js"></script>
+

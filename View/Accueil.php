@@ -1,42 +1,38 @@
-<?php
-session_start();
-?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <title>Barre d'accueil</title>
-    <style>
-        body {
-            margin: 0;
-            font-family: Arial, sans-serif;
-        }
-
-        .navbar {
-            background-color: #333;
-            overflow: hidden;
-        }
-
-        .navbar a {
-            float: left;
-            display: block;
-            color: white;
-            text-align: center;
-            padding: 14px 20px;
-            text-decoration: none;
-        }
-
-        .navbar a:hover {
-            background-color: #575757;
-        }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portail Étudiant</title>
+    <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 
-<div class="navbar">
-    <a href="../View/Formulaire.php">Absence</a>
+<nav class="navbar">
+    <img src="images/logo-uphf.png" alt="Logo UPHF" class="logo">
+    <ul>
+        <li class="active">Accueil</li>
+        <li>Dépôt justificatif</li>
+        <li>Historique absence</li>
+        <li>Connexion</li>
+    </ul>
+</nav>
 
-</div>
+<main class="container">
+    <h1>Bienvenue XXXXXXX sur votre page d'accueil</h1>
+
+    <div class="actions">
+        <button>Déposer un justificatif</button>
+        <button>Voir mon historique</button>
+    </div>
+
+    <section class="reglement">
+        <h2>Rappel du règlement concernant l'assiduité et les absences</h2>
+        <p>
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+        </p>
+    </section>
+</main>
 
 </body>
 </html>
