@@ -13,7 +13,7 @@ body {
 
 /* Barre de navigation */
 .navbar {
-    background-color: #003366;
+    background-color: #004766;
     padding: 10px 20px;
     display: flex;
     flex-wrap: wrap;
@@ -33,7 +33,7 @@ body {
     gap: 15px;
 }
 
-.navbar li {
+.navbar a {
     color: white;
     padding: 10px 15px;
     cursor: pointer;
@@ -41,7 +41,8 @@ body {
     transition: background-color 0.3s;
 }
 
-.navbar .active,
+
+
 .navbar li:hover {
     background-color: #0055a5;
 }
@@ -54,11 +55,12 @@ body {
     padding: 20px;
     background-color: white;
     border-radius: 10px;
-    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
 h1 {
-    text-align: center;
+    display: flex;
+    justify-content: center;
     color: #2c3e50;
     margin-bottom: 20px;
 }
@@ -72,6 +74,10 @@ h1 {
     margin-bottom: 30px;
 }
 
+img {
+    display: flex;
+}
+
 button {
     background-color: #3498db;
     color: white;
@@ -83,21 +89,37 @@ button {
     transition: background-color 0.3s;
 }
 
-button:hover {
-    background-color: #2980b9;
+.btn {
+    color: #fbfbfb;
+    padding: 10px 20px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-weight: bold;
+    display: inline-block;
+    transition: background-color 0.3s ease;
 }
+
 
 /* Bloc règlement */
 .reglement {
+    display: flex;
+    flex-direction: column;
     padding: 20px;
     border-radius: 5px;
-
+    background-color: lightgrey;
 }
-
 .reglement h2 {
-    margin-bottom: 10px;
-    color: #34495e;
+    color: black;
+    display: flex;
 }
+.navbar .active {
+        background-color: grey;
+    font-weight: bold;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    border-bottom: 3px solid #fff;
+}
+
+
 
 /* Responsive */
 @media screen and (max-width: 768px) {

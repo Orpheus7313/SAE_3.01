@@ -9,27 +9,23 @@
 <body>
 
 <nav class="navbar">
-    <img src="images/logo-uphf.png" alt="Logo UPHF" class="logo">
+    <img src="../images/UPHF_logo.svg (1).png" alt="Logo UPHF" class="logo" id="photo">
     <ul>
-        <li class="active">Accueil</li>
-        <li>Dépôt justificatif</li>
-        <li>Historique absence</li>
-        <li>Connexion</li>
+        <li class="active"><a href="../View/Accueil.php" class="btn">Accueil</a></li>
+        <li><a href="../View/Formulaire.php" class="btn">Dépôt justificatif</a></li>
+        <li><a href="historique.html" class="btn">Historique d'absence</a></li>
+        <li><a href="connexion.html" class="btn">Connexion</a></li>
     </ul>
 </nav>
 
 <main class="container">
     <h1>Bienvenue XXXXXXX sur votre page d'accueil</h1>
 
-    <div class="actions">
-        <button>Déposer un justificatif</button>
-        <button>Voir mon historique</button>
-    </div>
-
     <section class="reglement">
-        <h2>Rappel du règlement concernant l'assiduité et les absences</h2>
+        <h2>Rappel du règlement concernant l'assiduité et les absences :</h2>
         <p>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
+            dolore magna aliqua.
         </p>
     </section>
 </main>

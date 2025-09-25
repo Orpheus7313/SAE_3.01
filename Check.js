@@ -2,6 +2,8 @@ function validateForm() {
     let valid = true;
 
     const name = document.getElementById("name").value.trim();
+    const dateDebutStr = document.getElementById("date_debut").value;
+    const dateFinStr = document.getElementById("date_Fin").value;
     const surname = document.getElementById("surname").value.trim();
     const nameRegex = /^[a-zA-ZÀ-ÿ\- ]+$/;
 
@@ -26,6 +28,25 @@ function validateForm() {
     } else {
         document.getElementById("surnameError").textContent = "";
     }
+    if (!dateDebutStr) {
+        document.getElementById("dateError").textContent = "Saisir le début de votre absence";
+        valid = false;
+    } else if (!dateFinStr) {
+        document.getElementById("dateError1").textContent = "Saisir la fin de votre absence";
+        valid = false;
+    } else {
+        const dateDebut = new Date(dateDebutStr);
+        const dateFin = new Date(dateFinStr);
+
+        if (dateFin < dateDebut) {
+            document.getElementById("dateError").textContent = "La date de fin ne peut pas être antérieure à la date de début";
+            valid = false;
+        } else {
+            document.getElementById("dateError").textContent = "";
+            document.getElementById("dateError1").textContent = "";
+        }
+    }
+
 
     return valid;
 }
