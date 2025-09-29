@@ -1,52 +1,32 @@
-function validateForm() {
-    let valid = true;
 
-    const name = document.getElementById("name").value.trim();
-    const dateDebutStr = document.getElementById("date_debut").value;
-    const dateFinStr = document.getElementById("date_Fin").value;
-    const surname = document.getElementById("surname").value.trim();
-    const nameRegex = /^[a-zA-ZÀ-ÿ\- ]+$/;
+document.getElementById('absence-form').addEventListener('submit', function(e) {
+    e.preventDefault();
 
-    // Validation du nom
-    if (!name) {
-        document.getElementById("nameError").textContent = "Vous devez saisir un nom.";
-        valid = false;
-    } else if (!nameRegex.test(name)) {
-        document.getElementById("nameError").textContent = "Nom saisi invalide.";
-        valid = false;
-    } else {
-        document.getElementById("nameError").textContent = "";
+    // Basic validation
+    const startDate = document.getElementById('start-date').value;
+    const endDate = document.getElementById('end-date').value;
+    const motif = document.getElementById('motif').value;
+
+    if (!startDate || !endDate || !motif) {
+        alert('Veuillez remplir tous les champs obligatoires.');
+        return;
     }
 
-    // Validation du prénom
-    if (!surname) {
-        document.getElementById("surnameError").textContent = "Vous devez saisir un prénom.";
-        valid = false;
-    } else if (!nameRegex.test(surname)) {
-        document.getElementById("surnameError").textContent = "Prénom saisi invalide.";
-        valid = false;
-    } else {
-        document.getElementById("surnameError").textContent = "";
-    }
-    if (!dateDebutStr) {
-        document.getElementById("dateError").textContent = "Saisir le début de votre absence";
-        valid = false;
-    } else if (!dateFinStr) {
-        document.getElementById("dateError1").textContent = "Saisir la fin de votre absence";
-        valid = false;
-    } else {
-        const dateDebut = new Date(dateDebutStr);
-        const dateFin = new Date(dateFinStr);
-
-        if (dateFin < dateDebut) {
-            document.getElementById("dateError").textContent = "La date de fin ne peut pas être antérieure à la date de début";
-            valid = false;
-        } else {
-            document.getElementById("dateError").textContent = "";
-            document.getElementById("dateError1").textContent = "";
-        }
+    if (new Date(startDate) > new Date(endDate)) {
+        alert('La date de fin doit être postérieure à la date de début.');
+        return;
     }
 
+    alert('Votre justificatif d\'absence a été envoyé avec succès !');
 
-    return valid;
+    // Redirect to history page
+    setTimeout(() => {
+        window.location.href = '../php/accueil.php';
+    }, 1000);
+});
+function resetForm() {
+    if (confirm('Êtes-vous sûr de vouloir annuler ? Toutes les données saisies seront perdues.')) {
+        document.getElementById('absence-form').reset();
+        document.getElementById('uploaded-files').textContent = 'Pièces ajoutées : .....pdf';
+    }
 }
