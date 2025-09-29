@@ -1,14 +1,19 @@
 <?php
-class Bdd {
-    private $host = "localhost";
+
+class Bdd
+{
+    private $host = "node2.liruz.fr";
+
+    private $port = 5436;
     private $dbname = "postgres";
-    private $username = "postgres";
-    private $password = "matt";
+    private $username = "sae";
+    private $password = "p8BX6WniH2@@@n6U&!5";
     private $conn;
 
-    public function __construct() {
+    public function __construct()
+    {
         try {
-            $dsn = "pgsql:host={$this->host};dbname={$this->dbname}";
+            $dsn = "pgsql:host={$this->host};port={$this->port};dbname={$this->dbname}";
             $this->conn = new PDO($dsn, $this->username, $this->password);
             $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
@@ -21,8 +26,10 @@ class Bdd {
         }
     }
 
-    public function getConnection() {
+    public function getConnection()
+    {
         return $this->conn;
     }
 }
+
 ?>
