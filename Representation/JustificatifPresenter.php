@@ -9,7 +9,4 @@ class JustificatifPresenter
         $this->justificatif = $justificatif;
     }
 
-    public function messageValidation()
-    {
-        return $this->justificatif->valider();
-}}
+}

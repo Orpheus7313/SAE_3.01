@@ -15,7 +15,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $j->date_debut = $_POST["date_debut"];
     $j->date_fin = $_POST["date_Fin"];
     $presenter = new JustificatifPresenter($j);
-    $error = $presenter->messageValidation();
     $bdd = new Bdd();
 
 } ?>
