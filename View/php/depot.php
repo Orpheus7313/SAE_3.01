@@ -2,9 +2,9 @@
 
 use Model\Justificatif;
 
-require '../Model/Justificatif.php';
-require '../Model/Bdd.php';
-require '../Representation/JustificatifPresenter.php';
+require '../../Model/Justificatif.php';
+require '../../Model/Bdd.php';
+require '../../Representation/JustificatifPresenter.php';
 
 $message = ''; // Initialisation
 
@@ -25,13 +25,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portail Étudiant</title>
-    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
 <nav class="navbar">
-    <img src="../images/UPHF_logo.svg (1).png" alt="Logo UPHF" class="logo">
+    <img src="../../images/UPHF_logo.svg%20(1).png" alt="Logo UPHF" class="logo">
     <ul>
-        <li><a href="../View/Accueil.php" class="btn">Accueil </a></li>
+        <li><a href="accueil.php" class="btn">Accueil </a></li>
         <li class="active"><a class="btn">Dépôt justificatif</a></li>
         <li><a class="btn">Historique d'absence</a></li>
         <li><a class="btn">Connexion</a></li>
@@ -80,5 +80,5 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 </body>
 </html>
-<script src="../Check.js"></script>
+<script src="../js/Check.js"></script>
 
