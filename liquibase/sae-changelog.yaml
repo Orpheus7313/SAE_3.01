@@ -1,0 +1,81 @@
+databaseChangeLog:
+- changeSet:
+    id: 1759156675393-1
+    author: macos (generated)
+    changes:
+    - createTable:
+        columns:
+        - column:
+            name: nom
+            type: VARCHAR(50)
+        - column:
+            name: prenom
+            type: VARCHAR(50)
+        - column:
+            name: prenom2
+            type: VARCHAR(50)
+        - column:
+            name: date_naissance
+            type: date
+        - column:
+            name: identifiant
+            type: INTEGER
+        - column:
+            name: diplomes
+            type: VARCHAR(100)
+        - column:
+            name: composante
+            type: VARCHAR(50)
+        - column:
+            name: public
+            type: VARCHAR(10)
+        - column:
+            name: date_absence
+            type: date
+        - column:
+            name: heure
+            type: time(6) WITHOUT TIME ZONE
+        - column:
+            name: duree
+            type: INTERVAL(49, 6)(49, 6)
+        - column:
+            name: type
+            type: VARCHAR(10)
+        - column:
+            name: matiere
+            type: VARCHAR(200)
+        - column:
+            name: identifiant_matiere
+            type: INTEGER
+        - column:
+            name: enseignement
+            type: VARCHAR(200)
+        - column:
+            name: identifiant_enseignement
+            type: VARCHAR(20)
+        - column:
+            name: statut_absence
+            type: VARCHAR(20)
+        - column:
+            name: justification
+            type: VARCHAR(50)
+        - column:
+            name: motif_absence
+            type: VARCHAR(200)
+        - column:
+            name: commentaire
+            type: VARCHAR(200)
+        - column:
+            name: groupes
+            type: VARCHAR(50)
+        - column:
+            name: salles
+            type: VARCHAR(50)
+        - column:
+            name: profs
+            type: VARCHAR(100)
+        - column:
+            name: controle
+            type: VARCHAR(10)
+        tableName: absences
+
