@@ -15,7 +15,7 @@
         <a href="../php/accueil.php" class="nav-tab">Accueil</a>
         <a href="../php/depot.php" class="nav-tab active">Dépôt justificatif</a>
         <a href="../php/historique.php" class="nav-tab">Historique d'absence</a>
-        <a href="#" class="nav-tab">Connexion</a>
+        <a href="../php/connexion.php" class="nav-tab">Connexion</a>
     </nav>
 </header>
 
@@ -55,7 +55,7 @@
         </div>
 
         <div class="file-upload-section">
-            <input type="file" id="file-upload" name="file-upload" style="display: none;" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple>
+            <input type="file" id="file-upload" name="file-upload" style="display: none;" multiple>
             <label for="file-upload" class="file-upload-btn">Ajouter une pièce jointe</label>
             <div class="uploaded-files" id="uploaded-files">
                 Pièces ajoutées : .....pdf
