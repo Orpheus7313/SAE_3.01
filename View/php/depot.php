@@ -55,7 +55,7 @@
         </div>
 
         <div class="file-upload-section">
-            <input type="file" id="file-upload" name="file-upload" style="display: none;" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple>
+            <input type="file" id="file-upload" name="file-upload" style="display: none;" multiple>
             <label for="file-upload" class="file-upload-btn">Ajouter une pièce jointe</label>
             <div class="uploaded-files" id="uploaded-files">
                 Pièces ajoutées : .....pdf
