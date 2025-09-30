@@ -4,13 +4,16 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="a0bf9561-d9e8-44ca-9901-e68595df835d" name="Changes" comment="fix(all) : logo + nav bar">
+    <list default="true" id="a0bf9561-d9e8-44ca-9901-e68595df835d" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/dataSources.local.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources.local.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources/bc979ffa-8061-441f-869b-37811562bbbd.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/bc979ffa-8061-441f-869b-37811562bbbd.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dataSources/bc979ffa-8061-441f-869b-37811562bbbd/storage_v2/_src_/database/postgres.edMnLQ/schema/public.abK9xQ.meta" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dataSources/bc979ffa-8061-441f-869b-37811562bbbd/storage_v2/_src_/database/postgres.edMnLQ/schema/public.abK9xQ.meta" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Model/Bdd.php" beforeDir="false" afterPath="$PROJECT_DIR$/Model/Bdd.php" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/View/php/depot.php" beforeDir="false" afterPath="$PROJECT_DIR$/View/php/depot.php" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/liquibase/liquibase.advanced.flowfile.yaml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/liquibase/liquibase.checks-package.yaml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/liquibase/liquibase.endstage.flow" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/liquibase/liquibase.flowfile.yaml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/liquibase/liquibase.flowvariables.yaml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/liquibase/liquibase.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/liquibase/sae-changelog.yaml" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -21,11 +24,6 @@
     <execution />
   </component>
   <component name="Git.Settings">
-    <option name="RECENT_BRANCH_BY_REPOSITORY">
-      <map>
-        <entry key="$PROJECT_DIR$" value="Develop" />
-      </map>
-    </option>
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
   <component name="GitHubPullRequestSearchHistory">{
@@ -40,7 +38,7 @@
     &quot;accountId&quot;: &quot;d0830be3-f602-4c15-89db-b6db89c64387&quot;
   }
 }</component>
-  <component name="PhpWorkspaceProjectConfiguration" interpreter_name="PHP" />
+  <component name="PhpWorkspaceProjectConfiguration" interpreter_name="/opt/homebrew/Cellar/php/8.4.12/bin/php" />
   <component name="ProjectColorInfo">{
   &quot;associatedIndex&quot;: 4
 }</component>
@@ -81,19 +79,8 @@
       <option name="presentableId" value="Default" />
       <updated>1759221841004</updated>
       <workItem from="1759221843020" duration="165000" />
-      <workItem from="1759222021709" duration="4757000" />
-      <workItem from="1759227527013" duration="684000" />
-      <workItem from="1759239765817" duration="2090000" />
+      <workItem from="1759222021709" duration="2914000" />
     </task>
-    <task id="LOCAL-00001" summary="fix(all) : logo + nav bar">
-      <option name="closed" value="true" />
-      <created>1759225924082</created>
-      <option name="number" value="00001" />
-      <option name="presentableId" value="LOCAL-00001" />
-      <option name="project" value="LOCAL" />
-      <updated>1759225924082</updated>
-    </task>
-    <option name="localTasksCounter" value="2" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -109,9 +96,5 @@
         </entry>
       </map>
     </option>
-  </component>
-  <component name="VcsManagerConfiguration">
-    <MESSAGE value="fix(all) : logo + nav bar" />
-    <option name="LAST_COMMIT_MESSAGE" value="fix(all) : logo + nav bar" />
   </component>
 </project>
