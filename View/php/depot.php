@@ -22,7 +22,7 @@
 <main class="main-content">
     <h1 class="page-title">Justificatif d'absence</h1>
 
-    <form id="absence-form">
+    <form id="absence-form" enctype="multipart/form-data" method="post" action="upload_justificatif.php">
         <div class="form-group">
             <label for="start-date" class="form-label">Date et heure de début de l'absence :</label>
             <div class="datetime-input">
