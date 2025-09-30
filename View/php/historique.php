@@ -9,11 +9,7 @@
 <body>
 <header class="header">
     <div class="logo-section">
-        <div class="logo">🎓</div>
-        <div>
-            <div class="university-name">Université Polytechnique</div>
-            <div class="university-subtitle">HAUTS-DE-FRANCE</div>
-        </div>
+        <img src="../../images/UPHF_logo.svg (1).png" width="100" alt="logo UPHF">
     </div>
     <nav class="nav-tabs">
         <a href="../php/accueil.php" class="nav-tab">Accueil</a>
