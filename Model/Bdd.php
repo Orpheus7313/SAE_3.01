@@ -17,7 +17,6 @@ class Bdd
             $this->conn = new PDO($dsn, $this->username, $this->password);
             $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-            // ✅ Vérification de la connexion
             if ($this->conn) {
                 echo "Connexion réussie à la base de données.";
             }
