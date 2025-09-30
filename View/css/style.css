@@ -16,6 +16,7 @@ body {
     padding: 0;
     display: flex;
     align-items: center;
+    justify-content: center;
 }
 
 .logo-section {
@@ -24,19 +25,6 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
-}
-
-.logo {
-    width: 40px;
-    height: 40px;
-    background-color: #5a9fd4;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    color: white;
-    font-size: 18px;
 }
 
 .university-name {
@@ -55,6 +43,8 @@ body {
 .nav-tabs {
     display: flex;
     flex: 1;
+    justify-content: center;
+    padding-right: 150px;
 }
 
 .nav-tab {
@@ -317,6 +307,7 @@ body {
     text-align: center;
     font-weight: 500;
 }
+
 .User
 
 .controle-oui {
@@ -467,4 +458,3 @@ body {
         width: 100%;
     }
 }
-    
