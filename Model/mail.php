@@ -18,6 +18,7 @@ $to  = 'eleve@example.com';
 $subject = "Enregistrement de l'absence confirmée";
 
 // Message
+// htmlspecialchars = sécurité dans le mail
 $message = '
      <html>
       <head>
