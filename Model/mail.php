@@ -13,13 +13,13 @@ $message = '
       </head>
       <body>
        <p>Voici un récapitulatif de votre justificatif d\'absence : </p>
-       <p> Nom : <?php echo $_POST['nom']; ?></p> </br>
-       <p> Prénom : <?php echo $_POST['prenom']; ?></p> </br>
-       <p> Date de début : <?php echo $_POST['dbdébut']; ?></p> </br>
-       <p> Date de fin : <?php echo $_POST['dbfin']; ?></p> </br>
-       <p> Motif : <?php echo $_POST['motif']; ?></p> </br>
-       <p> Commentaire : <?php echo $_POST['commentaire']; ?></p> </br>
-       <p> Pièce justificative : <?php echo $_POST['piecejustificative']; ?></p> </br>
+       <p> Nom : <?php echo $_POST['$nom']; ?> </p> </br>
+       <p> Prénom : <?php echo $_POST['$prenom']; ?></p> </br>
+       <p> Date de début : <?php echo $_POST['$date_debut']; ?></p> </br>
+       <p> Date de fin : <?php echo $_POST['$date_fin']; ?></p> </br>
+       <p> Motif : <?php echo $_POST['$motif']; ?></p> </br>
+       <p> Commentaire : <?php echo $_POST['$commentaire']; ?></p> </br>
+       <p> Pièce justificative : <?php echo $_POST['$piecejustificative']; ?></p> </br>
       </body>
      </html>
      ';
