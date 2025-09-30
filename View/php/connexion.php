@@ -23,19 +23,29 @@
 <main class="main-content">
     <section class="connexion-section">
 
-        <div class="form-group">
-            <label for="identifiant" class="form-connexion">identifiant</label>
-            <textarea id="identifiant" name="identifiant" class="form-textarea" placeholder="Entrez votre identifiant"></textarea>
-        </div>
-
-        <div class="form-group">
-            <label for="Password" class="form-connexion">Password</label>
-            <textarea id="Password" name="Password" class="form-textarea" placeholder="Entrez votre mot de passe"></textarea>
+        <div class="fr-password">
+            <label class="fr-password__label fr-label" for="password-connexion-input">
+                Mot de passe
+            </label>
+            <div class="fr-input-wrap">
+                <input class="fr-password__input fr-input" autocapitalize="off" autocorrect="off" aria-describedby="password-connexion-input-messages" aria-required="true" name="password" autocomplete="current-password" id="password-connexion-input" type="password">
+            </div>
+            <div class="fr-messages-group" id="password-connexion-input-messages" aria-live="polite">
+            </div>
+            <div class="fr-password__checkbox fr-checkbox-group fr-checkbox-group--sm">
+                <input aria-label="Afficher le mot de passe" id="password-connexion-show" type="checkbox">
+                <label class="fr--password__checkbox fr-label" for="password-connexion-show">
+                    Afficher
+                </label>
+            </div>
+            <p>
+                <a href="https://sesame.uphf.fr/identifiants.html" class="fr-link">Mot de passe oublié ?</a>
+            </p>
         </div>
         <div class="mdc-text-field-helper-line caps-warn">
             <div
                 class="mdc-text-field-helper-text mdc-text-field-helper-text--persistent mdc-text-field-helper-text--validation-msg text-danger">
-                <span>La touche Verr Maj est activée !</span>
+                <span>La touche Verr Maj est activée !</span> //ajouter css span
             </div>
         </div>
     </section>
