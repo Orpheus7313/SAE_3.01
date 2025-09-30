@@ -15,7 +15,7 @@
         <a href="../php/accueil.php" class="nav-tab">Accueil</a>
         <a href="../php/depot.php" class="nav-tab active">Dépôt justificatif</a>
         <a href="../php/historique.php" class="nav-tab">Historique d'absence</a>
-        <a href="#" class="nav-tab">Connexion</a>
+        <a href="../php/connexion.php" class="nav-tab">Connexion</a>
     </nav>
 </header>
 
