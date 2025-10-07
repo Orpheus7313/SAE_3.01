@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Justificatif d'absence - Université Polytechnique</title>
-    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/depotForm.css">
 </head>
 <body>
 <header class="header">
@@ -23,18 +24,14 @@
     <h1 class="page-title">Justificatif d'absence</h1>
 
     <form id="absence-form" enctype="multipart/form-data" method="post" action="upload_justificatif.php">
-        <div class="form-group">
+        <div class="datetime-input">
             <label for="start-date" class="form-label">Date et heure de début de l'absence :</label>
-            <div class="datetime-input">
-                <input type="datetime-local" id="start-date" name="start-date" class="form-input" required>
-            </div>
+            <input type="datetime-local" id="start-date" name="start-date" class="form-input" required>
         </div>
 
-        <div class="form-group">
+        <div class="datetime-input">
             <label for="end-date" class="form-label">Date et heure de fin de l'absence :</label>
-            <div class="datetime-input">
                 <input type="datetime-local" id="end-date" name="end-date" class="form-input" required>
-            </div>
         </div>
 
         <div class="form-group">
