@@ -15,7 +15,7 @@
                 <p>connecter vous </p>
             </div>
 
-            <form class="login-form" action="../../Representation/JustificatifPresenter.php/" method="post">
+            <form class="login-form" action="../../Representation/JustificatifPresenter.php" method="post">
                 <div class="form-group">
                     <label for="username">Username</label>
                     <input value="matt"

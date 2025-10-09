@@ -6,7 +6,7 @@ $bdd = new Bdd();
 $account = new account($bdd->getConnection());
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    include '../Representation/login.php';
+   include '../Representation/login.php';
 } else {
     header('Location: ../View/connexion.php');
     exit;

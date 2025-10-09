@@ -9,9 +9,9 @@ class account {
     public function verify($user, $password) {
         $stmt = $this->pdo->prepare("SELECT * FROM compte WHERE nom_utilisateur = :user");
         $stmt->execute(['user' => $user]); // ✅
-        $user = $stmt->fetch();
+        $userData = $stmt->fetch();
 
-        if ($user && password_verify($password, $user['mot_de_passe_hash'])) {
+        if ($userData && password_verify($password, $userData['mot_de_passe_hash'])) {
             return $user;
         }
         return false;
