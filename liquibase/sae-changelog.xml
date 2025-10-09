@@ -28,4 +28,124 @@
             <column name="controle" type="VARCHAR(10)"/>
         </createTable>
     </changeSet>
+
+    <!-- Table Matiere -->
+    <changeSet id="1" author="moi">
+        <createTable tableName="Matiere">
+            <column name="idMatiere" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" />
+            </column>
+            <column name="nom" type="TEXT"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Table Enseignant -->
+    <changeSet id="2" author="moi">
+        <createTable tableName="Enseignant">
+            <column name="idEnseignant" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" />
+            </column>
+            <column name="nom" type="TEXT"/>
+            <column name="prenom" type="TEXT"/>
+            <column name="ResponsablePedago" type="BOOLEAN"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Table Etudiant -->
+    <changeSet id="3" author="moi">
+        <createTable tableName="Etudiant">
+            <column name="idEtu" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" />
+            </column>
+            <column name="nom" type="TEXT"/>
+            <column name="prenom" type="TEXT"/>
+            <column name="dn" type="DATE"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Table Cours -->
+    <changeSet id="4" author="moi">
+        <createTable tableName="Cours">
+            <column name="idCours" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" />
+            </column>
+            <column name="dnDebut" type="TIMESTAMP"/>
+            <column name="dnFin" type="TIMESTAMP"/>
+            <column name="controle" type="BOOLEAN"/>
+            <column name="idMatiere" type="INT"/>
+            <column name="idEnseignant" type="INT"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Clés étrangères Cours -->
+    <changeSet id="4b" author="moi">
+        <addForeignKeyConstraint
+                baseTableName="Cours"
+                baseColumnNames="idMatiere"
+                referencedTableName="Matiere"
+                referencedColumnNames="idMatiere"
+                constraintName="fk_cours_matiere"/>
+        <addForeignKeyConstraint
+                baseTableName="Cours"
+                baseColumnNames="idEnseignant"
+                referencedTableName="Enseignant"
+                referencedColumnNames="idEnseignant"
+                constraintName="fk_cours_enseignant"/>
+    </changeSet>
+
+    <!-- Table Absence -->
+    <changeSet id="5" author="moi">
+        <createTable tableName="Absence">
+            <column name="idAbsence" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" />
+            </column>
+            <column name="absencePresence" type="TEXT"/>
+            <column name="idEtu" type="INT"/>
+            <column name="idCours" type="INT"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Clés étrangères Absence -->
+    <changeSet id="5b" author="moi">
+        <addForeignKeyConstraint
+                baseTableName="Absence"
+                baseColumnNames="idEtu"
+                referencedTableName="Etudiant"
+                referencedColumnNames="idEtu"
+                constraintName="fk_absence_etudiant"/>
+        <addForeignKeyConstraint
+                baseTableName="Absence"
+                baseColumnNames="idCours"
+                referencedTableName="Cours"
+                referencedColumnNames="idCours"
+                constraintName="fk_absence_cours"/>
+    </changeSet>
+
+    <!-- Table Justificatif -->
+    <changeSet id="6" author="moi">
+        <createTable tableName="Justificatif">
+            <column name="idJustificatif" type="SERIAL" autoIncrement="true">
+                <constraints primaryKey="true" />
+            </column>
+            <column name="idAbsence" type="INT"/>
+            <column name="dnDebut" type="TIMESTAMP"/>
+            <column name="dnFin" type="TIMESTAMP"/>
+            <column name="motif" type="TEXT"/>
+            <column name="commentaire" type="TEXT"/>
+            <column name="nomJustificatif" type="TEXT"/>
+            <column name="adresseJustificatif" type="TEXT"/>
+            <column name="etat" type="TEXT"/>
+        </createTable>
+    </changeSet>
+
+    <!-- Clé étrangère Justificatif -->
+    <changeSet id="6b" author="moi">
+        <addForeignKeyConstraint
+                baseTableName="Justificatif"
+                baseColumnNames="idAbsence"
+                referencedTableName="Absence"
+                referencedColumnNames="idAbsence"
+                constraintName="fk_justificatif_absence"/>
+    </changeSet>
+
 </databaseChangeLog>
