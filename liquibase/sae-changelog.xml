@@ -22,7 +22,7 @@
     <!-- Table: User -->
     <!-- ========================= -->
     <changeSet id="1" author="matteu">
-        <createTable tableName="User">
+        <createTable tableName="users">
             <column name="id_user" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
@@ -45,7 +45,7 @@
     <!-- Table: Matiere -->
     <!-- ========================= -->
     <changeSet id="2" author="matteu">
-        <createTable tableName="Matiere">
+        <createTable tableName="matieres">
             <column name="id_matiere" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
@@ -59,7 +59,7 @@
     <!-- Table: Cours -->
     <!-- ========================= -->
     <changeSet id="3" author="matteu">
-        <createTable tableName="Cours">
+        <createTable tableName="cours">
             <column name="id_cours" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
@@ -71,16 +71,16 @@
         </createTable>
 
         <addForeignKeyConstraint
-                baseTableName="Cours"
+                baseTableName="cours"
                 baseColumnNames="id_matiere"
-                referencedTableName="Matiere"
+                referencedTableName="matieres"
                 referencedColumnNames="id_matiere"
                 constraintName="fk_cours_matiere"/>
 
         <addForeignKeyConstraint
-                baseTableName="Cours"
+                baseTableName="cours"
                 baseColumnNames="id_enseignant"
-                referencedTableName="User"
+                referencedTableName="users"
                 referencedColumnNames="id_user"
                 constraintName="fk_cours_enseignant"/>
     </changeSet>
@@ -89,7 +89,7 @@
     <!-- Table: Absence -->
     <!-- ========================= -->
     <changeSet id="4" author="matteu">
-        <createTable tableName="Absence">
+        <createTable tableName="absences">
             <column name="id_absence" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
@@ -102,16 +102,16 @@
         </createTable>
 
         <addForeignKeyConstraint
-                baseTableName="Absence"
+                baseTableName="absences"
                 baseColumnNames="id_etudiant"
-                referencedTableName="User"
+                referencedTableName="users"
                 referencedColumnNames="id_user"
                 constraintName="fk_absence_user"/>
 
         <addForeignKeyConstraint
-                baseTableName="Absence"
+                baseTableName="absences"
                 baseColumnNames="id_cours"
-                referencedTableName="Cours"
+                referencedTableName="cours"
                 referencedColumnNames="id_cours"
                 constraintName="fk_absence_cours"/>
     </changeSet>
@@ -120,7 +120,7 @@
     <!-- Table: Justificatif -->
     <!-- ========================= -->
     <changeSet id="5" author="matteu">
-        <createTable tableName="Justificatif">
+        <createTable tableName="justificatifs">
             <column name="id_justificatif" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
@@ -135,9 +135,9 @@
         </createTable>
 
         <addForeignKeyConstraint
-                baseTableName="Justificatif"
+                baseTableName="justificatifs"
                 baseColumnNames="id_absence"
-                referencedTableName="Absence"
+                referencedTableName="absences"
                 referencedColumnNames="id_absence"
                 constraintName="fk_justificatif_absence"/>
     </changeSet>
@@ -146,7 +146,7 @@
     <!-- Table: UserCours (relation n:m) -->
     <!-- ========================= -->
     <changeSet id="6" author="matteu">
-        <createTable tableName="UserCours">
+        <createTable tableName="user_cours">
             <column name="id_user" type="INT">
                 <constraints nullable="false"/>
             </column>
@@ -156,21 +156,21 @@
         </createTable>
 
         <addPrimaryKey
-                tableName="UserCours"
+                tableName="user_cours"
                 columnNames="id_user,id_cours"
                 constraintName="pk_user_cours"/>
 
         <addForeignKeyConstraint
-                baseTableName="UserCours"
+                baseTableName="user_cours"
                 baseColumnNames="id_user"
-                referencedTableName="User"
+                referencedTableName="users"
                 referencedColumnNames="id_user"
                 constraintName="fk_usercours_user"/>
 
         <addForeignKeyConstraint
-                baseTableName="UserCours"
+                baseTableName="user_cours"
                 baseColumnNames="id_cours"
-                referencedTableName="Cours"
+                referencedTableName="cours"
                 referencedColumnNames="id_cours"
                 constraintName="fk_usercours_cours"/>
     </changeSet>
@@ -186,19 +186,17 @@
 
     <changeSet id="8" author="matteu">
         <sql>
-            ALTER TABLE "Justificatif" ALTER COLUMN etat DROP DEFAULT;
+            ALTER TABLE justificatifs ALTER COLUMN etat DROP DEFAULT;
         </sql>
 
-
         <sql>
-            ALTER TABLE "Justificatif"
+            ALTER TABLE justificatifs
             ALTER COLUMN etat TYPE etat_justificatif
             USING etat::etat_justificatif;
         </sql>
 
-
         <sql>
-            ALTER TABLE "Justificatif" ALTER COLUMN etat SET DEFAULT 'PENDING';
+            ALTER TABLE justificatifs ALTER COLUMN etat SET DEFAULT 'PENDING';
         </sql>
     </changeSet>
 

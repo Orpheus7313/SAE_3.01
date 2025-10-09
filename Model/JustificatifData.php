@@ -34,16 +34,18 @@ class JustificatifData
         );
     }
 
-    public function insertJustificatif($startTs, $endTs, $motif, $commentaire, $pdfPath)
+    public function insertJustificatif($idAbsence, $startTs, $endTs, $motif, $commentaire, $pdfName, $pdfPath)
     {
-        $sql = "INSERT INTO justificatifs (id_absence, date_debut, date_fin, motif, commentaire, nom_fichier, chemin_fichier, etat)
-                VALUES (:start_ts, :end_ts, :motif, :commentaire, :pdf_path, NOW())";
+        $sql = "INSERT INTO justificatifs (id_absence, date_debut, date_fin, motif, commentaire, nom_fichier, chemin_fichier)
+                VALUES (:id_absence, :start_ts, :end_ts, :motif, :commentaire, :pdf_name, :pdf_path)";
         $stmt = $this->conn->prepare($sql);
 
+        $stmt->bindParam(':id_absence', $idAbsence);
         $stmt->bindValue(':start_ts', $startTs !== null ? $startTs : null, \PDO::PARAM_STR);
         $stmt->bindValue(':end_ts', $endTs !== null ? $endTs : null, \PDO::PARAM_STR);
         $stmt->bindValue(':motif', $motif, \PDO::PARAM_STR);
         $stmt->bindValue(':commentaire', $commentaire, \PDO::PARAM_STR);
+        $stmt->bindValue(':pdf_name', $pdfName, \PDO::PARAM_STR);
         $stmt->bindValue(':pdf_path', $pdfPath, \PDO::PARAM_STR);
 
         if (!$stmt->execute()) {

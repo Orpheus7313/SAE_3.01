@@ -9,6 +9,7 @@
 </head>
 <body>
 <script src="../js/activePage.js"></script>
+<script src="../js/Check.js"></script>
 
 <?php include_once('components/header.php') ?>
 
@@ -16,6 +17,11 @@
     <h1 class="page-title">Justificatif d'absence</h1>
 
     <form id="absence-form" enctype="multipart/form-data" method="post" action="upload_justificatif.php">
+        <div class="form-label">
+            <label class="form-label">ID Absence :</label>
+            <input type="text" id="idAbsence" name="idAbsence" class="form-input" required>
+        </div>
+
         <div class="datetime-input">
             <label for="start-date" class="form-label">Date et heure de début de l'absence :</label>
             <input type="datetime-local" id="start-date" name="start-date" class="form-input" required>
@@ -23,7 +29,7 @@
 
         <div class="datetime-input">
             <label for="end-date" class="form-label">Date et heure de fin de l'absence :</label>
-                <input type="datetime-local" id="end-date" name="end-date" class="form-input" required>
+            <input type="datetime-local" id="end-date" name="end-date" class="form-input" required>
         </div>
 
         <div class="form-group">
@@ -40,13 +46,15 @@
 
         <div class="form-group">
             <label for="commentaire" class="form-label">Commentaire :</label>
-            <textarea id="commentaire" name="commentaire" class="form-textarea" placeholder="Veuillez préciser les détails de votre absence..."></textarea>
+            <textarea id="commentaire" name="commentaire" class="form-textarea"
+                      placeholder="Veuillez préciser les détails de votre absence..."></textarea>
         </div>
 
         <div class="file-upload-section">
-            <input type="file" id="file-upload" name="file-upload" style="display: none;" multiple>
+            <input type="file" id="file-upload" name="file-upload" style="display: none;"
+                   accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
             <label for="file-upload" class="file-upload-btn">Ajouter une pièce jointe</label>
-            <div class="uploaded-files" id="uploaded-files"> </div>
+            <div class="uploaded-files" id="uploaded-files"></div>
         </div>
 
         <div class="form-actions">
@@ -56,24 +64,25 @@
     </form>
 </main>
 
-<?php include_once('components/footer.php')  ?>
-
+<?php include_once('components/footer.php') ?>
 
 <script>
-    document.getElementById('file-upload').addEventListener('change', function() {
+    document.getElementById('file-upload').addEventListener('change', function () {
         var fileInput = document.getElementById('file-upload');
         var uploadedFiles = document.getElementById('uploaded-files');
-        var files = fileInput.files;
-        if (files.length > 0) {
-            let fileNames = [];
-            for (let i = 0; i < files.length; i++) {
-                fileNames.push(files[i].name);
-            }
-            uploadedFiles.textContent = "Pièces ajoutées : " + fileNames.join(', ');
+        var file = fileInput.files[0];
+
+        if (file) {
+            uploadedFiles.textContent = "Pièce ajoutée : " + file.name;
         } else {
-            uploadedFiles.textContent = "Pièces ajoutées : ";
+            uploadedFiles.textContent = "";
         }
     });
+
+    function resetForm() {
+        document.getElementById('absence-form').reset();
+        document.getElementById('uploaded-files').textContent = "";
+    }
 </script>
 
 </body>

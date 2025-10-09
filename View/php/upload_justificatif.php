@@ -11,6 +11,12 @@ if (!is_dir($uploadDir)) {
 }
 
 // Récupération et conversion des données du formulaire
+$idAbsence = $_POST['idAbsence'] ?? null;
+if ($idAbsence === null) {
+    header('Location: depot.php');
+    die();
+}
+
 $startTimestamp = isset($_POST['start-date']) ? date('Y-m-d H:i:s', strtotime($_POST['start-date'])) : null;
 $endTimestamp = isset($_POST['end-date']) ? date('Y-m-d H:i:s', strtotime($_POST['end-date'])) : null;
 $motif = isset($_POST['motif']) ? trim($_POST['motif']) : null;
@@ -67,7 +73,7 @@ try {
     $pdo = $bdd->getConnection();
 
     $data = new JustificatifData($pdo);
-    $insertedId = $data->insertJustificatif($startTimestamp, $endTimestamp, $motif, $commentaire, $destPath);
+    $insertedId = $data->insertJustificatif($idAbsence, $startTimestamp, $endTimestamp, $motif, $commentaire, $newFileName, $destPath);
 
     header('Content-Type: text/plain; charset=utf-8');
     echo "success\nid: {$insertedId}\npath: {$destPath}";
