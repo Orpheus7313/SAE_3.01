@@ -9,8 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $commentaire = $_POST['commentaire'] ?? '';
     $piecejustificative = $_POST['piecejustificative'] ?? '';
 
-    //$to = 'eleve@example.com';
-    $to = 'erin.cousin@uphf.fr';
+    $to = 'eleve@example.com';
     $subject = "Enregistrement de l'absence confirmée";
 
     $message = '
