@@ -15,10 +15,10 @@
                 <p>connecter vous </p>
             </div>
 
-            <form class="login-form">
+            <form class="login-form" action="../../Representation/JustificatifPresenter.php" method="post">
                 <div class="form-group">
                     <label for="username">Username</label>
-                    <input
+                    <input value="matt"
                             type="text"
                             id="username"
                             name="username"
@@ -30,6 +30,7 @@
                 <div class="form-group">
                     <label for="password">Password</label>
                     <input
+                            value="matt"
                             type="password"
                             id="password"
                             name="password"
@@ -37,14 +38,13 @@
                             required
                     >
                 </div>
-
                 <button type="submit" class="btn-primary">Se connecter</button>
             </form>
         </div>
 
         <!-- Logo -->
         <div class="logo-container">
-            <img src="../../images/UPHF_logo.svg (1).png"  alt="UPHF logo" class="logo">
+            <img src="../../images/UPHF_logo.svg (1).png" alt="UPHF logo" class="logo">
         </div>
     </div>
 </div>
