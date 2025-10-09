@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="../css/login.css">
 </head>
 <body>
+<script src="../js/activePage.js"></script>
+
 <div class="container">
     <div class="content">
         <div class="form-container">

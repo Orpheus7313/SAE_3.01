@@ -73,6 +73,10 @@ body {
     background-color: #c99660;
 }
 
+.nav-tab:last-child.active {
+    background-color: #b47326;
+}
+
 .main-content {
     max-width: 800px;
     margin: 0 auto;

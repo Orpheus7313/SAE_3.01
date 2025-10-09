@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../css/depotForm.css">
 </head>
 <body>
+<script src="../js/activePage.js"></script>
 
 <?php include_once('components/header.php') ?>
 

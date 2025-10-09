@@ -17,6 +17,7 @@ $name = $_SESSION['username'];
     </style>
 </head>
 <body>
+<script src="../js/activePage.js"></script>
 
 <?php include_once('components/header.php') ?>
 
