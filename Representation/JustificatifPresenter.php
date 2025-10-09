@@ -1,12 +1,10 @@
 <?php
 
-class JustificatifPresenter
-{
-    private $justificatif;
+require_once   '../Model/Bdd.php';
+require_once   '../Model/auth.php';
 
-    public function __construct($justificatif)
-    {
-        $this->justificatif = $justificatif;
-    }
-
+// 1. Vérifier la session
+if (!isLogged()) {
+    header('Location: ../View/connexion.php');
+    exit;
 }
