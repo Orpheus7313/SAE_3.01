@@ -1,10 +1,13 @@
 <?php
+require_once '../Model/Bdd.php';
+require_once '../Model/account.php';
 
-require_once   '../Model/Bdd.php';
-require_once   '../Model/auth.php';
+$bdd = new Bdd();
+$account = new account($bdd->getConnection());
 
-// 1. Vérifier la session
-if (!isLogged()) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    include '../Representation/login.php';
+} else {
     header('Location: ../View/connexion.php');
     exit;
 }
