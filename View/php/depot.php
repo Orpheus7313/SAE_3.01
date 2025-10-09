@@ -54,9 +54,7 @@
         <div class="file-upload-section">
             <input type="file" id="file-upload" name="file-upload" style="display: none;" multiple>
             <label for="file-upload" class="file-upload-btn">Ajouter une pièce jointe</label>
-            <div class="uploaded-files" id="uploaded-files">
-                Pièces ajoutées : .....pdf
-            </div>
+            <div class="uploaded-files" id="uploaded-files"> </div>
         </div>
 
         <div class="form-actions">
@@ -70,5 +68,23 @@
     <div><a href="https://www.uphf.fr/contacts-uphf">Contacts</a></div>
     <div class="footer-copyright">Copyright © 2025 UPHF Maubeuge.</div>
 </footer>
+
+<script>
+    document.getElementById('file-upload').addEventListener('change', function() {
+        var fileInput = document.getElementById('file-upload');
+        var uploadedFiles = document.getElementById('uploaded-files');
+        var files = fileInput.files;
+        if (files.length > 0) {
+            let fileNames = [];
+            for (let i = 0; i < files.length; i++) {
+                fileNames.push(files[i].name);
+            }
+            uploadedFiles.textContent = "Pièces ajoutées : " + fileNames.join(', ');
+        } else {
+            uploadedFiles.textContent = "Pièces ajoutées : ";
+        }
+    });
+</script>
+
 </body>
 </html>
