@@ -5,7 +5,7 @@ class Bdd
     private $host = "node2.liruz.fr";
 
     private $port = 5436;
-    private $dbname = "postgres";
+    private $dbname = "sae";
     private $username = "sae";
     private $password = "p8BX6WniH2@@@n6U&!5";
     private $conn;

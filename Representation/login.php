@@ -1,17 +1,31 @@
 <?php
-global $account;
+global $pdo;
 session_start();
-$username = $_POST['username'] ;
-$password = $_POST['password'] ;
 
-$user = $account->verify($username, $password);
-echo $user['nom_utilisateur'];
-if ($user) {
-    $_SESSION['user'] = $user['id_compte'];
-    $_SESSION['username'] = $user['nom_utilisateur'];
-    $username = $_SESSION['nom_utilisateur'];
+require '../Model/UserData.php';
+require_once '../Model/Bdd.php';
 
-    include '../View/php/accueil.php';
-} else {
-    header('Location: ../View/php/accueil.php');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    header('Location: ../View/php/connexion.php');
+    exit;
 }
+
+$bdd=new Bdd();
+$pdo=$bdd->getConnection();
+
+if (!empty($_POST['username']) && !empty($_POST['password'])) {
+    $repo = new UserData($pdo);
+
+    $user = $repo->loginUser($_POST['username'], $_POST['password']);
+    if ($user) {
+        $_SESSION['user_id'] = $user->getId();
+        $_SESSION['username'] = $user->getIdentifiant();
+        $_SESSION['role'] = $user->getRole();
+
+        header('Location: ../View/php/accueil.php');
+        exit;
+    }
+}
+
+header('Location: ../View/php/connexion.php');
+exit;

@@ -32,9 +32,9 @@
             <column name="mot_de_passe" type="VARCHAR(255)">
                 <constraints nullable="false"/>
             </column>
-            <column name="nom" type="VARCHAR(50)" />
-            <column name="prenom" type="VARCHAR(50)" />
-            <column name="date_naissance" type="DATE" />
+            <column name="nom" type="VARCHAR(50)"/>
+            <column name="prenom" type="VARCHAR(50)"/>
+            <column name="date_naissance" type="DATE"/>
             <column name="role" type="role_user">
                 <constraints nullable="false"/>
             </column>
@@ -202,4 +202,16 @@
         </sql>
     </changeSet>
 
+    <changeSet id="9" author="matteu">
+        <sql>
+
+
+            ALTER TABLE "User" RENAME TO Users
+        </sql>
+    </changeSet>
+    <changeSet id="9" author="matteu">
+        <sql>
+            ALTER TABLE users RENAME TO "Users"
+        </sql>
+    </changeSet>
 </databaseChangeLog>
