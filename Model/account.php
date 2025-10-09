@@ -16,4 +16,10 @@ class account {
         }
         return false;
     }
+    public function getName($id) {
+        $stmt = $this->pdo->prepare("SELECT nom_utilisateur FROM compte WHERE id_compte = :id");
+        $stmt->execute(['id' => $id]);
+        return $stmt->fetch();
+    }
+
 }

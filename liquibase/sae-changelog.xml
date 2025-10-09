@@ -1,110 +1,205 @@
 <?xml version="1.1" encoding="UTF-8" standalone="no"?>
-<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
-    <changeSet author="macos (generated)" id="1759227930468-1">
-        <createTable tableName="absences">
-            <column name="nom" type="VARCHAR(50)"/>
-            <column name="prenom" type="VARCHAR(50)"/>
-            <column name="prenom2" type="VARCHAR(50)"/>
-            <column name="date_naissance" type="date"/>
-            <column name="identifiant" type="INTEGER"/>
-            <column name="diplomes" type="VARCHAR(100)"/>
-            <column name="composante" type="VARCHAR(50)"/>
-            <column name="public" type="VARCHAR(10)"/>
-            <column name="date_absence" type="date"/>
-            <column name="heure" type="time(6) WITHOUT TIME ZONE"/>
-            <column name="duree" type="INTERVAL(49, 6)(49, 6)"/>
-            <column name="type" type="VARCHAR(10)"/>
-            <column name="matiere" type="VARCHAR(200)"/>
-            <column name="identifiant_matiere" type="INTEGER"/>
-            <column name="enseignement" type="VARCHAR(200)"/>
-            <column name="identifiant_enseignement" type="VARCHAR(20)"/>
-            <column name="statut_absence" type="VARCHAR(20)"/>
-            <column name="justification" type="VARCHAR(50)"/>
-            <column name="motif_absence" type="VARCHAR(200)"/>
-            <column name="commentaire" type="VARCHAR(200)"/>
-            <column name="groupes" type="VARCHAR(50)"/>
-            <column name="salles" type="VARCHAR(50)"/>
-            <column name="profs" type="VARCHAR(100)"/>
-            <column name="controle" type="VARCHAR(10)"/>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="
+        http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <!-- ========================= -->
+    <!-- ENUM: role_user -->
+    <!-- ========================= -->
+    <changeSet id="0" author="matteu">
+        <preConditions onFail="MARK_RAN">
+            <dbms type="postgresql"/>
+        </preConditions>
+        <sql>
+            CREATE TYPE role_user AS ENUM ('ETUDIANT', 'ENSEIGNANT', 'ENSEIGNANT_RESPONSABLE');
+        </sql>
+    </changeSet>
+
+    <!-- ========================= -->
+    <!-- Table: User -->
+    <!-- ========================= -->
+    <changeSet id="1" author="matteu">
+        <createTable tableName="User">
+            <column name="id_user" type="SERIAL">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="identifiant" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="mot_de_passe" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="nom" type="VARCHAR(50)" />
+            <column name="prenom" type="VARCHAR(50)" />
+            <column name="date_naissance" type="DATE" />
+            <column name="role" type="role_user">
+                <constraints nullable="false"/>
+            </column>
         </createTable>
     </changeSet>
 
-    <!-- Table Matiere -->
-    <changeSet id="1" author="moi">
+    <!-- ========================= -->
+    <!-- Table: Matiere -->
+    <!-- ========================= -->
+    <changeSet id="2" author="matteu">
         <createTable tableName="Matiere">
-            <column name="idMatiere" type="INT">
+            <column name="id_matiere" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="nom" type="TEXT"/>
+            <column name="nom" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
         </createTable>
     </changeSet>
 
-    <!-- Table Enseignant -->
-    <changeSet id="2" author="moi">
-        <createTable tableName="Enseignant">
-            <column name="idEnseignant" type="INT">
-                <constraints primaryKey="true" nullable="false"/>
-            </column>
-            <column name="nom" type="TEXT"/>
-            <column name="prenom" type="TEXT"/>
-            <column name="ResponsablePedago" type="BOOLEAN"/>
-        </createTable>
-    </changeSet>
-
-    <!-- Table Etudiant -->
-    <changeSet id="3" author="moi">
-        <createTable tableName="Etudiant">
-            <column name="idEtu" type="INT">
-                <constraints primaryKey="true" nullable="false"/>
-            </column>
-            <column name="nom" type="TEXT"/>
-            <column name="prenom" type="TEXT"/>
-            <column name="dn" type="DATE"/>
-        </createTable>
-    </changeSet>
-
-    <!-- Table Cours -->
-    <changeSet id="4" author="moi">
+    <!-- ========================= -->
+    <!-- Table: Cours -->
+    <!-- ========================= -->
+    <changeSet id="3" author="matteu">
         <createTable tableName="Cours">
-            <column name="idCours" type="INT">
+            <column name="id_cours" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="dnDebut" type="TIMESTAMP"/>
-            <column name="dnFin" type="TIMESTAMP"/>
-            <column name="controle" type="BOOLEAN"/>
-            <column name="idMatiere" type="INT"/>
-            <column name="idEnseignant" type="INT"/>
+            <column name="date_debut" type="TIMESTAMP"/>
+            <column name="date_fin" type="TIMESTAMP"/>
+            <column name="est_controle" type="BOOLEAN" defaultValueBoolean="false"/>
+            <column name="id_matiere" type="INT"/>
+            <column name="id_enseignant" type="INT"/>
         </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="Cours"
+                baseColumnNames="id_matiere"
+                referencedTableName="Matiere"
+                referencedColumnNames="id_matiere"
+                constraintName="fk_cours_matiere"/>
+
+        <addForeignKeyConstraint
+                baseTableName="Cours"
+                baseColumnNames="id_enseignant"
+                referencedTableName="User"
+                referencedColumnNames="id_user"
+                constraintName="fk_cours_enseignant"/>
     </changeSet>
 
-    <!-- Table Absence -->
-    <changeSet id="5" author="moi">
+    <!-- ========================= -->
+    <!-- Table: Absence -->
+    <!-- ========================= -->
+    <changeSet id="4" author="matteu">
         <createTable tableName="Absence">
-            <column name="idAbsence" type="INT">
+            <column name="id_absence" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="absencePresence" type="TEXT"/>
-            <column name="idEtu" type="INT"/>
-            <column name="idCours" type="INT"/>
-        </createTable>
-    </changeSet>
-
-    <!-- Table Justificatif -->
-    <changeSet id="6" author="moi">
-        <createTable tableName="Justificatif">
-            <column name="idJustificatif" type="INT">
-                <constraints primaryKey="true" nullable="false"/>
-            </column>
-            <column name="idAbsence" type="INT"/>
-            <column name="dnDebut" type="TIMESTAMP"/>
-            <column name="dnFin" type="TIMESTAMP"/>
-            <column name="motif" type="TEXT"/>
+            <column name="presence" type="BOOLEAN" defaultValueBoolean="false"/>
+            <column name="id_etudiant" type="INT"/>
+            <column name="id_cours" type="INT"/>
+            <column name="motif" type="VARCHAR(200)"/>
             <column name="commentaire" type="TEXT"/>
-            <column name="nomJustificatif" type="TEXT"/>
-            <column name="adresseJustificatif" type="TEXT"/>
-            <column name="etat" type="TEXT"/>
+            <column name="statut" type="VARCHAR(20)" defaultValue="non justifie"/>
         </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="Absence"
+                baseColumnNames="id_etudiant"
+                referencedTableName="User"
+                referencedColumnNames="id_user"
+                constraintName="fk_absence_user"/>
+
+        <addForeignKeyConstraint
+                baseTableName="Absence"
+                baseColumnNames="id_cours"
+                referencedTableName="Cours"
+                referencedColumnNames="id_cours"
+                constraintName="fk_absence_cours"/>
     </changeSet>
 
+    <!-- ========================= -->
+    <!-- Table: Justificatif -->
+    <!-- ========================= -->
+    <changeSet id="5" author="matteu">
+        <createTable tableName="Justificatif">
+            <column name="id_justificatif" type="SERIAL">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="id_absence" type="INT"/>
+            <column name="date_debut" type="TIMESTAMP"/>
+            <column name="date_fin" type="TIMESTAMP"/>
+            <column name="motif" type="VARCHAR(200)"/>
+            <column name="commentaire" type="TEXT"/>
+            <column name="nom_fichier" type="VARCHAR(100)"/>
+            <column name="chemin_fichier" type="TEXT"/>
+            <column name="etat" type="VARCHAR(20)" defaultValue="en_attente"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="Justificatif"
+                baseColumnNames="id_absence"
+                referencedTableName="Absence"
+                referencedColumnNames="id_absence"
+                constraintName="fk_justificatif_absence"/>
+    </changeSet>
+
+    <!-- ========================= -->
+    <!-- Table: UserCours (relation n:m) -->
+    <!-- ========================= -->
+    <changeSet id="6" author="matteu">
+        <createTable tableName="UserCours">
+            <column name="id_user" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_cours" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey
+                tableName="UserCours"
+                columnNames="id_user,id_cours"
+                constraintName="pk_user_cours"/>
+
+        <addForeignKeyConstraint
+                baseTableName="UserCours"
+                baseColumnNames="id_user"
+                referencedTableName="User"
+                referencedColumnNames="id_user"
+                constraintName="fk_usercours_user"/>
+
+        <addForeignKeyConstraint
+                baseTableName="UserCours"
+                baseColumnNames="id_cours"
+                referencedTableName="Cours"
+                referencedColumnNames="id_cours"
+                constraintName="fk_usercours_cours"/>
+    </changeSet>
+
+    <changeSet id="7" author="matteu">
+        <preConditions onFail="MARK_RAN">
+            <dbms type="postgresql"/>
+        </preConditions>
+        <sql>
+            CREATE TYPE etat_justificatif AS ENUM ('VALIDATE', 'PENDING', 'DECLINED');
+        </sql>
+    </changeSet>
+
+    <changeSet id="8" author="matteu">
+        <sql>
+            ALTER TABLE "Justificatif" ALTER COLUMN etat DROP DEFAULT;
+        </sql>
+
+
+        <sql>
+            ALTER TABLE "Justificatif"
+            ALTER COLUMN etat TYPE etat_justificatif
+            USING etat::etat_justificatif;
+        </sql>
+
+
+        <sql>
+            ALTER TABLE "Justificatif" ALTER COLUMN etat SET DEFAULT 'PENDING';
+        </sql>
+    </changeSet>
 
 </databaseChangeLog>
