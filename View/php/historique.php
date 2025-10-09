@@ -38,8 +38,26 @@
 
     <div class="table-container">
         <table class="absence-table">
-
+            <thead>
+            <tr>
+                <th>Date</th>
+                <th>Motif</th>
+                <th>Statut</th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($absences as $absence): ?>
+                <tr>
+                    <td><?= htmlspecialchars($absence['date'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><?= htmlspecialchars($absence['motif'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td class="status <?= htmlspecialchars($absence['statut']) ?>">
+                        <?= htmlspecialchars($absence['statut'], ENT_QUOTES, 'UTF-8') ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
         </table>
+
     </div>
 
     <div class="pagination">

@@ -202,16 +202,9 @@
         </sql>
     </changeSet>
 
-    <changeSet id="9" author="matteu">
+    <changeSet id="19" author="matteu">
         <sql>
-
-
-            ALTER TABLE "User" RENAME TO Users
-        </sql>
-    </changeSet>
-    <changeSet id="9" author="matteu">
-        <sql>
-            ALTER TABLE users RENAME TO "Users"
+            ALTER TABLE absences DROP COLUMN presence;
         </sql>
     </changeSet>
 </databaseChangeLog>
