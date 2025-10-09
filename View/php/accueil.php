@@ -59,6 +59,11 @@
                 Des dispenses d’assiduité peuvent être décidées au vu de la situation personnelle de l’étudiant, dans le cadre d’un contrat pédagogique.
                 Il convient de se faire connaître de son directeur d’études afin de mettre en place des aménagements demandés (voir situation...).
             </p>
+
+            <p><strong> Voir le règlement : </strong> <br>
+            <a href="/SAE_3.01/RI_IUT.pdf" download>Télécharger le PDF</a>
+            </p>
+
         </div>
     </section>
 </main>
