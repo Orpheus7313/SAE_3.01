@@ -44,7 +44,7 @@ $allowedTypes = [
     'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 ];
 $allowedExts = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
-$maxSize = 5 * 1024 * 1024; // 5 Mo
+$maxSize = 2 * 1024 * 1024; // 2 Mo
 
 if (!in_array($fileType, $allowedTypes) || !in_array($fileExt, $allowedExts)) {
     header('Content-Type: text/plain; charset=utf-8');
