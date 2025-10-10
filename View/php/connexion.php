@@ -14,7 +14,7 @@
         <div class="form-container">
             <div class="form-header">
                 <h1>Bienvenue </h1>
-                <p>connecter vous </p>
+                <p>Connecter vous </p>
             </div>
 
             <form class="login-form" action="../../Representation/login.php" method="post">

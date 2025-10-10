@@ -1,3 +1,23 @@
+<?php
+session_start();
+global $pdo;
+
+require_once '../../Model/AbsencesData.php';
+require_once '../../Model/Bdd.php';
+
+$bdd = new Bdd();
+$pdo = $bdd->getConnection();
+
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit();
+}
+
+$absencesData = new AbsencesData($pdo);
+$absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
+
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -48,10 +68,10 @@
             <tbody>
             <?php foreach ($absences as $absence): ?>
                 <tr>
-                    <td><?= htmlspecialchars($absence['date'], ENT_QUOTES, 'UTF-8') ?></td>
-                    <td><?= htmlspecialchars($absence['motif'], ENT_QUOTES, 'UTF-8') ?></td>
-                    <td class="status <?= htmlspecialchars($absence['statut']) ?>">
-                        <?= htmlspecialchars($absence['statut'], ENT_QUOTES, 'UTF-8') ?>
+                    <td><?= date('d/m/Y', strtotime($absence->idAbsence)) ?></td>
+                    <td><?= htmlspecialchars($absence->motif, ENT_QUOTES, 'UTF-8') ?></td>
+                    <td class="status <?= htmlspecialchars($absence->statut) ?>">
+                        <?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
