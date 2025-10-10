@@ -5,7 +5,7 @@ require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 
 // Dossier où seront stockés les fichiers uploadés
-$uploadDir = __DIR__ . '../uploads/';
+$uploadDir = '/../uploads/';
 if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0775, true);
 }
@@ -58,7 +58,7 @@ if ($fileSize > $maxSize) {
 }
 
 // Générer un nom unique et déplacer le fichier
-$newFileName = uniqid('justif_', true) . 'php' . $fileExt;
+$newFileName = uniqid('justif_', true) . '.' . $fileExt;
 $destPath = $uploadDir . $newFileName;
 
 if (!move_uploaded_file($fileTmpPath, $destPath)) {
