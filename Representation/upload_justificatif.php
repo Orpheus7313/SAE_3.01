@@ -1,11 +1,11 @@
 <?php
 // File: View/php/upload_justificatif.php
 
-require_once __DIR__ . '/../../Model/Bdd.php';
-require_once __DIR__ . '/../../Model/JustificatifData.php';
+require_once __DIR__ . '/../Model/Bdd.php';
+require_once __DIR__ . '/../Model/JustificatifData.php';
 
 // Dossier où seront stockés les fichiers uploadés
-$uploadDir = __DIR__ . '/../../uploads/';
+$uploadDir = __DIR__ . '../uploads/';
 if (!is_dir($uploadDir)) {
     mkdir($uploadDir, 0775, true);
 }
@@ -13,7 +13,7 @@ if (!is_dir($uploadDir)) {
 // Récupération et conversion des données du formulaire
 $idAbsence = $_POST['idAbsence'] ?? null;
 if ($idAbsence === null) {
-    header('Location: depot.php');
+    header('Location: ../View/php/depot.php');
     die();
 }
 
@@ -58,7 +58,7 @@ if ($fileSize > $maxSize) {
 }
 
 // Générer un nom unique et déplacer le fichier
-$newFileName = uniqid('justif_', true) . '.' . $fileExt;
+$newFileName = uniqid('justif_', true) . 'php' . $fileExt;
 $destPath = $uploadDir . $newFileName;
 
 if (!move_uploaded_file($fileTmpPath, $destPath)) {

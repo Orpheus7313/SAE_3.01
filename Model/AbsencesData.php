@@ -1,0 +1,38 @@
+<?php
+require_once 'Absences.php';
+global $pdo;
+
+class AbsencesData
+{
+    private $conn;
+
+    public function __construct($pdo)
+    {
+        $this->conn = $pdo;
+    }
+
+    public function getAbsencesByStudentId(int $studentId): array
+    {
+        $stmt = $this->conn->prepare("SELECT a.id_absence, a.motif, a.commentaire, a.statut
+                                       FROM absences a 
+                                       JOIN cours c ON a.id_cours = c.id_cours 
+                                       WHERE a.id_etudiant = :studentId");
+        $stmt->execute([':studentId' => $studentId]);
+        $results = $stmt->fetchAll();
+
+        $absences = [];
+        foreach ($results as $result) {
+            $absences[] = new Absences(
+                $result['id_absence'],
+                $studentId,
+                0,
+                $result['motif'],
+                $result['commentaire'],
+                $result['statut']
+            );
+        }
+
+        return $absences;
+    }
+
+}

@@ -16,7 +16,7 @@
 <main class="main-content">
     <h1 class="page-title">Justificatif d'absence</h1>
 
-    <form id="absence-form" enctype="multipart/form-data" method="post" action="upload_justificatif.php">
+    <form id="absence-form" enctype="multipart/form-data" method="post" action="../../Representation/upload_justificatif.php">
         <div class="form-label">
             <label class="form-label">ID Absence :</label>
             <input type="text" id="idAbsence" name="idAbsence" class="form-input" required>
