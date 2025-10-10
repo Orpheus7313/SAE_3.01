@@ -16,6 +16,9 @@
         <sql>
             CREATE TYPE role_user AS ENUM ('ETUDIANT', 'ENSEIGNANT', 'ENSEIGNANT_RESPONSABLE');
         </sql>
+        <rollback>
+            <sql>DROP TYPE IF EXISTS role_user;</sql>
+        </rollback>
     </changeSet>
 
     <!-- ========================= -->
@@ -182,6 +185,9 @@
         <sql>
             CREATE TYPE etat_justificatif AS ENUM ('VALIDATE', 'PENDING', 'DECLINED');
         </sql>
+        <rollback>
+            <sql>DROP TYPE IF EXISTS etat_justificatif;</sql>
+        </rollback>
     </changeSet>
 
     <changeSet id="8" author="matteu">
@@ -198,11 +204,31 @@
         <sql>
             ALTER TABLE justificatifs ALTER COLUMN etat SET DEFAULT 'PENDING';
         </sql>
+
+        <rollback>
+            <!-- Revert column back to VARCHAR with default 'en_attente' -->
+            <sql>
+                ALTER TABLE justificatifs ALTER COLUMN etat DROP DEFAULT;
+            </sql>
+            <sql>
+                ALTER TABLE justificatifs
+                ALTER COLUMN etat TYPE VARCHAR(20)
+                USING etat::text;
+            </sql>
+            <sql>
+                ALTER TABLE justificatifs ALTER COLUMN etat SET DEFAULT 'en_attente';
+            </sql>
+        </rollback>
     </changeSet>
 
-    <changeSet id="19" author="matteu">
+    <changeSet id="9" author="matteu">
         <sql>
             ALTER TABLE absences DROP COLUMN presence;
         </sql>
+        <rollback>
+            <sql>
+                ALTER TABLE absences ADD COLUMN presence BOOLEAN DEFAULT false;
+            </sql>
+        </rollback>
     </changeSet>
 </databaseChangeLog>
