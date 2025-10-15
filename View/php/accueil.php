@@ -1,6 +1,9 @@
 <?php
 session_start();
 $name = $_SESSION['username'];
+if(!isset($_SESSION)){
+    header('Location: connexion.php');
+}
 
 ?>
 <!DOCTYPE html>
@@ -12,7 +15,7 @@ $name = $_SESSION['username'];
     <link rel="stylesheet" href="../css/global.css">
     <style>
         .reglement-text ul li {
-            padding: 6px 0; /* espace vertical entre chaque point */
+            padding: 6px 0;
         }
     </style>
 </head>

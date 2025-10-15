@@ -26,7 +26,6 @@ class UserData
             $result['identifiant'],
             $result['nom'],
             $result['prenom'],
-            $result['date_naissance'],
             $result['role']
         );
     }
@@ -42,7 +41,6 @@ class UserData
                 $result['identifiant'],
                 $result['nom'],
                 $result['prenom'],
-                $result['date_naissance'],
                 $result['role']
             );
         }

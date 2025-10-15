@@ -21,11 +21,11 @@
                 <div class="form-group">
                     <label for="username">Username</label>
                     <input value="matt"
-                            type="text"
-                            id="username"
-                            name="username"
-                            placeholder="Nom d'utilisateur"
-                            required
+                           type="text"
+                           id="username"
+                           name="username"
+                           placeholder="Nom d'utilisateur"
+                           required
                     >
                 </div>
 
@@ -43,8 +43,6 @@
                 <button type="submit" class="btn-primary">Se connecter</button>
             </form>
         </div>
-
-        <!-- Logo -->
         <div class="logo-container">
             <img src="../../images/UPHF_logo.svg (1).png" alt="UPHF logo" class="logo">
         </div>
