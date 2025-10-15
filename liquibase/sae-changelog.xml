@@ -105,7 +105,7 @@
             <column name="id_cours" type="INT"/>
             <column name="motif" type="VARCHAR(200)"/>
             <column name="commentaire" type="TEXT"/>
-            <column name="statut" type="state" defaultValue="non justifie"/>
+            <column name="statut" type="state" defaultValue="PENDING"/>
         </createTable>
 
         <addForeignKeyConstraint
@@ -138,7 +138,7 @@
             <column name="commentaire" type="TEXT"/>
             <column name="nom_fichier" type="VARCHAR(100)"/>
             <column name="chemin_fichier" type="TEXT"/>
-            <column name="etat" type="state" defaultValue="Pending"/>
+            <column name="etat" type="state" defaultValue="PENDING"/>
         </createTable>
 
         <addForeignKeyConstraint
@@ -197,22 +197,22 @@
             ALTER TABLE justificatifs ALTER COLUMN etat DROP DEFAULT;
         </sql>
 
-        <sql>
-            ALTER TABLE justificatifs
-            ALTER COLUMN etat TYPE etat_justificatif
-            USING etat::etat_justificatif;
-        </sql>
+<!--        <sql>-->
+<!--            ALTER TABLE justificatifs-->
+<!--            ALTER COLUMN etat TYPE state-->
+<!--            USING etat::etat_justificatif;-->
+<!--        </sql>-->
 
 
         <rollback>
             <sql>
                 ALTER TABLE justificatifs ALTER COLUMN etat DROP DEFAULT;
             </sql>
-            <sql>
-                ALTER TABLE justificatifs
-                ALTER COLUMN etat TYPE state
-                USING etat::text;
-            </sql>
+<!--            <sql>-->
+<!--                ALTER TABLE justificatifs-->
+<!--                ALTER COLUMN etat TYPE state-->
+<!--                USING etat::text;-->
+<!--            </sql>-->
             <sql>
                 ALTER TABLE justificatifs ALTER COLUMN etat SET DEFAULT 'en_attente';
             </sql>
@@ -223,9 +223,15 @@
         <sql>
             ALTER TABLE absences DROP COLUMN presence;
         </sql>
+        <sql>
+                ALTER TABLE users DROP COLUMN date_naissance;
+        </sql>
         <rollback>
             <sql>
                 ALTER TABLE absences ADD COLUMN presence BOOLEAN DEFAULT false;
+            </sql>
+            <sql>
+                ALTER TABLE users ADD COLUMN date_naissance DATE;
             </sql>
         </rollback>
     </changeSet>
