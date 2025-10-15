@@ -16,8 +16,12 @@
         <sql>
             CREATE TYPE role_user AS ENUM ('ETUDIANT', 'ENSEIGNANT', 'ENSEIGNANT_RESPONSABLE');
         </sql>
+        <sql>
+            CREATE TYPE state AS ENUM ('VALIDATE', 'PENDING', 'DECLINED');
+        </sql>
         <rollback>
             <sql>DROP TYPE IF EXISTS role_user;</sql>
+            <sql>DROP TYPE IF EXISTS state</sql>
         </rollback>
     </changeSet>
 
@@ -101,7 +105,7 @@
             <column name="id_cours" type="INT"/>
             <column name="motif" type="VARCHAR(200)"/>
             <column name="commentaire" type="TEXT"/>
-            <column name="statut" type="VARCHAR(20)" defaultValue="non justifie"/>
+            <column name="statut" type="state" defaultValue="non justifie"/>
         </createTable>
 
         <addForeignKeyConstraint
@@ -134,7 +138,7 @@
             <column name="commentaire" type="TEXT"/>
             <column name="nom_fichier" type="VARCHAR(100)"/>
             <column name="chemin_fichier" type="TEXT"/>
-            <column name="etat" type="VARCHAR(20)" defaultValue="en_attente"/>
+            <column name="etat" type="state" defaultValue="Pending"/>
         </createTable>
 
         <addForeignKeyConstraint
@@ -182,9 +186,7 @@
         <preConditions onFail="MARK_RAN">
             <dbms type="postgresql"/>
         </preConditions>
-        <sql>
-            CREATE TYPE etat_justificatif AS ENUM ('VALIDATE', 'PENDING', 'DECLINED');
-        </sql>
+
         <rollback>
             <sql>DROP TYPE IF EXISTS etat_justificatif;</sql>
         </rollback>
@@ -201,18 +203,14 @@
             USING etat::etat_justificatif;
         </sql>
 
-        <sql>
-            ALTER TABLE justificatifs ALTER COLUMN etat SET DEFAULT 'PENDING';
-        </sql>
 
         <rollback>
-            <!-- Revert column back to VARCHAR with default 'en_attente' -->
             <sql>
                 ALTER TABLE justificatifs ALTER COLUMN etat DROP DEFAULT;
             </sql>
             <sql>
                 ALTER TABLE justificatifs
-                ALTER COLUMN etat TYPE VARCHAR(20)
+                ALTER COLUMN etat TYPE state
                 USING etat::text;
             </sql>
             <sql>
