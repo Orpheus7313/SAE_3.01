@@ -25,8 +25,8 @@ class JustificatifData
         return new \Model\Justificatif(
             $result['id_justificatif'],
             $result['id_absence'],
-            $result['start_timestamp'],
-            $result['end_timestamp'],
+            $result['date_debut'],
+            $result['date_fin'],
             $result['motif'],
             $result['commentaire'],
             $result['nom_fichier'],
@@ -54,5 +54,29 @@ class JustificatifData
         }
 
         return $this->conn->lastInsertId();
+    }
+
+    // Récupère tous les justificatifs liés à une absence
+    public function getJustificatifsByAbsence(int $idAbsence): array
+    {
+        $stmt = $this->conn->prepare("SELECT * FROM justificatifs WHERE id_absence = :id_absence ORDER BY id_justificatif ASC");
+        $stmt->execute([':id_absence' => $idAbsence]);
+        $results = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        $list = [];
+        foreach ($results as $result) {
+            $list[] = new \Model\Justificatif(
+                $result['id_justificatif'],
+                $result['id_absence'],
+                $result['date_debut'],
+                $result['date_fin'],
+                $result['motif'],
+                $result['commentaire'],
+                $result['nom_fichier'],
+                $result['chemin_fichier']
+            );
+        }
+
+        return $list;
     }
 }

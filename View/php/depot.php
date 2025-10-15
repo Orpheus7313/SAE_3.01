@@ -51,8 +51,8 @@
         </div>
 
         <div class="file-upload-section">
-            <input type="file" id="file-upload" name="file-upload" style="display: none;"
-                   accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+            <input type="file" id="file-upload" name="file-upload[]" style="display: none;"
+                   accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple>
             <label for="file-upload" class="file-upload-btn">Ajouter une pièce jointe</label>
             <div class="uploaded-files" id="uploaded-files"></div>
         </div>
@@ -70,12 +70,20 @@
     document.getElementById('file-upload').addEventListener('change', function () {
         var fileInput = document.getElementById('file-upload');
         var uploadedFiles = document.getElementById('uploaded-files');
-        var file = fileInput.files[0];
+        var files = Array.from(fileInput.files);
 
-        if (file) {
-            uploadedFiles.textContent = "Pièce ajoutée : " + file.name;
+        if (files.length > 0) {
+            // créer une liste des noms de fichiers
+            var ul = document.createElement('ul');
+            files.forEach(function (f) {
+                var li = document.createElement('li');
+                li.textContent = f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
+                ul.appendChild(li);
+            });
+            uploadedFiles.innerHTML = '';
+            uploadedFiles.appendChild(ul);
         } else {
-            uploadedFiles.textContent = "";
+            uploadedFiles.textContent = '';
         }
     });
 
