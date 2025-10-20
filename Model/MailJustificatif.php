@@ -56,15 +56,15 @@ class MailJustificatif {
 
         try {
             $mail->isSMTP();
-            $mail->Host = 'smtp.example.com'; // ton serveur SMTP
+            $mail->Host = 'smtp.gmail.com'; // ton serveur SMTP
             $mail->SMTPAuth = true;
-            $mail->Username = 'erin.cousin@uphf.fr'; // ton email
-            $mail->Password = '~Dromadaire0107';      // ton mot de passe
+            $mail->Username = 'u7456313258@gmail.com'; // ton email
+            $mail->Password = 'ndmdbeyupwyygrdc';      // ton mot de passe
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS; // ou PHPMailer::ENCRYPTION_SMTPS
             $mail->Port = 587; // 465 pour SMTPS
 
             // Destinataires
-            $mail->setFrom('erin.cousin@uphf.fr', 'NoReply');
+            $mail->setFrom('u7456313258@gmail.com', 'NoReply');
             $mail->addAddress($this->to);
 
             // Contenu du mail
