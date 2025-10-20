@@ -262,9 +262,6 @@
             <sql>
                 ALTER TABLE users ADD COLUMN date_naissance DATE;
             </sql>
-            <sql>
-
-            </sql>
             <dropTable tableName="abs_justif"/>
         </rollback>
     </changeSet>
