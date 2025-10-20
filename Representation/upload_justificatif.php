@@ -3,6 +3,26 @@
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 
+require_once __DIR__ . '/../Model/MailJustificatif.php';
+
+$idAbsence = $_POST['idAbsence'] ?? null;
+$startDate = $_POST['start-date'] ?? null;
+$endDate = $_POST['end-date'] ?? null;
+$motif = $_POST['motif'] ?? null;
+$commentaire = $_POST['commentaire'] ?? '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $mailer = new MailJustificatif();
+
+    if ($mailer->send()) {
+        echo "<p style='color: green; text-align:center;'>Mail envoyé avec succès !</p>";
+    } else {
+        echo "<p style='color: red; text-align:center;'>Erreur lors de l'envoi du mail.</p>";
+    }
+} else {
+    echo "<p style='text-align:center;'>Formulaire non soumis.</p>";
+}
+
 // Racine du dossier uploads
 $uploadsRoot = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR;
 if (!is_dir($uploadsRoot)) {

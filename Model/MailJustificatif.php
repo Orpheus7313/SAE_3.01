@@ -1,5 +1,9 @@
 <?php
 
+use PHPMailer\PHPMailer\PHPMailer;
+use PHPMailer\PHPMailer\Exception;
+require_once __DIR__ . '/../vendor/autoload.php';
+
 class MailJustificatif {
     private $nom;
     private $prenom;
@@ -7,7 +11,6 @@ class MailJustificatif {
     private $date_fin;
     private $motif;
     private $commentaire;
-    private $piecejustificative;
     private $to;
     private $subject;
     private $headers;
@@ -19,12 +22,13 @@ class MailJustificatif {
         $this->date_fin = $_POST['date_fin'] ?? '';
         $this->motif = $_POST['motif'] ?? '';
         $this->commentaire = $_POST['commentaire'] ?? '';
-        $this->piecejustificative = $_POST['piecejustificative'] ?? '';
-        $this->to = 'eleve@example.com'; // Ici il faudra une requête sql je pense pour récup le mail avec les identifiants
+        $this->to = 'erin.cousin@uphf.fr';//'eleve@example.com'; // Ici il faudra une requête sql je pense pour récup le mail avec les identifiants
         $this->subject = "Enregistrement de l'absence confirmée";
         $this->headers = [
-            'MIME-Version: 1.0',
-            'Content-type: text/html; charset=iso-8859-1'
+                'MIME-Version: 1.0',
+                'Content-type: text/html; charset=UTF-8',
+                'From: noreply@tonsite.com',
+                'Reply-To: noreply@tonsite.com'
         ];
     }
 
@@ -42,21 +46,49 @@ class MailJustificatif {
            <p>Date de fin : ' . htmlspecialchars($this->date_fin) . ' </p><br>
            <p>Motif : ' . htmlspecialchars($this->motif) . ' </p><br>
            <p>Commentaire : ' . htmlspecialchars($this->commentaire) . ' </p><br>
-           <p>Pièce justificative : ' . htmlspecialchars($this->piecejustificative) . ' </p><br>
           </body>
          </html>
         ';
     }
 
     public function send() {
-        return mail(
-            $this->to,
-            $this->subject,
-            $this->formatMessage(),
-            implode("\r\n", $this->headers)
-        );
-    }
+        $mail = new PHPMailer(true);
 
+        try {
+            $mail->isSMTP();
+            $mail->Host = 'smtp.example.com'; // ton serveur SMTP
+            $mail->SMTPAuth = true;
+            $mail->Username = 'erin.cousin@uphf.fr'; // ton email
+            $mail->Password = '~Dromadaire0107';      // ton mot de passe
+            $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS; // ou PHPMailer::ENCRYPTION_SMTPS
+            $mail->Port = 587; // 465 pour SMTPS
+
+            // Destinataires
+            $mail->setFrom('erin.cousin@uphf.fr', 'NoReply');
+            $mail->addAddress($this->to);
+
+            // Contenu du mail
+            $mail->isHTML(true);
+            $mail->Subject = $this->subject;
+            $mail->Body    = $this->formatMessage();
+
+            $mail->send();
+            echo 'Mail envoyé !';
+            return true;
+        } catch (Exception $e) {
+            error_log("Erreur PHPMailer : " . $mail->ErrorInfo);
+            return false;
+        }
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $mailer = new MailJustificatif();
+    if ($mailer->send()) {
+        echo "Mail envoyé avec succès!";
+    } else {
+        echo "Erreur lors de l'envoi du mail.";
+    }
 }
 ?>
 

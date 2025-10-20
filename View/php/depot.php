@@ -36,9 +36,9 @@
             <label for="motif" class="form-label">Motif :</label>
             <select id="motif" name="motif" class="form-select" required>
                 <option value="">Sélectionner un motif...</option>
-                <option value="certificat-medical">Certificat médical</option>
-                <option value="probleme-transport">Problème transport</option>
-                <option value="convocation-permis">Convocation permis</option>
+                <option value="raison-medical">Raison médicale</option>
+                <option value="probleme-transport">Problème de transport</option>
+                <option value="convocation-permis">Convocation au permis</option>
                 <option value="probleme-personnel">Problème personnel</option>
                 <option value="autre">Autre</option>
             </select>
