@@ -36,11 +36,11 @@ class JustificatifData
 
     public function insertJustificatif($idAbsence, $startTs, $endTs, $motif, $commentaire, $pdfName, $pdfPath)
     {
-        $sql = "INSERT INTO justificatifs (id_absence, date_debut, date_fin, motif, commentaire, nom_fichier, chemin_fichier)
-                VALUES (:id_absence, :start_ts, :end_ts, :motif, :commentaire, :pdf_name, :pdf_path)";
+        // First request: Insert into justificatifs without id_absence
+        $sql = "INSERT INTO justificatifs (date_debut, date_fin, motif, commentaire, nom_fichier, chemin_fichier)
+                VALUES (:start_ts, :end_ts, :motif, :commentaire, :pdf_name, :pdf_path)";
         $stmt = $this->conn->prepare($sql);
 
-        $stmt->bindParam(':id_absence', $idAbsence);
         $stmt->bindValue(':start_ts', $startTs !== null ? $startTs : null, \PDO::PARAM_STR);
         $stmt->bindValue(':end_ts', $endTs !== null ? $endTs : null, \PDO::PARAM_STR);
         $stmt->bindValue(':motif', $motif, \PDO::PARAM_STR);
@@ -53,7 +53,22 @@ class JustificatifData
             throw new \Exception('Erreur insertion justificatif: ' . ($error[2] ?? 'inconnue'));
         }
 
-        return $this->conn->lastInsertId();
+        $idJustificatif = $this->conn->lastInsertId();
+
+        // Second request: Insert into abs_justif associative table
+        $sql2 = "INSERT INTO abs_justif (id_justificatif, id_absence)
+                 VALUES (:id_justificatif, :id_absence)";
+        $stmt2 = $this->conn->prepare($sql2);
+
+        $stmt2->bindParam(':id_justificatif', $idJustificatif, \PDO::PARAM_INT);
+        $stmt2->bindParam(':id_absence', $idAbsence, \PDO::PARAM_INT);
+
+        if (!$stmt2->execute()) {
+            $error = $stmt2->errorInfo();
+            throw new \Exception('Erreur liaison justificatif-absence: ' . ($error[2] ?? 'inconnue'));
+        }
+
+        return $idJustificatif;
     }
 
     // Récupère tous les justificatifs liés à une absence

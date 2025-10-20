@@ -226,6 +226,35 @@
         <sql>
                 ALTER TABLE users DROP COLUMN date_naissance;
         </sql>
+        <sql>
+            ALTER TABLE justificatifs DROP COLUMN id_absence;
+        </sql>
+        <createTable tableName="abs_justif">
+            <column name="id_justificatif" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_absence" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey
+                tableName="abs_justif"
+                columnNames="id_justificatif,id_absence"
+                constraintName="pk_abs_justif"/>
+
+        <addForeignKeyConstraint
+                baseTableName="abs_justif"
+                baseColumnNames="id_justificatif"
+                referencedTableName="justificatifs"
+                referencedColumnNames="id_justificatif"
+                constraintName="fk_absjustif_justificatif"/>
+
+        <addForeignKeyConstraint
+                baseTableName="abs_justif"
+                baseColumnNames="id_absence"
+                referencedTableName="absences"
+                referencedColumnNames="id_absence"
+                constraintName="fk_absjustif_absence"/>
         <rollback>
             <sql>
                 ALTER TABLE absences ADD COLUMN presence BOOLEAN DEFAULT false;
@@ -233,6 +262,10 @@
             <sql>
                 ALTER TABLE users ADD COLUMN date_naissance DATE;
             </sql>
+            <sql>
+
+            </sql>
+            <dropTable tableName="abs_justif"/>
         </rollback>
     </changeSet>
 </databaseChangeLog>
