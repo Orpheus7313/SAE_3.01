@@ -1,3 +1,22 @@
+<?php
+global $pdo;
+session_start();
+
+require_once '../../Model/AbsencesData.php';
+require_once '../../Model/Bdd.php';
+
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit();
+}
+
+$bdd = new Bdd();
+$pdo = $bdd->getConnection();
+
+$absencesData = new AbsencesData($pdo);
+$absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -18,8 +37,16 @@
 
     <form id="absence-form" enctype="multipart/form-data" method="post" action="../../Representation/upload_justificatif.php">
         <div class="form-label">
-            <label class="form-label">ID Absence :</label>
-            <input type="text" id="idAbsence" name="idAbsence" class="form-input" required>
+            <label for="idAbsence" class="form-label">ID Absence :</label>
+            <select class="form-select" id="idAbsence" name="idAbsence" required>
+                <option value="">Sélectionner une absence...</option>
+                <?php
+                foreach ($absences as $absence): ?>
+                        <option value="<?php echo $absence->getIdAbsence(); ?>">
+                            <?php echo 'ID: ' . $absence->getIdAbsence() . ' - Motif: ' . $absence->getMotif(); ?>
+                        </option>
+                <?php endforeach; ?>
+            </select>
         </div>
 
         <div class="datetime-input">
@@ -55,6 +82,15 @@
                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple>
             <label for="file-upload" class="file-upload-btn">Ajouter une pièce jointe</label>
             <div class="uploaded-files" id="uploaded-files"></div>
+        </div>
+
+        <!-- Options de debug: cocher pour voir les données dans la console du navigateur ou en JSON côté serveur -->
+        <div class="form-group" style="margin-top:10px;">
+            <label class="form-label">Options de test :</label>
+            <div>
+                <label style="margin-right:12px;"><input type="checkbox" name="debug" value="1"> Debug navigateur (console)</label>
+                <label><input type="checkbox" name="debug_server" value="1"> Debug serveur (JSON)</label>
+            </div>
         </div>
 
         <div class="form-actions">

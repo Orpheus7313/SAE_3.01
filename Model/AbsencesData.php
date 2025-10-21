@@ -35,4 +35,29 @@ class AbsencesData
         return $absences;
     }
 
+    public function  getAbsencesByStudentIdIfInPending(int $studentId): array
+    {
+        $stmt = $this->conn->prepare("SELECT a.id_absence, a.motif, a.commentaire, a.statut
+                                       FROM absences a 
+                                       JOIN cours c ON a.id_cours = c.id_cours 
+                                       WHERE a.id_etudiant = :studentId AND a.statut = :statut");
+        $stmt->execute([':studentId' => $studentId, ':statut' => 'PENDING']);
+        $results = $stmt->fetchAll();
+
+        $absences = [];
+        foreach ($results as $result) {
+            $absences[] = new Absences(
+                $result['id_absence'],
+                $studentId,
+                0,
+                $result['motif'],
+                $result['commentaire'],
+                $result['statut']
+            );
+        }
+
+        return $absences;
+
+    }
+
 }
