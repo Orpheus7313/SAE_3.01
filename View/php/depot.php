@@ -6,7 +6,7 @@ require_once '../../Model/AbsencesData.php';
 require_once '../../Model/Bdd.php';
 
 if (!isset($_SESSION['user_id'])) {
-    header('Location: connexion.php');
+    header('Location: login.php');
     exit();
 }
 
@@ -16,6 +16,7 @@ $pdo = $bdd->getConnection();
 $absencesData = new AbsencesData($pdo);
 $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 ?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -24,19 +25,17 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
     <title>Justificatif d'absence - Université Polytechnique</title>
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/depotForm.css">
-    <script src="../js/activePage.js" defer></script>
-    <script src="../js/Check.js" defer></script>
 </head>
 <body>
-
+<script src="../js/activePage.js"></script>
+<script src="../js/Check.js"></script>
 
 <?php include_once('components/header.php') ?>
 
 <main class="main-content">
     <h1 class="page-title">Justificatif d'absence</h1>
 
-    <form id="absence-form" enctype="multipart/form-data" method="post"
-          action="../../Representation/upload_justificatif.php">
+    <form id="absence-form" enctype="multipart/form-data" method="post" action="../../Representation/upload_justificatif.php">
         <div class="form-label">
             <label for="idAbsence" class="form-label">ID Absence :</label>
             <select class="form-select" id="idAbsence" name="idAbsence" required>
@@ -79,11 +78,11 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
         </div>
 
         <div class="file-upload-section">
-            <input type="file" id="file-upload" name="file-upload[]" style="display: none;"
-                   accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple>
+            <input type="file" id="file-upload" style="display: none;" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
             <label for="file-upload" class="file-upload-btn">Ajouter une pièce jointe</label>
             <div class="uploaded-files" id="uploaded-files"></div>
         </div>
+
 
         <!-- Options de debug: cocher pour voir les données dans la console du navigateur ou en JSON côté serveur -->
         <div class="form-group" style="margin-top:10px;">
@@ -96,13 +95,15 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Envoyer</button>
-            <button type="button" class="btn btn-secondary" onclick="resetForm1()">Annuler</button>
+            <button type="button" class="btn btn-secondary" onclick="resetForm()">Annuler</button>
         </div>
     </form>
 </main>
 
 <?php include_once('components/footer.php') ?>
 
+<!-- Appel du script d'upload progressif -->
+<script src="../js/multiUpload.js"></script>
 
 </body>
 </html>
