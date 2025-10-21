@@ -120,6 +120,7 @@
             </column>
             <column name="id_etudiant" type="INT"/>
             <column name="id_cours" type="INT"/>
+            <column name="etat" type="state" defaultValue="PENDING"/>
         </createTable>
         <addForeignKeyConstraint
                 baseTableName="absences"
