@@ -1,5 +1,25 @@
 <!--BASE A MODIFIER POUR LES DONNEES CÔTES RESPONSABLE PEDAGO-->
 
+<?php
+session_start();
+global $pdo;
+
+require_once '../../Model/AbsencesData.php';
+require_once '../../Model/Bdd.php';
+
+$bdd = new Bdd();
+$pdo = $bdd->getConnection();
+
+if (!isset($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit();
+}
+
+$absencesData = new AbsencesData($pdo);
+$absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
+
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>

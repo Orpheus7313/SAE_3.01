@@ -14,12 +14,12 @@
         <div class="form-container">
             <div class="form-header">
                 <h1>Bienvenue </h1>
-                <p>Connecter vous </p>
+                <p>Connectez-vous </p>
             </div>
 
             <form class="login-form" action="../../Representation/login.php" method="post">
                 <div class="form-group">
-                    <label for="username">Username</label>
+                    <label for="username">Utilisateur</label>
                     <input value="matt"
                            type="text"
                            id="username"
@@ -30,7 +30,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label for="password">Password</label>
+                    <label for="password">Mot de passe</label>
                     <input
                             value="matt"
                             type="password"
