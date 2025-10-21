@@ -6,29 +6,28 @@
         http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <!-- ========================= -->
-    <!-- ENUM: role_user -->
-    <!-- ========================= -->
-    <changeSet id="0" author="matteu">
+    <changeSet id="0" author="mateu/artem">
         <preConditions onFail="MARK_RAN">
             <dbms type="postgresql"/>
         </preConditions>
+
+        <!-- ========================= -->
+        <!-- Type: role_user -->
+        <!-- ========================= -->
         <sql>
             CREATE TYPE role_user AS ENUM ('ETUDIANT', 'ENSEIGNANT', 'ENSEIGNANT_RESPONSABLE');
         </sql>
+
+        <!-- ========================= -->
+        <!-- Type: state -->
+        <!-- ========================= -->
         <sql>
             CREATE TYPE state AS ENUM ('VALIDATE', 'PENDING', 'DECLINED');
         </sql>
-        <rollback>
-            <sql>DROP TYPE IF EXISTS role_user;</sql>
-            <sql>DROP TYPE IF EXISTS state</sql>
-        </rollback>
-    </changeSet>
 
-    <!-- ========================= -->
-    <!-- Table: User -->
-    <!-- ========================= -->
-    <changeSet id="1" author="matteu">
+        <!-- ========================= -->
+        <!-- Table: users -->
+        <!-- ========================= -->
         <createTable tableName="users">
             <column name="id_user" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
@@ -41,17 +40,14 @@
             </column>
             <column name="nom" type="VARCHAR(50)"/>
             <column name="prenom" type="VARCHAR(50)"/>
-            <column name="date_naissance" type="DATE"/>
             <column name="role" type="role_user">
                 <constraints nullable="false"/>
             </column>
         </createTable>
-    </changeSet>
 
-    <!-- ========================= -->
-    <!-- Table: Matiere -->
-    <!-- ========================= -->
-    <changeSet id="2" author="matteu">
+        <!-- ========================= -->
+        <!-- Table: matieres -->
+        <!-- ========================= -->
         <createTable tableName="matieres">
             <column name="id_matiere" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
@@ -60,12 +56,10 @@
                 <constraints nullable="false" unique="true"/>
             </column>
         </createTable>
-    </changeSet>
 
-    <!-- ========================= -->
-    <!-- Table: Cours -->
-    <!-- ========================= -->
-    <changeSet id="3" author="matteu">
+        <!-- ========================= -->
+        <!-- Table: cours -->
+        <!-- ========================= -->
         <createTable tableName="cours">
             <column name="id_cours" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
@@ -76,62 +70,77 @@
             <column name="id_matiere" type="INT"/>
             <column name="id_enseignant" type="INT"/>
         </createTable>
-
         <addForeignKeyConstraint
                 baseTableName="cours"
                 baseColumnNames="id_matiere"
                 referencedTableName="matieres"
                 referencedColumnNames="id_matiere"
                 constraintName="fk_cours_matiere"/>
-
         <addForeignKeyConstraint
                 baseTableName="cours"
                 baseColumnNames="id_enseignant"
                 referencedTableName="users"
                 referencedColumnNames="id_user"
                 constraintName="fk_cours_enseignant"/>
-    </changeSet>
 
-    <!-- ========================= -->
-    <!-- Table: Absence -->
-    <!-- ========================= -->
-    <changeSet id="4" author="matteu">
+        <!-- ========================= -->
+        <!-- Table: user_cours -->
+        <!-- ========================= -->
+        <createTable tableName="user_cours">
+            <column name="id_user" type="INT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="id_cours" type="INT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addPrimaryKey
+                tableName="user_cours"
+                columnNames="id_user,id_cours"
+                constraintName="pk_user_cours"/>
+        <addForeignKeyConstraint
+                baseTableName="user_cours"
+                baseColumnNames="id_user"
+                referencedTableName="users"
+                referencedColumnNames="id_user"
+                constraintName="fk_usercours_user"/>
+        <addForeignKeyConstraint
+                baseTableName="user_cours"
+                baseColumnNames="id_cours"
+                referencedTableName="cours"
+                referencedColumnNames="id_cours"
+                constraintName="fk_usercours_cours"/>
+
+        <!-- ========================= -->
+        <!-- Table: absences -->
+        <!-- ========================= -->
         <createTable tableName="absences">
             <column name="id_absence" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="presence" type="BOOLEAN" defaultValueBoolean="false"/>
             <column name="id_etudiant" type="INT"/>
             <column name="id_cours" type="INT"/>
-            <column name="motif" type="VARCHAR(200)"/>
-            <column name="commentaire" type="TEXT"/>
-            <column name="statut" type="state" defaultValue="PENDING"/>
         </createTable>
-
         <addForeignKeyConstraint
                 baseTableName="absences"
                 baseColumnNames="id_etudiant"
                 referencedTableName="users"
                 referencedColumnNames="id_user"
                 constraintName="fk_absence_user"/>
-
         <addForeignKeyConstraint
                 baseTableName="absences"
                 baseColumnNames="id_cours"
                 referencedTableName="cours"
                 referencedColumnNames="id_cours"
                 constraintName="fk_absence_cours"/>
-    </changeSet>
 
-    <!-- ========================= -->
-    <!-- Table: Justificatif -->
-    <!-- ========================= -->
-    <changeSet id="5" author="matteu">
+        <!-- ========================= -->
+        <!-- Table: justificatifs -->
+        <!-- ========================= -->
         <createTable tableName="justificatifs">
             <column name="id_justificatif" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
-            <column name="id_absence" type="INT"/>
             <column name="date_debut" type="TIMESTAMP"/>
             <column name="date_fin" type="TIMESTAMP"/>
             <column name="motif" type="VARCHAR(200)"/>
@@ -141,94 +150,9 @@
             <column name="etat" type="state" defaultValue="PENDING"/>
         </createTable>
 
-        <addForeignKeyConstraint
-                baseTableName="justificatifs"
-                baseColumnNames="id_absence"
-                referencedTableName="absences"
-                referencedColumnNames="id_absence"
-                constraintName="fk_justificatif_absence"/>
-    </changeSet>
-
-    <!-- ========================= -->
-    <!-- Table: UserCours (relation n:m) -->
-    <!-- ========================= -->
-    <changeSet id="6" author="matteu">
-        <createTable tableName="user_cours">
-            <column name="id_user" type="INT">
-                <constraints nullable="false"/>
-            </column>
-            <column name="id_cours" type="INT">
-                <constraints nullable="false"/>
-            </column>
-        </createTable>
-
-        <addPrimaryKey
-                tableName="user_cours"
-                columnNames="id_user,id_cours"
-                constraintName="pk_user_cours"/>
-
-        <addForeignKeyConstraint
-                baseTableName="user_cours"
-                baseColumnNames="id_user"
-                referencedTableName="users"
-                referencedColumnNames="id_user"
-                constraintName="fk_usercours_user"/>
-
-        <addForeignKeyConstraint
-                baseTableName="user_cours"
-                baseColumnNames="id_cours"
-                referencedTableName="cours"
-                referencedColumnNames="id_cours"
-                constraintName="fk_usercours_cours"/>
-    </changeSet>
-
-    <changeSet id="7" author="matteu">
-        <preConditions onFail="MARK_RAN">
-            <dbms type="postgresql"/>
-        </preConditions>
-
-        <rollback>
-            <sql>DROP TYPE IF EXISTS etat_justificatif;</sql>
-        </rollback>
-    </changeSet>
-
-    <changeSet id="8" author="matteu">
-        <sql>
-            ALTER TABLE justificatifs ALTER COLUMN etat DROP DEFAULT;
-        </sql>
-
-<!--        <sql>-->
-<!--            ALTER TABLE justificatifs-->
-<!--            ALTER COLUMN etat TYPE state-->
-<!--            USING etat::etat_justificatif;-->
-<!--        </sql>-->
-
-
-        <rollback>
-            <sql>
-                ALTER TABLE justificatifs ALTER COLUMN etat DROP DEFAULT;
-            </sql>
-<!--            <sql>-->
-<!--                ALTER TABLE justificatifs-->
-<!--                ALTER COLUMN etat TYPE state-->
-<!--                USING etat::text;-->
-<!--            </sql>-->
-            <sql>
-                ALTER TABLE justificatifs ALTER COLUMN etat SET DEFAULT 'en_attente';
-            </sql>
-        </rollback>
-    </changeSet>
-
-    <changeSet id="9" author="matteu">
-        <sql>
-            ALTER TABLE absences DROP COLUMN presence;
-        </sql>
-        <sql>
-                ALTER TABLE users DROP COLUMN date_naissance;
-        </sql>
-        <sql>
-            ALTER TABLE justificatifs DROP COLUMN id_absence;
-        </sql>
+        <!-- ========================= -->
+        <!-- Table: abs_justif -->
+        <!-- ========================= -->
         <createTable tableName="abs_justif">
             <column name="id_justificatif" type="INT">
                 <constraints nullable="false"/>
@@ -241,28 +165,22 @@
                 tableName="abs_justif"
                 columnNames="id_justificatif,id_absence"
                 constraintName="pk_abs_justif"/>
-
         <addForeignKeyConstraint
                 baseTableName="abs_justif"
                 baseColumnNames="id_justificatif"
                 referencedTableName="justificatifs"
                 referencedColumnNames="id_justificatif"
                 constraintName="fk_absjustif_justificatif"/>
-
         <addForeignKeyConstraint
                 baseTableName="abs_justif"
                 baseColumnNames="id_absence"
                 referencedTableName="absences"
                 referencedColumnNames="id_absence"
                 constraintName="fk_absjustif_absence"/>
+
         <rollback>
-            <sql>
-                ALTER TABLE absences ADD COLUMN presence BOOLEAN DEFAULT false;
-            </sql>
-            <sql>
-                ALTER TABLE users ADD COLUMN date_naissance DATE;
-            </sql>
-            <dropTable tableName="abs_justif"/>
+            <sql>DROP TYPE IF EXISTS role_user;</sql>
+            <sql>DROP TYPE IF EXISTS state</sql>
         </rollback>
     </changeSet>
 </databaseChangeLog>
