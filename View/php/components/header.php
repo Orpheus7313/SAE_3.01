@@ -8,4 +8,3 @@
         <a href="../php/historique.php" class="nav-tab">Historique d'absence</a>
     </nav>
 </header>
-

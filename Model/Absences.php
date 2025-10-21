@@ -2,58 +2,61 @@
 
 class Absences
 {
-    public int $idAbsence;
-    public int $idEtudiant;
-    public int $idCours;
-    public string $motif;
-    public string $commentaire;
+    public int $id;
+    public int $etudiantId;
     public string $statut;
+    public String  $matiere;
+    public int $coursId;
+
 
     public function __construct(
-        int    $idAbsence,
-        int    $idEtudiant,
-        int    $idCours,
-        string $motif,
-        string $commentaire,
-        string $statut
+        int     $id,
+        int     $etudiantId,
+        string  $statut,
+        string  $matiere,
+        int     $coursId
+
     )
     {
-        $this->idAbsence = $idAbsence;
-        $this->idEtudiant = $idEtudiant;
-        $this->idCours = $idCours;
-        $this->motif = $motif;
-        $this->commentaire = $commentaire;
+        $this->id = $id;
+        $this->etudiantId = $etudiantId;
         $this->statut = $statut;
+        $this->matiere = $matiere;
+        $this->coursId = $coursId;
+
     }
 
-    public function getIdAbsence(): int
+    public function getId(): int
     {
-        return $this->idAbsence;
+        return $this->id;
     }
 
-    public function getIdEtudiant(): int
+    public function getEtudiantId(): int
     {
-        return $this->idEtudiant;
+        return $this->etudiantId;
     }
 
-    public function getIdCours(): int
-    {
-        return $this->idCours;
-    }
-
-    public function getMotif(): string
-    {
-        return $this->motif;
-    }
-
-    public function getCommentaire(): string
-    {
-        return $this->commentaire;
-    }
 
     public function getStatut(): string
     {
         return $this->statut;
     }
+
+    public function getDateEvenement(): DateTime
+    {
+        return $this->dateEvenement;
+    }
+
+    public function getMatiere(): string
+    {
+        return $this->matiere;
+    }
+
+    public function getCoursId(): int
+    {
+        return $this->coursId;
+    }
+
+
 
 }

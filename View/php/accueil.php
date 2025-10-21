@@ -1,7 +1,7 @@
 <?php
 session_start();
 $name = $_SESSION['username'];
-if(!isset($_SESSION)){
+if (!isset($_SESSION)) {
     header('Location: connexion.php');
 }
 
@@ -75,7 +75,7 @@ if(!isset($_SESSION)){
     </section>
 </main>
 
-<?php include_once('components/footer.php')  ?>
+<?php include_once('components/footer.php') ?>
 
 </body>
 </html>

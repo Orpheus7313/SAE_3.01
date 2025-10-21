@@ -1,5 +1,4 @@
 <?php
-
 class Bdd
 {
     private string $host = "node2.liruz.fr";
@@ -8,14 +7,14 @@ class Bdd
     private string $dbname = "sae";
     private string $username = "sae";
     private string $password = "p8BX6WniH2@@@n6U&!5";
-    private PDO $conn;
+    private PDO $pdo;
 
     public function __construct()
     {
         try {
             $dsn = "pgsql:host={$this->host};port={$this->port};dbname={$this->dbname}";
-            $this->conn = new PDO($dsn, $this->username, $this->password);
-            $this->conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $this->pdo = new PDO($dsn, $this->username, $this->password);
+            $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         } catch (PDOException $e) {
             die("Erreur de connexion : " . $e->getMessage());
         }
@@ -23,7 +22,7 @@ class Bdd
 
     public function getConnection(): PDO
     {
-        return $this->conn;
+        return $this->pdo;
     }
 }
 

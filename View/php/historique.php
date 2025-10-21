@@ -15,7 +15,7 @@ if (!isset($_SESSION['user_id'])) {
 
 $absencesData = new AbsencesData($pdo);
 $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
-
+var_dump($absences);
 ?>
 
 <!DOCTYPE html>
@@ -60,18 +60,22 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
         <table class="absence-table">
             <thead>
             <tr>
+                <th>ID</th>
                 <th>Date</th>
-                <th>Motif</th>
                 <th>Statut</th>
+                <th>Matiére</th>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($absences as $absence): ?>
-                <tr>
-                    <td><?= date('d/m/Y', strtotime($absence->idAbsence)) ?></td>
-                    <td><?= htmlspecialchars($absence->motif, ENT_QUOTES, 'UTF-8') ?></td>
-                    <td class="status <?= htmlspecialchars($absence->statut) ?>">
+                <tr onclick="window.location.href='depot.php';" style="cursor:pointer;">
+                    <td><?= $absence->id ?></td>
+                    <td>bruh</td>
+                    <td>
                         <?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?>
+                    </td>
+                    <td >
+                        <?= htmlspecialchars($absence->matiere, ENT_QUOTES, 'UTF-8') ?>
                     </td>
                 </tr>
             <?php endforeach; ?>
@@ -88,7 +92,7 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
     </div>
 </main>
 
-<?php include_once('components/footer.php')  ?>
+<?php include_once('components/footer.php') ?>
 
 </body>
 </html>

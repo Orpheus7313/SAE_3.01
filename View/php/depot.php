@@ -6,7 +6,7 @@ require_once '../../Model/AbsencesData.php';
 require_once '../../Model/Bdd.php';
 
 if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
+    header('Location: connexion.php');
     exit();
 }
 
@@ -16,7 +16,6 @@ $pdo = $bdd->getConnection();
 $absencesData = new AbsencesData($pdo);
 $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 ?>
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -25,25 +24,27 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
     <title>Justificatif d'absence - Université Polytechnique</title>
     <link rel="stylesheet" href="../css/global.css">
     <link rel="stylesheet" href="../css/depotForm.css">
+    <script src="../js/activePage.js" defer></script>
+    <script src="../js/Check.js" defer></script>
 </head>
 <body>
-<script src="../js/activePage.js"></script>
-<script src="../js/Check.js"></script>
+
 
 <?php include_once('components/header.php') ?>
 
 <main class="main-content">
     <h1 class="page-title">Justificatif d'absence</h1>
 
-    <form id="absence-form" enctype="multipart/form-data" method="post" action="../../Representation/upload_justificatif.php">
+    <form id="absence-form" enctype="multipart/form-data" method="post"
+          action="../../Representation/upload_justificatif.php">
         <div class="form-label">
             <label for="idAbsence" class="form-label">ID Absence :</label>
             <select class="form-select" id="idAbsence" name="idAbsence" required>
                 <option value="">Sélectionner une absence...</option>
                 <?php
                 foreach ($absences as $absence): ?>
-                        <option value="<?php echo $absence->getIdAbsence(); ?>">
-                            <?php echo 'ID: ' . $absence->getIdAbsence() . ' - Motif: ' . $absence->getMotif(); ?>
+                        <option value="<?php echo $absence->getId(); ?>">
+                            <?php echo 'ID: ' . $absence->getId()  ?>
                         </option>
                 <?php endforeach; ?>
             </select>
@@ -95,39 +96,13 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 
         <div class="form-actions">
             <button type="submit" class="btn btn-primary">Envoyer</button>
-            <button type="button" class="btn btn-secondary" onclick="resetForm()">Annuler</button>
+            <button type="button" class="btn btn-secondary" onclick="resetForm1()">Annuler</button>
         </div>
     </form>
 </main>
 
 <?php include_once('components/footer.php') ?>
 
-<script>
-    document.getElementById('file-upload').addEventListener('change', function () {
-        var fileInput = document.getElementById('file-upload');
-        var uploadedFiles = document.getElementById('uploaded-files');
-        var files = Array.from(fileInput.files);
-
-        if (files.length > 0) {
-            // créer une liste des noms de fichiers
-            var ul = document.createElement('ul');
-            files.forEach(function (f) {
-                var li = document.createElement('li');
-                li.textContent = f.name + ' (' + Math.round(f.size / 1024) + ' KB)';
-                ul.appendChild(li);
-            });
-            uploadedFiles.innerHTML = '';
-            uploadedFiles.appendChild(ul);
-        } else {
-            uploadedFiles.textContent = '';
-        }
-    });
-
-    function resetForm() {
-        document.getElementById('absence-form').reset();
-        document.getElementById('uploaded-files').textContent = "";
-    }
-</script>
 
 </body>
 </html>
