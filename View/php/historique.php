@@ -60,10 +60,9 @@ var_dump($absences);
         <table class="absence-table">
             <thead>
             <tr>
-                <th>ID</th>
-                <th>Date</th>
+                <th>DateDebut</th>
+                <th>DateDeRetour</th>
                 <th>Statut</th>
-                <th>Matiére</th>
             </tr>
             </thead>
             <tbody>
@@ -73,9 +72,6 @@ var_dump($absences);
                     <td>bruh</td>
                     <td>
                         <?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?>
-                    </td>
-                    <td >
-                        <?= htmlspecialchars($absence->matiere, ENT_QUOTES, 'UTF-8') ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

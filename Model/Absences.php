@@ -9,6 +9,7 @@ class Absences
     public int $coursId;
 
 
+
     public function __construct(
         int     $id,
         int     $etudiantId,
@@ -41,12 +42,6 @@ class Absences
     {
         return $this->statut;
     }
-
-    public function getDateEvenement(): DateTime
-    {
-        return $this->dateEvenement;
-    }
-
     public function getMatiere(): string
     {
         return $this->matiere;

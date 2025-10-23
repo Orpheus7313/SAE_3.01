@@ -45,7 +45,7 @@ class AbsencesData
 
     public function  getAbsencesByStudentIdIfInPending(int $studentId): array
     {
-        $stmt = $this->conn->prepare("SELECT a.id_absence, a.motif, a.commentaire, a.statut
+        $stmt = $this->conn->prepare("SELECT a.id_absence,a.statut,
                                        FROM absences a 
                                        JOIN cours c ON a.id_cours = c.id_cours 
                                        WHERE a.id_etudiant = :studentId AND a.statut = :statut");
