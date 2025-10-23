@@ -24,7 +24,7 @@
                            type="text"
                            id="username"
                            name="username"
-                           placeholder="Nom d'utilisateur"
+                           placeholder="Nom d'utilisateur*"
                            required
                     >
                 </div>
@@ -36,7 +36,7 @@
                             type="password"
                             id="password"
                             name="password"
-                            placeholder="Mot de passe"
+                            placeholder="Mot de passe*"
                             required
                     >
                 </div>

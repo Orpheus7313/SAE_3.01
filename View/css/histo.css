@@ -60,6 +60,12 @@
     border: 1px solid #f5c6cb;
 }
 
+.status-demandeInfo {
+    background-color: #f8d7da;
+    color: #d4ae5c;
+    border: 1px solid #e0ca97;
+}
+
 .date-cell {
     font-family: 'Courier New', monospace;
     font-size: 13px;

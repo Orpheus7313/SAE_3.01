@@ -73,8 +73,8 @@ function normalize_files_array($filePost) {
 
 $files = normalize_files_array($_FILES['file-upload']);
 
-// Limiter le nombre de fichiers (par exemple 5)
-$maxFiles = 5;
+// Limiter le nombre de fichiers
+$maxFiles = 3;
 if (count($files) > $maxFiles) {
     header('Content-Type: text/plain; charset=utf-8');
     echo 'error: Trop de fichiers envoyés (max ' . $maxFiles . ').';
