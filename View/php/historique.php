@@ -15,7 +15,6 @@ if (!isset($_SESSION['user_id'])) {
 
 $absencesData = new AbsencesData($pdo);
 $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
-var_dump($absences);
 ?>
 
 <!DOCTYPE html>

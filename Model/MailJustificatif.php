@@ -32,41 +32,39 @@ class MailJustificatif {
         ];
     }
 
-    private function formatMessage() {
-        return '
-         <html>
-          <head>
-           <title>Justificatif d\'absence</title>
-          </head>
-          <body>
-           <p>Voici un récapitulatif de votre justificatif d\'absence :</p>
-           <p>Nom : ' . htmlspecialchars($this->nom) . ' </p><br>
-           <p>Prénom : ' . htmlspecialchars($this->prenom) . ' </p><br>
-           <p>Date de début : ' . htmlspecialchars($this->date_debut) . ' </p><br>
-           <p>Date de fin : ' . htmlspecialchars($this->date_fin) . ' </p><br>
-           <p>Motif : ' . htmlspecialchars($this->motif) . ' </p><br>
-           <p>Commentaire : ' . htmlspecialchars($this->commentaire) . ' </p><br>
-          </body>
-         </html>
-        ';
+    private function formatMessage(): string {
+        return "
+        <html>
+            <body>
+                <h3>Récapitulatif de votre justificatif d'absence</h3>
+                <p><strong>Nom :</strong> " . htmlspecialchars($this->nom) . "</p>
+                <p><strong>Prénom :</strong> " . htmlspecialchars($this->prenom) . "</p>
+                <p><strong>Date de début :</strong> " . htmlspecialchars($this->date_debut) . "</p>
+                <p><strong>Date de fin :</strong> " . htmlspecialchars($this->date_fin) . "</p>
+                <p><strong>Motif :</strong> " . htmlspecialchars($this->motif) . "</p>
+                <p><strong>Commentaire :</strong> " . htmlspecialchars($this->commentaire) . "</p>
+            </body>
+        </html>
+    ";
     }
+
 
     public function send() {
         $mail = new PHPMailer(true);
 
         try {
-            //Pour débug
-            $mail->SMTPDebug = 2;
+            // debug
+            $mail->SMTPDebug = 2; //Changer pour 0 quand terminé pour dégager le débugage
             $mail->Debugoutput = 'html';
             // debug
 
             $mail->isSMTP();
-            $mail->Host = 'smtp.gmail.com'; // ton serveur SMTP
+            $mail->Host = 'smtp.gmail.com';
             $mail->SMTPAuth = true;
-            $mail->Username = 'u7456313258@gmail.com'; // ton email
-            $mail->Password = 'ndmdbeyupwyygrdc';      // ton mot de passe
+            $mail->Username = 'u7456313258@gmail.com';
+            $mail->Password = 'ndmdbeyupwyygrdc';
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-            $mail->Port = 465; // 465 pour SMTPS ou 587
+            $mail->Port = 465;
 
             // Destinataires
             $mail->setFrom('u7456313258@gmail.com', 'NoReply');
