@@ -4,6 +4,7 @@ session_start();
 
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
+require_once __DIR__ . '/../Model/AbsencesData.php';
 
 $bdd = new Bdd();
 $pdo = $bdd->getConnection();
@@ -125,6 +126,7 @@ try {
     }
 
     $data = new JustificatifData($pdo);
+    $absences = new AbsencesData($pdo);
 
     foreach ($files as $file) {
         // Vérifications fichier par fichier
@@ -198,7 +200,19 @@ try {
 
         // Insérer en base (un enregistrement par fichier). On suppose que insertJustificatif retourne l'id.
         $insertedId = $data->insertJustificatif($idAbsence, $startTimestamp, $endTimestamp, $motif, $commentaire, $newFileName, $relativePath);
-        $insertedIds[] = $insertedId;
+
+        // Vérifier que l'insertion a retourné un id valide
+        if (empty($insertedId) || !is_numeric($insertedId)) {
+            throw new \Exception('Insertion du justificatif en base a échoué ou n\'a pas retourné d\'identifiant.');
+        }
+
+        $insertedIds[] = (int)$insertedId;
+
+        // Lier le justificatif à l'absence dans la table pivot
+        $linkOk = $absences->linkJustificatifToAbsence((int)$idAbsence, (int)$insertedId);
+        if ($linkOk !== true) {
+            throw new \Exception('Impossible de lier le justificatif ' . $insertedId . ' à l\'absence ' . $idAbsence);
+        }
     }
 
     // tout ok

@@ -68,4 +68,52 @@ class AbsencesData
 //
 //    }
 
+
+    public function linkJustificatifToAbsence(int $idAbsence, int $idJustificatif): bool
+    {
+        $sql = "INSERT INTO abs_justif (id_absence, id_justificatif) VALUES (:id_absence, :id_justificatif)";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindValue(':id_absence', $idAbsence, PDO::PARAM_INT);
+        $stmt->bindValue(':id_justificatif', $idJustificatif, PDO::PARAM_INT);
+
+        return $stmt->execute();
+    }
+
+
+    public function linkMultipleJustificatifsToAbsence(int $idAbsence, array $idJustificatifs): int
+    {
+        if (empty($idJustificatifs)) {
+            return 0;
+        }
+
+        $sql = "INSERT INTO abs_justif (id_absence, id_justificatif) VALUES (:id_absence, :id_justificatif)";
+        $stmt = $this->conn->prepare($sql);
+        $inserted = 0;
+
+        try {
+            $this->conn->beginTransaction();
+
+            foreach ($idJustificatifs as $jid) {
+                $jid = (int)$jid;
+                if ($jid <= 0) {
+                    continue;
+                }
+                $stmt->bindValue(':id_absence', $idAbsence, PDO::PARAM_INT);
+                $stmt->bindValue(':id_justificatif', $jid, PDO::PARAM_INT);
+                if ($stmt->execute()) {
+                    $inserted++;
+                }
+            }
+
+            $this->conn->commit();
+        } catch (\Exception $e) {
+            if ($this->conn->inTransaction()) {
+                $this->conn->rollBack();
+            }
+            throw $e;
+        }
+
+        return $inserted;
+    }
+
 }
