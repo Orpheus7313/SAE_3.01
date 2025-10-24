@@ -36,6 +36,7 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
     <h1 class="page-title">Justificatif d'absence</h1>
 
     <form id="absence-form" enctype="multipart/form-data" method="post" action="../../Representation/upload_justificatif.php">
+
         <div class="form-label">
             <label for="idAbsence" class="form-label"> Absence :</label>
             <select class="form-select" id="idAbsence" name="idAbsence" required>

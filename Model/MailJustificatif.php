@@ -56,12 +56,9 @@ class MailJustificatif {
         // Configuration de PHP Mailer
         $mail = new PHPMailer(true);
         try {
-            // debug
-            $mail->isSMTP(); //Changer pour 0 quand terminé pour dégager le débugage
-            $mail->Debugoutput = 'html';
-            // debug
-
             $mail->isSMTP();
+            $mail->Debugoutput = 'html';
+
             $mail->Host = 'smtp.gmail.com';
             $mail->SMTPAuth = true;
             $mail->Username = 'u7456313258@gmail.com';
@@ -80,7 +77,6 @@ class MailJustificatif {
             $mail->AltBody = "Justificatif d'absence";
 
             $mail->send();
-
             echo 'Mail envoyé !';
             return true;
         } catch (Exception $e) {

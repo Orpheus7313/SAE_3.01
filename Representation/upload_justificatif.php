@@ -5,6 +5,7 @@ session_start();
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
+require_once __DIR__ . '/../Model/MailJustificatif.php';
 
 $bdd = new Bdd();
 $pdo = $bdd->getConnection();
@@ -217,6 +218,15 @@ try {
 
     // tout ok
     $pdo->commit();
+
+    // Envoie du mail
+    try {
+        $mailer = new MailJustificatif();
+        $mailer->send();
+    } catch (Exception $mailError) {
+        // Ne pas bloquer le processus principal en cas d'erreur mail
+        error_log('Erreur envoi mail justificatif: ' . $mailError->getMessage());
+    }
 
     if ($enableServerDebug) {
         header('Content-Type: application/json; charset=utf-8');
