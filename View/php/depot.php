@@ -37,14 +37,27 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 
     <form id="absence-form" enctype="multipart/form-data" method="post" action="../../Representation/upload_justificatif.php">
         <div class="form-label">
-            <label for="idAbsence" class="form-label">ID Absence :</label>
+            <label for="idAbsence" class="form-label"> Absence :</label>
             <select class="form-select" id="idAbsence" name="idAbsence" required>
                 <option value="">Sélectionner une absence...</option>
-                <?php
-                foreach ($absences as $absence): ?>
-                        <option value="<?php echo $absence->getId(); ?>">
-                            <?php echo 'ID: ' . $absence->getId()  ?>
-                        </option>
+                <?php foreach ($absences as $absence):
+                    $id = htmlspecialchars($absence->getId(), ENT_QUOTES, 'UTF-8');
+                    $rawDate = $absence->getDateDebut(); // ex: "2025-10-24 08:30:00"
+                    $dataStart = '';
+                    $label = htmlspecialchars($rawDate, ENT_QUOTES, 'UTF-8');
+                    if (!empty($rawDate)) {
+                        try {
+                            $dt = new DateTime($rawDate);
+                            $dataStart = $dt->format('Y-m-d\TH:i'); // format pour datetime-local
+                            $label = $dt->format('d/m/Y H:i');     // texte lisible dans l'option
+                        } catch (Exception $e) {
+                            // fallback : laisser la chaîne brute
+                        }
+                    }
+                    ?>
+                    <option value="<?= $id ?>" data-start="<?= htmlspecialchars($dataStart, ENT_QUOTES, 'UTF-8') ?>">
+                        <?= 'absence du ' . $label ?>
+                    </option>
                 <?php endforeach; ?>
             </select>
         </div>
@@ -104,6 +117,8 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 
 <!-- Appel du script d'upload progressif -->
 <script src="../js/multiUpload.js"></script>
+<script src="../js/autoImport.js"></script>
+<script src="../js/Check.js"
 
 </body>
 </html>

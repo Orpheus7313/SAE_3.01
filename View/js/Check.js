@@ -1,32 +1,33 @@
+function verifierDates() {
+    const startEl = document.getElementById('start-date');
+    const endEl = document.getElementById('end-date');
+    const startVal = startEl ? startEl.value : '';
+    const endVal = endEl ? endEl.value : '';
 
-document.getElementById('absence-form').addEventListener('submit', function(e) {
-    e.preventDefault();
-
-    // Basic validation
-    const startDate = document.getElementById('start-date').value;
-    const endDate = document.getElementById('end-date').value;
-    const motif = document.getElementById('motif').value;
-
-    if (!startDate || !endDate || !motif) {
-        alert('Veuillez remplir tous les champs obligatoires.');
-        return;
+    if (!startVal || !endVal) {
+        alert('Veuillez renseigner la date de début et la date de fin.');
+        return false;
     }
 
-    if (new Date(startDate) > new Date(endDate)) {
-        alert('La date de fin doit être postérieure à la date de début.');
-        return;
+    const dStart = new Date(startVal);
+    const dEnd = new Date(endVal);
+
+    if (isNaN(dStart.getTime()) || isNaN(dEnd.getTime())) {
+        alert('Format de date invalide.');
+        return false;
     }
 
-    alert('Votre justificatif d\'absence a été envoyé avec succès !');
-
-    // Redirect to history page
-    setTimeout(() => {
-        window.location.href = '../php/accueil.php';
-    }, 1000);
-});
-function resetForm() {
-    if (confirm('Êtes-vous sûr de vouloir annuler ? Toutes les données saisies seront perdues.')) {
-        document.getElementById('absence-form').reset();
-        document.getElementById('uploaded-files').textContent = 'Pièces ajoutées : .....pdf';
+    if (dStart > dEnd) {
+        alert('La date de fin doit être postérieure ou égale à la date de début.');
+        return false;
     }
+
+    return true;
 }
+
+// Exemple d'utilisation avant envoi
+document.getElementById('absence-form').addEventListener('submit', function (e) {
+    if (!verifierDates()) {
+        e.preventDefault();
+    }
+});
