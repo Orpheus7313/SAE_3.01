@@ -10,7 +10,7 @@ if (!isset($_SESSION['user_id'])) {
     exit();
 }
 
-$bdd = new Bdd();
+$bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
 $absencesData = new AbsencesData($pdo);

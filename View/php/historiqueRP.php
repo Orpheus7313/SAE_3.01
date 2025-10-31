@@ -7,7 +7,7 @@ global $pdo;
 require_once '../../Model/AbsencesData.php';
 require_once '../../Model/Bdd.php';
 
-$bdd = new Bdd();
+$bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
 if (!isset($_SESSION['user_id'])) {

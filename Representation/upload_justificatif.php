@@ -7,7 +7,7 @@ require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/MailJustificatif.php';
 
-$bdd = new Bdd();
+$bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
 // Racine du dossier uploads
