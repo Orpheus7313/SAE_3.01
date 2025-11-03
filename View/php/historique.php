@@ -8,10 +8,7 @@ require_once '../../Model/Bdd.php';
 $bdd = new Bdd();
 $pdo = $bdd->getConnection();
 
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
-    exit();
-}
+include_once('utils/verify_connexion.php');
 
 $absencesData = new AbsencesData($pdo);
 $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);

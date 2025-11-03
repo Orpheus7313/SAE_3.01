@@ -1,10 +1,7 @@
 <?php
 session_start();
-$name = $_SESSION['username'];
-if (!isset($_SESSION)) {
-    header('Location: connexion.php');
-}
 
+include_once('utils/verify_connexion.php');
 ?>
 <!DOCTYPE html>
 <html lang="fr">

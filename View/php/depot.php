@@ -5,10 +5,7 @@ session_start();
 require_once '../../Model/AbsencesData.php';
 require_once '../../Model/Bdd.php';
 
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
-    exit();
-}
+include_once('utils/verify_connexion.php');
 
 $bdd = new Bdd();
 $pdo = $bdd->getConnection();
