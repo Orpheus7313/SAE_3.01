@@ -6,8 +6,6 @@ use PHPMailer\PHPMailer\Exception;
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/userData.php';
 
-global $pdo;
-
 class MailJustificatif {
     private $pdo;
     private $userId;
@@ -22,6 +20,12 @@ class MailJustificatif {
     private $headers;
 
     public function __construct($pdo, int $userId) {
+
+        // debug connexion bdd
+        if ($pdo === null) {
+            throw new Exception("PDO connection is null");
+        }
+
         $this->pdo = $pdo;
         $this->userId = $userId;
         $userData = new UserData($this->pdo);
@@ -36,8 +40,8 @@ class MailJustificatif {
             $this->prenom = '';
         }
 
-        $this->date_debut = $_POST['date_debut'] ?? '';
-        $this->date_fin = $_POST['date_fin'] ?? '';
+        $this->date_debut = $_POST['start-date'] ?? '';
+        $this->date_fin = $_POST['end-date'] ?? '';
         $this->motif = $_POST['motif'] ?? '';
         $this->commentaire = $_POST['commentaire'] ?? '';
 
