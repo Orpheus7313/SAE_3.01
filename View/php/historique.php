@@ -1,7 +1,5 @@
 <?php
 session_start();
-global $pdo;
-
 require_once '../../Model/AbsencesData.php';
 require_once '../../Model/Bdd.php';
 
@@ -10,18 +8,26 @@ $pdo = $bdd->getConnection();
 
 include_once('utils/verify_connexion.php');
 
+$statut = isset($_GET['statut']) && $_GET['statut'] !== '' ? $_GET['statut'] : null;
 $absencesData = new AbsencesData($pdo);
-$absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
+
+if ($statut) {
+    $absences = $absencesData->getAbsencesByStudentIdAndStatus($_SESSION['user_id'], $statut);
+    var_dump($absences);
+} else {
+    $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
+    var_dump($absences);
+}
 ?>
 
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Historique d'absence - Université Polytechnique</title>
-    <link rel="stylesheet" href="../css/global.css">
-    <link rel="stylesheet" href="../css/histo.css">
+    <link rel="stylesheet" href="../css/global.css" />
+    <link rel="stylesheet" href="../css/histo.css" />
 </head>
 <body>
 <script src="../js/activePage.js"></script>
@@ -31,49 +37,35 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 <main class="main-content">
     <h1 class="page-title">Historique d'absence</h1>
 
-    <div class="controls">
-        <div class="filter-control">
-            <label for="sort-filter">Trier par:</label>
-            <select id="sort-filter">
-                <option value="">Sélectionner...</option>
-                <option value="date">Date</option>
-                <option value="statut">Statut</option>
-                <option value="motif">Motif</option>
-            </select>
-        </div>
+    <form method="get" class="controls">
         <div class="filter-control">
             <label for="status-filter">Statut</label>
-            <select id="status-filter">
+            <select id="status-filter" name="statut" onchange="this.form.submit()">
                 <option value="">Tous</option>
-                <option value="en-attente">En attente</option>
-                <option value="justifie">Justifié</option>
-                <option value="refuse">Refusé</option>
+                <option value="PENDING" <?= (isset($_GET['statut']) && $_GET['statut'] === 'PENDING') ? 'selected' : '' ?>>En attente</option>
+                <option value="VALIDATE" <?= (isset($_GET['statut']) && $_GET['statut'] === 'VALIDATE') ? 'selected' : '' ?>>Justifié</option>
+                <option value="DECLINED" <?= (isset($_GET['statut']) && $_GET['statut'] === 'DECLINED') ? 'selected' : '' ?>>Refusé</option>
             </select>
         </div>
-    </div>
+    </form>
 
     <div class="table-container">
         <table class="absence-table">
             <thead>
             <tr>
-                <th>DateDebut</th>
-                <th>DateDeRetour</th>
+                <th>Date Début</th>
                 <th>Statut</th>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($absences as $absence): ?>
-                <tr onclick="window.location.href='depot.php';" style="cursor:pointer;">
-                    <td><?= $absence->id ?></td>
-                    <td>bruh</td>
-                    <td>
-                        <?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?>
-                    </td>
+                <tr onclick="window.location.href='depot.php?id=<?= htmlspecialchars($absence->id_absence) ?>';" style="cursor:pointer;">
+                    <td><?= date('d/m H:i', strtotime($absence->date_debut)) ?></td>
+                    <td><?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
-
     </div>
 
     <div class="pagination">
