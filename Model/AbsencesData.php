@@ -19,7 +19,7 @@ class AbsencesData
             a.id_absence,
             a.etat,
             m.nom as matiere,
-            c.id_cours
+            c.date_debut
         FROM absences a
         JOIN cours c ON a.id_cours = c.id_cours
         JOIN matieres m ON c.id_matiere = m.id_matiere
@@ -36,36 +36,84 @@ class AbsencesData
                 $studentId,
                 $result['etat'],
                 $result['matiere'] ,
-                $result['id_cours']
+                $result['date_debut']
             );
         }
 
         return $absences;
     }
 
-    public function  getAbsencesByStudentIdIfInPending(int $studentId): array
-    {
-        $stmt = $this->conn->prepare("SELECT a.id_absence,a.statut,
-                                       FROM absences a 
-                                       JOIN cours c ON a.id_cours = c.id_cours 
-                                       WHERE a.id_etudiant = :studentId AND a.statut = :statut");
-        $stmt->execute([':studentId' => $studentId, ':statut' => 'PENDING']);
-        $results = $stmt->fetchAll();
+//    public function  getAbsencesByStudentIdIfInPending(int $studentId): array
+//    {
+//        $stmt = $this->conn->prepare("SELECT a.id_absence,a.statut,
+//                                       FROM absences a
+//                                       JOIN cours c ON a.id_cours = c.id_cours
+//                                       WHERE a.id_etudiant = :studentId AND a.statut = :statut");
+//        $stmt->execute([':studentId' => $studentId, ':statut' => 'PENDING']);
+//        $results = $stmt->fetchAll();
+//
+//        $absences = [];
+//        foreach ($results as $result) {
+//            $absences[] = new Absences(
+//                $result['id_absence'],
+//                $studentId,
+//                0,
+//                $result['motif'],
+//                $result['commentaire'],
+//                $result['statut']
+//            );
+//        }
+//
+//        return $absences;
+//
+//    }
 
-        $absences = [];
-        foreach ($results as $result) {
-            $absences[] = new Absences(
-                $result['id_absence'],
-                $studentId,
-                0,
-                $result['motif'],
-                $result['commentaire'],
-                $result['statut']
-            );
+
+    public function linkJustificatifToAbsence(int $idAbsence, int $idJustificatif): bool
+    {
+        $sql = "INSERT INTO abs_justif (id_absence, id_justificatif) VALUES (:id_absence, :id_justificatif)";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindValue(':id_absence', $idAbsence, PDO::PARAM_INT);
+        $stmt->bindValue(':id_justificatif', $idJustificatif, PDO::PARAM_INT);
+
+        return $stmt->execute();
+    }
+
+
+    public function linkMultipleJustificatifsToAbsence(int $idAbsence, array $idJustificatifs): int
+    {
+        if (empty($idJustificatifs)) {
+            return 0;
         }
 
-        return $absences;
+        $sql = "INSERT INTO abs_justif (id_absence, id_justificatif) VALUES (:id_absence, :id_justificatif)";
+        $stmt = $this->conn->prepare($sql);
+        $inserted = 0;
 
+        try {
+            $this->conn->beginTransaction();
+
+            foreach ($idJustificatifs as $jid) {
+                $jid = (int)$jid;
+                if ($jid <= 0) {
+                    continue;
+                }
+                $stmt->bindValue(':id_absence', $idAbsence, PDO::PARAM_INT);
+                $stmt->bindValue(':id_justificatif', $jid, PDO::PARAM_INT);
+                if ($stmt->execute()) {
+                    $inserted++;
+                }
+            }
+
+            $this->conn->commit();
+        } catch (\Exception $e) {
+            if ($this->conn->inTransaction()) {
+                $this->conn->rollBack();
+            }
+            throw $e;
+        }
+
+        return $inserted;
     }
 
 }

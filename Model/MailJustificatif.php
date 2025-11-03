@@ -51,20 +51,18 @@ class MailJustificatif {
         ';
     }
 
-    public function send() {
+    public function send(): bool
+    {
+        // Configuration de PHP Mailer
         $mail = new PHPMailer(true);
-
         try {
-            //Pour débug
-            $mail->SMTPDebug = 2;
-            $mail->Debugoutput = 'html';
-            // debug
-
             $mail->isSMTP();
-            $mail->Host = 'smtp.gmail.com'; // ton serveur SMTP
+            $mail->Debugoutput = 'html';
+
+            $mail->Host = 'smtp.gmail.com';
             $mail->SMTPAuth = true;
-            $mail->Username = 'u7456313258@gmail.com'; // ton email
-            $mail->Password = 'ndmdbeyupwyygrdc';      // ton mot de passe
+            $mail->Username = 'u7456313258@gmail.com';
+            $mail->Password = 'ndmdbeyupwyygrdc';
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
             $mail->Port = 465; // 465 pour SMTPS ou 587
 
@@ -75,7 +73,8 @@ class MailJustificatif {
             // Contenu du mail
             $mail->isHTML(true);
             $mail->Subject = $this->subject;
-            $mail->Body    = $this->formatMessage();
+            $mail->Body = $this->formatMessage();
+            $mail->AltBody = "Justificatif d'absence";
 
             $mail->send();
             echo 'Mail envoyé !';
@@ -86,25 +85,9 @@ class MailJustificatif {
         }
     }
 }
-
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $mailer = new MailJustificatif();
-    if ($mailer->send()) {
-        echo "Mail envoyé avec succès!";
-    } else {
-        echo "Erreur lors de l'envoi du mail.";
-    }
+    $mailer->send();
 }
-?>
 
-<!--// Pour l'utiliser :-->
-<!--if ($_SERVER['REQUEST_METHOD'] === 'POST') {-->
-<!--$mailer = new MailJustificatif();-->
-<!--if ($mailer->send()) {-->
-<!--echo "Mail envoyé avec succès!";-->
-<!--} else {-->
-<!--echo "Erreur lors de l'envoi du mail.";-->
-<!--}-->
-<!--} else {-->
-<!--echo "Formulaire non soumis.";-->
-<!--}-->
+?>

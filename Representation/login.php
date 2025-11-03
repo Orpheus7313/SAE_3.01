@@ -10,7 +10,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-$bdd=new Bdd();
+$bdd=Bdd::getInstance();
 $pdo=$bdd->getConnection();
 
 if (!empty($_POST['username']) && !empty($_POST['password'])) {

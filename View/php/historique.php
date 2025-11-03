@@ -5,14 +5,13 @@ global $pdo;
 require_once '../../Model/AbsencesData.php';
 require_once '../../Model/Bdd.php';
 
-$bdd = new Bdd();
+$bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
 include_once('utils/verify_connexion.php');
 
 $absencesData = new AbsencesData($pdo);
 $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
-var_dump($absences);
 ?>
 
 <!DOCTYPE html>

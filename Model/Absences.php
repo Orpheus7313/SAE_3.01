@@ -6,7 +6,7 @@ class Absences
     public int $etudiantId;
     public string $statut;
     public String  $matiere;
-    public int $coursId;
+    public String $date_debut;
 
 
 
@@ -15,7 +15,7 @@ class Absences
         int     $etudiantId,
         string  $statut,
         string  $matiere,
-        int     $coursId
+        String $date_debut
 
     )
     {
@@ -23,9 +23,10 @@ class Absences
         $this->etudiantId = $etudiantId;
         $this->statut = $statut;
         $this->matiere = $matiere;
-        $this->coursId = $coursId;
+        $this->date_debut = $date_debut;
 
     }
+
 
     public function getId(): int
     {
@@ -37,20 +38,21 @@ class Absences
         return $this->etudiantId;
     }
 
-
     public function getStatut(): string
     {
         return $this->statut;
     }
+
     public function getMatiere(): string
     {
         return $this->matiere;
     }
 
-    public function getCoursId(): int
+    public function getDateDebut(): string
     {
-        return $this->coursId;
+        return $this->date_debut;
     }
+
 
 
 

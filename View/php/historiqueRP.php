@@ -7,7 +7,7 @@ global $pdo;
 require_once '../../Model/AbsencesData.php';
 require_once '../../Model/Bdd.php';
 
-$bdd = new Bdd();
+$bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
 include_once('utils/verify_connexion.php');

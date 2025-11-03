@@ -12,7 +12,7 @@ if ($idAbsence === null) {
     exit;
 }
 
-$bdd = new \Bdd();
+$bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 $data = new \JustificatifData($pdo);
 

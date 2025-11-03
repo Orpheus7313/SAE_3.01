@@ -4,8 +4,10 @@ session_start();
 
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
+require_once __DIR__ . '/../Model/AbsencesData.php';
+require_once __DIR__ . '/../Model/MailJustificatif.php';
 
-$bdd = new Bdd();
+$bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
 // Racine du dossier uploads
@@ -74,7 +76,7 @@ function normalize_files_array($filePost) {
 $files = normalize_files_array($_FILES['file-upload']);
 
 // Limiter le nombre de fichiers (par exemple 5)
-$maxFiles = 5;
+$maxFiles = 3;
 if (count($files) > $maxFiles) {
     header('Content-Type: text/plain; charset=utf-8');
     echo 'error: Trop de fichiers envoyés (max ' . $maxFiles . ').';
@@ -125,6 +127,7 @@ try {
     }
 
     $data = new JustificatifData($pdo);
+    $absences = new AbsencesData($pdo);
 
     foreach ($files as $file) {
         // Vérifications fichier par fichier
@@ -198,11 +201,32 @@ try {
 
         // Insérer en base (un enregistrement par fichier). On suppose que insertJustificatif retourne l'id.
         $insertedId = $data->insertJustificatif($idAbsence, $startTimestamp, $endTimestamp, $motif, $commentaire, $newFileName, $relativePath);
-        $insertedIds[] = $insertedId;
+
+        // Vérifier que l'insertion a retourné un id valide
+        if (empty($insertedId) || !is_numeric($insertedId)) {
+            throw new \Exception('Insertion du justificatif en base a échoué ou n\'a pas retourné d\'identifiant.');
+        }
+
+        $insertedIds[] = (int)$insertedId;
+
+        // Lier le justificatif à l'absence dans la table pivot
+        $linkOk = $absences->linkJustificatifToAbsence((int)$idAbsence, (int)$insertedId);
+        if ($linkOk !== true) {
+            throw new \Exception('Impossible de lier le justificatif ' . $insertedId . ' à l\'absence ' . $idAbsence);
+        }
     }
 
     // tout ok
     $pdo->commit();
+
+    // Envoie du mail
+    try {
+        $mailer = new MailJustificatif();
+        $mailer->send();
+    } catch (Exception $mailError) {
+        // Ne pas bloquer le processus principal en cas d'erreur mail
+        error_log('Erreur envoi mail justificatif: ' . $mailError->getMessage());
+    }
 
     if ($enableServerDebug) {
         header('Content-Type: application/json; charset=utf-8');

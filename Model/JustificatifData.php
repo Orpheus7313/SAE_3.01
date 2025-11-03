@@ -36,8 +36,9 @@ class JustificatifData
 
     public function insertJustificatif($idAbsence, $startTs, $endTs, $motif, $commentaire, $pdfName, $pdfPath)
     {
+        // Utiliser RETURNING pour récupérer l'id inséré (Postgres)
         $sql = "INSERT INTO justificatifs (date_debut, date_fin, motif, commentaire, nom_fichier, chemin_fichier)
-                VALUES (:start_ts, :end_ts, :motif, :commentaire, :pdf_name, :pdf_path)";
+                VALUES (:start_ts, :end_ts, :motif, :commentaire, :pdf_name, :pdf_path) RETURNING id_justificatif";
         $stmt = $this->conn->prepare($sql);
 
         $stmt->bindValue(':start_ts', $startTs !== null ? $startTs : null, \PDO::PARAM_STR);
@@ -53,13 +54,13 @@ class JustificatifData
             throw new \Exception('Erreur insertion justificatif: ' . ($error[2] ?? 'inconnue'));
         }
 
-        $sql = "INSERT INTO abs_justif(id_absence, id_justificatif) VALUES (:id_absence, :id_justificatif)";
-        $stmt = $this->conn->prepare($sql);
-        $stmt->bindParam(':id_absence', $idAbsence);
-        $stmt->bindValue(':id_justificatif', $this->conn->lastInsertId(), \PDO::PARAM_INT);
+        // Récupérer l'id inséré (Postgres RETURNING)
+        $id = $stmt->fetchColumn();
+        if (!$id) {
+            throw new \Exception('Impossible de récupérer l\'identifiant du justificatif inséré.');
+        }
 
-
-        return $this->conn->lastInsertId();
+        return (int)$id;
     }
 
     // Récupère tous les justificatifs liés à une absence
