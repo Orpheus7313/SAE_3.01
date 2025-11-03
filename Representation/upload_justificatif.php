@@ -221,7 +221,11 @@ try {
 
     // Envoie du mail
     try {
-        $mailer = new MailJustificatif();
+        $userId = $_SESSION['user_id'] ?? null;
+        if ($userId === null) {
+            throw new Exception('Identifiant introuvable');
+        }
+        $mailer = new MailJustificatif($pdo, (int)$userId);
         $mailer->send();
     } catch (Exception $mailError) {
         // Ne pas bloquer le processus principal en cas d'erreur mail
