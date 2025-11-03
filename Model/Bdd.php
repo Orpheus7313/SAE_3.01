@@ -314,6 +314,10 @@ class Bdd
                     $controle = 'false';
                 }
 
+                if($profs == ''){
+                    $profs = null;
+                }
+
                 //Creates a user(if doesn't exist), his password is his surname
                 //and adds to a $users so the next recording won't recreate a user
                 if (!in_array($id_user, $users)) {
@@ -323,9 +327,13 @@ class Bdd
 
                 //Creates a prof(if doesn't exist), his identifiant(or INE if you want, that we use for connexion) would be his NAME SURNAME that we have in $profs
                 //and adds to a $enseignants so the next recording won't recreate a prof
-                if (!in_array($profs, array_column($enseignants, 1))) {
-                    $this->createUser($profs, $profs, $profs, password_hash($profs, PASSWORD_DEFAULT), "ENSEIGNANT");
-                    array_push($enseignants, [$profs, $profs]);
+                if($profs != null){
+                    if (!in_array($profs, array_column($enseignants, 1))) {
+                        $this->createUser($profs, $profs, $profs, password_hash($profs, PASSWORD_DEFAULT), "ENSEIGNANT");
+                        array_push($enseignants, [$profs, $profs]);
+                    }
+                } else {
+                    $this->createUser('null', null, null, 'null', "ENSEIGNANT");
                 }
 
                 //Creates a matiere(if doesn't exist)
@@ -337,10 +345,10 @@ class Bdd
 
                 //Creates a cours(if doesn't exist)
                 //and adds to a $cours so the next recording won't recreate a cours
-                if (!in_array(array($id_matiere, $date_debut, $date_fin), $cours)) {
-                    $this->createCours($date, $heure, $duree, $controle, $id_matiere, $this->selectIdWhereIdentifiant($profs));
-                    array_push($cours, [$id_matiere, $date_debut, $date_fin]);
-                }
+                    if (!in_array(array($id_matiere, $date_debut, $date_fin), $cours)) {
+                        $this->createCours($date, $heure, $duree, $controle, $id_matiere, $this->selectIdWhereIdentifiant($profs));
+                        array_push($cours, [$id_matiere, $date_debut, $date_fin]);
+                    }
                 $id_cours = $this->getIdCours($id_matiere, $date_debut, $date_fin);
 
                 //Creates an absence(if doesn't exist)
