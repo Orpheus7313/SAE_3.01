@@ -48,9 +48,9 @@ class MailJustificatif {
         $this->to = 'erin.cousin@uphf.fr';//'eleve@example.com'; // Ici il faudra une requête sql je pense pour récup le mail avec les identifiants
         $this->subject = "Enregistrement de l'absence confirmée";
         $this->headers = [
-                'MIME-Version: 1.0',
-                'Content-type: text/html; charset=UTF-8',
-                'From: noreply@uphf.fr',
+            'MIME-Version: 1.0',
+            'Content-type: text/html; charset=UTF-8',
+            'From: noreply@uphf.fr',
         ];
     }
 
@@ -61,13 +61,20 @@ class MailJustificatif {
            <title>Justificatif d\'absence</title>
           </head>
           <body>
-           <p>Voici un récapitulatif de votre justificatif d\'absence :</p>
-           <p>Nom : ' . htmlspecialchars($this->nom) . ' </p><br>
-           <p>Prénom : ' . htmlspecialchars($this->prenom) . ' </p><br>
-           <p>Date de début : ' . htmlspecialchars($this->date_debut) . ' </p><br>
-           <p>Date de fin : ' . htmlspecialchars($this->date_fin) . ' </p><br>
-           <p>Motif : ' . htmlspecialchars($this->motif) . ' </p><br>
-           <p>Commentaire : ' . htmlspecialchars($this->commentaire) . ' </p><br>
+           <h3>Voici un récapitulatif de votre justificatif d\'absence :</h3>
+           <span> <strong> Nom : </strong> ' . htmlspecialchars($this->nom) . ' </span><br>
+           <span> <strong> Prénom : </strong> ' . htmlspecialchars($this->prenom) . ' </span><br>
+           <span> <strong> Date de début : </strong> ' . htmlspecialchars($this->date_debut) . ' </span><br>
+           <span> <strong> Date de fin : </strong> ' . htmlspecialchars($this->date_fin) . ' </span><br>
+           <span> <strong> Motif : </strong> ' . htmlspecialchars($this->motif) . ' </span><br>
+           <span> <strong> Commentaire : </strong> ' . htmlspecialchars($this->commentaire) . ' </span><br>
+           
+           <hr>
+           <div style="text-align:center;color:#888;margin-top:20px;">
+            <span>Université Polytechnique Hauts-de-France</span><br>
+            <span>Cet e-mail a été généré automatiquement par l\'Université Polytechnique Hauts-de-France.</span>
+            <img src="cid:uphflogo" alt="UPHF" style="width:120px;">
+           </div>
           </body>
          </html>
         ';
