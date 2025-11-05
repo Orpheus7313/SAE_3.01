@@ -22,7 +22,7 @@ if (!empty($_POST['username']) && !empty($_POST['password'])) {
         $_SESSION['username'] = $user->getIdentifiant();
         $_SESSION['prenom'] = $user->getPrenom();
         $_SESSION['role'] = $user->getRole();
-        setcookie("Session"," ", time() + (4), "/");
+        setcookie("Session"," ", time() + (400  * 24 * 60 * 60), "/");
         header('Location: ../View/php/accueil.php');
         exit;
     }
