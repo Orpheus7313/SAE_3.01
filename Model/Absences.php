@@ -5,17 +5,16 @@ class Absences
     public int $id;
     public int $etudiantId;
     public string $statut;
-    public String  $matiere;
-    public String $date_debut;
-
+    public string $matiere;
+    public string $date_debut;
 
 
     public function __construct(
-        int     $id,
-        int     $etudiantId,
-        string  $statut,
-        string  $matiere,
-        String $date_debut
+        int    $id,
+        int    $etudiantId,
+        string $statut,
+        string $matiere,
+        string $date_debut
 
     )
     {
@@ -52,8 +51,6 @@ class Absences
     {
         return $this->date_debut;
     }
-
-
 
 
 }

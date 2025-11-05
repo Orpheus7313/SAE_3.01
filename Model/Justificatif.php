@@ -2,7 +2,8 @@
 
 namespace Model;
 
-class Justificatif {
+class Justificatif
+{
     private int $idJustificatif;
     private int $idAbsence;
     private string $dateDebut;
@@ -13,15 +14,16 @@ class Justificatif {
     private string $cheminFichier;
 
     public function __construct(
-        int $idJustificatif,
-        int $idAbsence,
+        int    $idJustificatif,
+        int    $idAbsence,
         string $dateDebut,
         string $dateFin,
         string $motif,
         string $commentaire,
         string $nomFichier,
         string $cheminFichier
-    ) {
+    )
+    {
         $this->idJustificatif = $idJustificatif;
         $this->idAbsence = $idAbsence;
         $this->dateDebut = $dateDebut;
@@ -32,35 +34,43 @@ class Justificatif {
         $this->cheminFichier = $cheminFichier;
     }
 
-    public function getIdJustificatif(): int {
+    public function getIdJustificatif(): int
+    {
         return $this->idJustificatif;
     }
 
-    public function getIdAbsence(): int {
+    public function getIdAbsence(): int
+    {
         return $this->idAbsence;
     }
 
-    public function getDateDebut(): string {
+    public function getDateDebut(): string
+    {
         return $this->dateDebut;
     }
 
-    public function getDateFin(): string {
+    public function getDateFin(): string
+    {
         return $this->dateFin;
     }
 
-    public function getMotif(): string {
+    public function getMotif(): string
+    {
         return $this->motif;
     }
 
-    public function getCommentaire(): string {
+    public function getCommentaire(): string
+    {
         return $this->commentaire;
     }
 
-    public function getNomFichier(): string {
+    public function getNomFichier(): string
+    {
         return $this->nomFichier;
     }
 
-    public function getCheminFichier(): string {
+    public function getCheminFichier(): string
+    {
         return $this->cheminFichier;
     }
 
