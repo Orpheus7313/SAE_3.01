@@ -221,8 +221,11 @@ try {
 
     // Envoie du mail
     try {
-        $mailer = new MailJustificatif();
-        $mailer->send();
+        $userId = $_SESSION['user_id'] ?? null;
+        if ($userId !== null) {
+            $mailer = new MailJustificatif ($pdo, (int)$userId);
+            $mailer->send();
+        }
     } catch (Exception $mailError) {
         // Ne pas bloquer le processus principal en cas d'erreur mail
         error_log('Erreur envoi mail justificatif: ' . $mailError->getMessage());

@@ -2,9 +2,13 @@
 
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
+
 require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/userData.php';
 
 class MailJustificatif {
+    private $pdo;
+    private $userId;
     private $nom;
     private $prenom;
     private $date_debut;
@@ -15,20 +19,38 @@ class MailJustificatif {
     private $subject;
     private $headers;
 
-    public function __construct() {
-        $this->nom = $_POST['nom'] ?? '';
-        $this->prenom = $_POST['prenom'] ?? '';
-        $this->date_debut = $_POST['date_debut'] ?? '';
-        $this->date_fin = $_POST['date_fin'] ?? '';
+    public function __construct($pdo, int $userId) {
+
+        // debug connexion bdd
+        if ($pdo === null) {
+            throw new Exception("PDO connection is null");
+        }
+
+        $this->pdo = $pdo;
+        $this->userId = $userId;
+        $userData = new UserData($this->pdo);
+        $user = $userData->getUserById($userId);
+
+        if ($user) {
+            $this->nom = $user->getNom();
+            $this->prenom = $user->getPrenom();
+        }
+        else {
+            $this->nom = '';
+            $this->prenom = '';
+        }
+
+        $this->date_debut = $_POST['start-date'] ?? '';
+        $this->date_fin = $_POST['end-date'] ?? '';
         $this->motif = $_POST['motif'] ?? '';
         $this->commentaire = $_POST['commentaire'] ?? '';
+
         $this->to = 'erin.cousin@uphf.fr';//'eleve@example.com'; // Ici il faudra une requête sql je pense pour récup le mail avec les identifiants
         $this->subject = "Enregistrement de l'absence confirmée";
         $this->headers = [
                 'MIME-Version: 1.0',
                 'Content-type: text/html; charset=UTF-8',
-                'From: noreply@tonsite.com',
-                'Reply-To: noreply@tonsite.com'
+                'From: noreply@uphf.fr',
         ];
     }
 
@@ -85,9 +107,9 @@ class MailJustificatif {
         }
     }
 }
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $mailer = new MailJustificatif();
-    $mailer->send();
-}
+//if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_SESSION['user_id'])) {
+//    $mailer = new MailJustificatif($pdo, $_SESSION['user_id']);
+//    $mailer->send();
+//}
 
 ?>
