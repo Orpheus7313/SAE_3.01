@@ -2,7 +2,11 @@
 if (session_status() == PHP_SESSION_NONE) {
     session_start();
 }
+
 $role = $_SESSION['role'];
+if(!isset($_COOKIE["Session"])){
+    header('Location: ../php/connexion.php');
+}
 ?>
 <header class="header">
     <div class="logo-section">
@@ -20,4 +24,6 @@ $role = $_SESSION['role'];
             <a href="../php/historique.php" class="nav-tab">Historique d'absence</a>
         <?php endif; ?>
     </nav>
+    <button id="logOut" onclick="window.location.href='../php/connexion.php'"> LogOut</button>
+
 </header>
