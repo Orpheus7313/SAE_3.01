@@ -13,8 +13,10 @@ $absencesData = new AbsencesData($pdo);
 
 if ($statut) {
     $absences = $absencesData->getAbsencesByStudentIdAndStatus($_SESSION['user_id'], $statut);
+    var_dump($absences);
 } else {
     $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
+    var_dump($absences);
 }
 ?>
 
