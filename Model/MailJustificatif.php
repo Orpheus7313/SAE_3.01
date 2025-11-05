@@ -40,15 +40,8 @@ class MailJustificatif {
             $this->prenom = '';
         }
 
-        $starDateRaw = $_POST['start-date'] ?? '';
-        $endDateRaw = $_POST['end-date'] ?? '';
-
-        $this->date_debut = $starDateRaw ? (new DateTime($starDateRaw))->format('d/m/Y H:i') : '';
-        $this->date_fin = $endDateRaw ? (new DateTime($endDateRaw))->format('d/m/Y H:i') : '';
-
-//        $this->date_debut = $_POST['start-date'] ?? '';
-//        $this->date_fin = $_POST['end-date'] ?? '';
-
+        $this->date_debut = $_POST['start-date'] ?? '';
+        $this->date_fin = $_POST['end-date'] ?? '';
         $this->motif = $_POST['motif'] ?? '';
         $this->commentaire = $_POST['commentaire'] ?? '';
 
@@ -64,26 +57,17 @@ class MailJustificatif {
     private function formatMessage() {
         return '
          <html>
-         <meta charset="UTF-8">
           <head>
            <title>Justificatif d\'absence</title>
           </head>
           <body>
-           <h3>Voici un récapitulatif de votre justificatif d\'absence :</h3>
-           <span> <strong> Nom : </strong> ' . htmlspecialchars($this->nom) . ' </span><br>
-           <span> <strong> Prénom : </strong> ' . htmlspecialchars($this->prenom) . ' </span><br>
-           <span> <strong> Date de début : </strong> ' . htmlspecialchars($this->date_debut) . ' </span><br>
-           <span> <strong> Date de fin : </strong> ' . htmlspecialchars($this->date_fin) . ' </span><br>
-           <span> <strong> Motif : </strong> ' . htmlspecialchars($this->motif) . ' </span><br>
-           <span> <strong> Commentaire : </strong> ' . htmlspecialchars($this->commentaire) . ' </span><br>
-           
-           <hr>
-           <div style="text-align:center;color:#888;margin-top:20px;">
-            <span>Université Polytechnique Hauts-de-France</span><br>
-            <span>Cet e-mail a été généré automatiquement par l\'Université Polytechnique Hauts-de-France.</span>
-            <img src="cid:uphflogo" alt="UPHF" style="width:120px;">
-           </div>
-           
+           <p>Voici un récapitulatif de votre justificatif d\'absence :</p>
+           <p>Nom : ' . htmlspecialchars($this->nom) . ' </p><br>
+           <p>Prénom : ' . htmlspecialchars($this->prenom) . ' </p><br>
+           <p>Date de début : ' . htmlspecialchars($this->date_debut) . ' </p><br>
+           <p>Date de fin : ' . htmlspecialchars($this->date_fin) . ' </p><br>
+           <p>Motif : ' . htmlspecialchars($this->motif) . ' </p><br>
+           <p>Commentaire : ' . htmlspecialchars($this->commentaire) . ' </p><br>
           </body>
          </html>
         ';
@@ -109,12 +93,10 @@ class MailJustificatif {
             $mail->addAddress($this->to);
 
             // Contenu du mail
-            $mail->CharSet = 'UTF-8';
             $mail->isHTML(true);
             $mail->Subject = $this->subject;
             $mail->Body = $this->formatMessage();
             $mail->AltBody = "Justificatif d'absence";
-            $mail->addEmbeddedImage(__DIR__ . '/../images/UPHF_logo.svg (1).png', 'uphflogo');
 
             $mail->send();
             echo 'Mail envoyé !';

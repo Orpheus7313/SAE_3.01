@@ -1,180 +1,77 @@
-.table-container {
-    border: 1px solid #ddd;
-    border-radius: 6px;
-    overflow: hidden;
-    background-color: white;
+/* History Pages Styles - UPHF Design */
+.controls {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
-.absence-table {
-    width: 100%;
-    border-collapse: collapse;
+.filter-control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 200px;
 }
 
-.absence-table th {
-    background-color: #f8f9fa;
-    padding: 12px;
-    text-align: left;
+.filter-control label {
     font-weight: 600;
-    color: #555;
-    border-bottom: 1px solid #ddd;
+    color: #1a1a1a;
+    font-size: 0.95rem;
 }
 
-.absence-table td {
-    padding: 12px;
-    border-bottom: 1px solid #eee;
-    vertical-align: middle;
-}
-
-.absence-table tr:last-child td {
-    border-bottom: none;
-}
-
-.status-badge {
-    padding: 4px 12px;
-    border-radius: 12px;
-    font-size: 12px;
-    font-weight: 500;
-    text-align: center;
-    min-width: 80px;
-    display: inline-block;
-}
-
-.tr-status-pending {
-    background-color: #fffbea;
-}
-
-.tr-status-validate {
-    background-color: #e9f7ef;
-}
-
-.tr-status-declined {
-    background-color: #fbeaea;
-}
-
-.date-cell {
-    font-family: 'Courier New', monospace;
-    font-size: 13px;
-    color: #666;
-}
-
-.motif-cell {
-    font-weight: 500;
-    color: #333;
-}
-
-.validation-cell {
-    color: #666;
-    font-size: 13px;
-}
-
-.controle-cell {
-    text-align: center;
-    font-weight: 500;
-}
-
-.User
-
-.controle-oui {
-    color: #28a745;
-}
-
-.controle-non {
-    color: #dc3545;
-}
-
-.pagination {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-    margin-top: 25px;
-}
-
-.pagination-btn {
-    width: 35px;
-    height: 35px;
-    border: 1px solid #ddd;
+.filter-control select {
+    padding: 0.75rem;
+    border: 2px solid #d4d4d4;
+    border-radius: 4px;
+    font-size: 0.95rem;
     background-color: white;
-    color: #666;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    color: #1a1a1a;
     cursor: pointer;
-    transition: all 0.2s;
-    text-decoration: none;
-    font-size: 14px;
+    transition: border-color 0.3s ease;
 }
 
-.pagination-btn:hover {
-    background-color: #f8f9fa;
-    border-color: #adb5bd;
+.filter-control select:focus {
+    outline: none;
+    border-color: #0088a0;
 }
 
-.pagination-btn.active {
-    background-color: #5a9fd4;
-    color: white;
-    border-color: #5a9fd4;
+.absence-table tbody tr {
+    cursor: pointer;
 }
 
-
-
-
-.form-actions {
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-    margin-top: 40px;
+.status {
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    display: inline-block;
+    font-size: 0.9rem;
 }
 
-
-
-
-
-.footer {
-    background-color: #5a9fd4;
-    color: white;
-    text-align: center;
-    padding: 20px;
-    margin-top: auto;
+.status.PENDING {
+    background-color: #fff3cd;
+    color: #856404;
 }
 
-.footer a {
-    color: white;
-    text-decoration: underline;
+.status.VALIDATE {
+    background-color: #d4edda;
+    color: #155724;
 }
 
-.footer-copyright {
-    margin-top: 5px;
-    font-size: 14px;
-    opacity: 0.9;
+.status.DECLINED {
+    background-color: #f8d7da;
+    color: #721c24;
 }
 
 @media (max-width: 768px) {
-    .header {
+    .controls {
         flex-direction: column;
     }
 
-    .nav-tabs {
-        width: 100%;
-    }
-
-    .nav-tab {
-        flex: 1;
-        text-align: center;
-        padding: 12px 10px;
-        font-size: 14px;
-    }
-
-    .main-content {
-        padding: 20px 15px;
-    }
-
-    .form-actions {
-        flex-direction: column;
-    }
-
-    .btn {
-        width: 100%;
+    .filter-control {
+        min-width: unset;
     }
 }

@@ -74,7 +74,7 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
             <label for="motif" class="form-label">Motif :</label>
             <select id="motif" name="motif" class="form-select" required>
                 <option value="">Sélectionner un motif...</option>
-                <option value="raison-medicale">Raison médicale</option>
+                <option value="raison-medical">Raison médicale</option>
                 <option value="probleme-transport">Problème de transport</option>
                 <option value="convocation-permis">Convocation au permis</option>
                 <option value="probleme-personnel">Problème personnel</option>
@@ -89,7 +89,7 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
         </div>
 
         <div class="file-upload-section">
-            <input type="file" id="file-upload" style="display: none;" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+            <input type="file" id="file-upload" name="file-upload[]" style="display: none;" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple>
             <label for="file-upload" class="file-upload-btn">Ajouter une pièce jointe</label>
             <div class="uploaded-files" id="uploaded-files"></div>
         </div>
@@ -116,7 +116,7 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 <!-- Appel du script d'upload progressif -->
 <script src="../js/multiUpload.js"></script>
 <script src="../js/autoImport.js"></script>
-<script src="../js/Check.js"
+<script src="../js/Check.js"></script>
 
 </body>
 </html>
