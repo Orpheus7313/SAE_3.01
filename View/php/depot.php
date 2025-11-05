@@ -74,7 +74,7 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
             <label for="motif" class="form-label">Motif :</label>
             <select id="motif" name="motif" class="form-select" required>
                 <option value="">Sélectionner un motif...</option>
-                <option value="raison-medical">Raison médicale</option>
+                <option value="raison-medicale">Raison médicale</option>
                 <option value="probleme-transport">Problème de transport</option>
                 <option value="convocation-permis">Convocation au permis</option>
                 <option value="probleme-personnel">Problème personnel</option>
