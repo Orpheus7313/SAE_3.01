@@ -35,7 +35,7 @@ class AbsencesData
                 $result['id_absence'],
                 $studentId,
                 $result['etat'],
-                $result['matiere'] ,
+                $result['matiere'],
                 $result['date_debut']
             );
         }

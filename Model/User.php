@@ -1,18 +1,19 @@
 <?php
+
 class User
 {
     private int $id;
     private string $identifiant;
     private string $nom;
     private string $prenom;
-    private String $role;
+    private string $role;
 
     public function __construct(
         int    $id,
         string $identifiant,
         string $nom,
         string $prenom,
-         String $role
+        string $role
     )
     {
         $this->id = $id;
