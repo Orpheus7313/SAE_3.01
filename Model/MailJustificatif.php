@@ -40,8 +40,15 @@ class MailJustificatif {
             $this->prenom = '';
         }
 
-        $this->date_debut = $_POST['start-date'] ?? '';
-        $this->date_fin = $_POST['end-date'] ?? '';
+        $starDateRaw = $_POST['start-date'] ?? '';
+        $endDateRaw = $_POST['end-date'] ?? '';
+
+        $this->date_debut = $starDateRaw ? (new DateTime($starDateRaw))->format('d/m/Y H:i') : '';
+        $this->date_fin = $endDateRaw ? (new DateTime($endDateRaw))->format('d/m/Y H:i') : '';
+
+//        $this->date_debut = $_POST['start-date'] ?? '';
+//        $this->date_fin = $_POST['end-date'] ?? '';
+
         $this->motif = $_POST['motif'] ?? '';
         $this->commentaire = $_POST['commentaire'] ?? '';
 
@@ -57,6 +64,7 @@ class MailJustificatif {
     private function formatMessage() {
         return '
          <html>
+         <meta charset="UTF-8">
           <head>
            <title>Justificatif d\'absence</title>
           </head>
@@ -75,6 +83,7 @@ class MailJustificatif {
             <span>Cet e-mail a été généré automatiquement par l\'Université Polytechnique Hauts-de-France.</span>
             <img src="cid:uphflogo" alt="UPHF" style="width:120px;">
            </div>
+           
           </body>
          </html>
         ';
@@ -100,10 +109,12 @@ class MailJustificatif {
             $mail->addAddress($this->to);
 
             // Contenu du mail
+            $mail->CharSet = 'UTF-8';
             $mail->isHTML(true);
             $mail->Subject = $this->subject;
             $mail->Body = $this->formatMessage();
             $mail->AltBody = "Justificatif d'absence";
+            $mail->addEmbeddedImage(__DIR__ . '/../images/UPHF_logo.svg (1).png', 'uphflogo');
 
             $mail->send();
             echo 'Mail envoyé !';
