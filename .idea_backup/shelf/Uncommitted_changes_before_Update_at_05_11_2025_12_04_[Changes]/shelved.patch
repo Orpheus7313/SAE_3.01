@@ -1,0 +1,86 @@
+Index: Model/MailJustificatif.php
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+><?php\r\n\r\nuse PHPMailer\\PHPMailer\\PHPMailer;\r\nuse PHPMailer\\PHPMailer\\Exception;\r\n\r\nrequire_once __DIR__ . '/../vendor/autoload.php';\r\nrequire_once __DIR__ . '/userData.php';\r\n\r\nclass MailJustificatif {\r\n    private $pdo;\r\n    private $userId;\r\n    private $nom;\r\n    private $prenom;\r\n    private $date_debut;\r\n    private $date_fin;\r\n    private $motif;\r\n    private $commentaire;\r\n    private $to;\r\n    private $subject;\r\n    private $headers;\r\n\r\n    public function __construct($pdo, int $userId) {\r\n\r\n        // debug connexion bdd\r\n        if ($pdo === null) {\r\n            throw new Exception(\"PDO connection is null\");\r\n        }\r\n\r\n        $this->pdo = $pdo;\r\n        $this->userId = $userId;\r\n        $userData = new UserData($this->pdo);\r\n        $user = $userData->getUserById($userId);\r\n\r\n        if ($user) {\r\n            $this->nom = $user->getNom();\r\n            $this->prenom = $user->getPrenom();\r\n        }\r\n        else {\r\n            $this->nom = '';\r\n            $this->prenom = '';\r\n        }\r\n\r\n        $this->date_debut = $_POST['start-date'] ?? '';\r\n        $this->date_fin = $_POST['end-date'] ?? '';\r\n        $this->motif = $_POST['motif'] ?? '';\r\n        $this->commentaire = $_POST['commentaire'] ?? '';\r\n\r\n        $this->to = 'erin.cousin@uphf.fr';//'eleve@example.com'; // Ici il faudra une requête sql je pense pour récup le mail avec les identifiants\r\n        $this->subject = \"Enregistrement de l'absence confirmée\";\r\n        $this->headers = [\r\n                'MIME-Version: 1.0',\r\n                'Content-type: text/html; charset=UTF-8',\r\n                'From: noreply@uphf.fr',\r\n        ];\r\n    }\r\n\r\n    private function formatMessage() {\r\n        return '\r\n         <html>\r\n          <head>\r\n           <title>Justificatif d\\'absence</title>\r\n          </head>\r\n          <body>\r\n           <p>Voici un récapitulatif de votre justificatif d\\'absence :</p>\r\n           <p>Nom : ' . htmlspecialchars($this->nom) . ' </p><br>\r\n           <p>Prénom : ' . htmlspecialchars($this->prenom) . ' </p><br>\r\n           <p>Date de début : ' . htmlspecialchars($this->date_debut) . ' </p><br>\r\n           <p>Date de fin : ' . htmlspecialchars($this->date_fin) . ' </p><br>\r\n           <p>Motif : ' . htmlspecialchars($this->motif) . ' </p><br>\r\n           <p>Commentaire : ' . htmlspecialchars($this->commentaire) . ' </p><br>\r\n          </body>\r\n         </html>\r\n        ';\r\n    }\r\n\r\n    public function send(): bool\r\n    {\r\n        // Configuration de PHP Mailer\r\n        $mail = new PHPMailer(true);\r\n        try {\r\n            $mail->isSMTP();\r\n            $mail->Debugoutput = 'html';\r\n\r\n            $mail->Host = 'smtp.gmail.com';\r\n            $mail->SMTPAuth = true;\r\n            $mail->Username = 'u7456313258@gmail.com';\r\n            $mail->Password = 'ndmdbeyupwyygrdc';\r\n            $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;\r\n            $mail->Port = 465; // 465 pour SMTPS ou 587\r\n\r\n            // Destinataires\r\n            $mail->setFrom('u7456313258@gmail.com', 'NoReply');\r\n            $mail->addAddress($this->to);\r\n\r\n            // Contenu du mail\r\n            $mail->isHTML(true);\r\n            $mail->Subject = $this->subject;\r\n            $mail->Body = $this->formatMessage();\r\n            $mail->AltBody = \"Justificatif d'absence\";\r\n\r\n            $mail->send();\r\n            echo 'Mail envoyé !';\r\n            return true;\r\n        } catch (Exception $e) {\r\n            error_log(\"Erreur PHPMailer : \" . $mail->ErrorInfo);\r\n            return false;\r\n        }\r\n    }\r\n}\r\n//if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_SESSION['user_id'])) {\r\n//    $mailer = new MailJustificatif($pdo, $_SESSION['user_id']);\r\n//    $mailer->send();\r\n//}\r\n\r\n?>\r\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/Model/MailJustificatif.php b/Model/MailJustificatif.php
+--- a/Model/MailJustificatif.php	(revision 9a2c6f075eb09bb67ba08f6a249504bfd1a5083a)
++++ b/Model/MailJustificatif.php	(date 1762340636391)
+@@ -40,34 +40,50 @@
+             $this->prenom = '';
+         }
+ 
+-        $this->date_debut = $_POST['start-date'] ?? '';
+-        $this->date_fin = $_POST['end-date'] ?? '';
++        $starDateRaw = $_POST['start-date'] ?? '';
++        $endDateRaw = $_POST['end-date'] ?? '';
++
++        $this->date_debut = $starDateRaw ? (new DateTime($starDateRaw))->format('d/m/Y H:i') : '';
++        $this->date_fin = $endDateRaw ? (new DateTime($endDateRaw))->format('d/m/Y H:i') : '';
++
++//        $this->date_debut = $_POST['start-date'] ?? '';
++//        $this->date_fin = $_POST['end-date'] ?? '';
++
+         $this->motif = $_POST['motif'] ?? '';
+         $this->commentaire = $_POST['commentaire'] ?? '';
+ 
+         $this->to = 'erin.cousin@uphf.fr';//'eleve@example.com'; // Ici il faudra une requête sql je pense pour récup le mail avec les identifiants
+         $this->subject = "Enregistrement de l'absence confirmée";
+         $this->headers = [
+-                'MIME-Version: 1.0',
+-                'Content-type: text/html; charset=UTF-8',
+-                'From: noreply@uphf.fr',
++            'MIME-Version: 1.0',
++            'Content-type: text/html; charset=UTF-8',
++            'From: noreply@uphf.fr',
+         ];
+     }
+ 
+     private function formatMessage() {
+         return '
+          <html>
++         <meta charset="UTF-8">
+           <head>
+            <title>Justificatif d\'absence</title>
+           </head>
+           <body>
+-           <p>Voici un récapitulatif de votre justificatif d\'absence :</p>
+-           <p>Nom : ' . htmlspecialchars($this->nom) . ' </p><br>
+-           <p>Prénom : ' . htmlspecialchars($this->prenom) . ' </p><br>
+-           <p>Date de début : ' . htmlspecialchars($this->date_debut) . ' </p><br>
+-           <p>Date de fin : ' . htmlspecialchars($this->date_fin) . ' </p><br>
+-           <p>Motif : ' . htmlspecialchars($this->motif) . ' </p><br>
+-           <p>Commentaire : ' . htmlspecialchars($this->commentaire) . ' </p><br>
++           <h3>Voici un récapitulatif de votre justificatif d\'absence :</h3>
++           <span> <strong> Nom : </strong> ' . htmlspecialchars($this->nom) . ' </span><br>
++           <span> <strong> Prénom : </strong> ' . htmlspecialchars($this->prenom) . ' </span><br>
++           <span> <strong> Date de début : </strong> ' . htmlspecialchars($this->date_debut) . ' </span><br>
++           <span> <strong> Date de fin : </strong> ' . htmlspecialchars($this->date_fin) . ' </span><br>
++           <span> <strong> Motif : </strong> ' . htmlspecialchars($this->motif) . ' </span><br>
++           <span> <strong> Commentaire : </strong> ' . htmlspecialchars($this->commentaire) . ' </span><br>
++           
++           <hr>
++           <div style="text-align:center;color:#888;margin-top:20px;">
++            <span>Université Polytechnique Hauts-de-France</span><br>
++            <span>Cet e-mail a été généré automatiquement par l\'Université Polytechnique Hauts-de-France.</span>
++            <img src="cid:uphflogo" alt="UPHF" style="width:120px;">
++           </div>
++           
+           </body>
+          </html>
+         ';
+@@ -93,10 +109,12 @@
+             $mail->addAddress($this->to);
+ 
+             // Contenu du mail
++            $mail->CharSet = 'UTF-8';
+             $mail->isHTML(true);
+             $mail->Subject = $this->subject;
+             $mail->Body = $this->formatMessage();
+             $mail->AltBody = "Justificatif d'absence";
++            $mail->addEmbeddedImage(__DIR__ . '/../images/UPHF_logo.svg (1).png', 'uphflogo');
+ 
+             $mail->send();
+             echo 'Mail envoyé !';
