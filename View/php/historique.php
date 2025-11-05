@@ -53,13 +53,17 @@ if ($statut) {
             <tr>
                 <th>Date Début</th>
                 <th>Statut</th>
+                <th>Documents</th>
             </tr>
             </thead>
             <tbody>
             <?php foreach ($absences as $absence): ?>
-                <tr onclick="window.location.href='depot.php?id=<?= htmlspecialchars($absence->id_absence) ?>';" style="cursor:pointer;">
+                <tr onclick="window.location.href='depot.php?id=<?= htmlspecialchars($absence->id) ?>';" style="cursor:pointer;">
                     <td><?= date('d/m H:i', strtotime($absence->date_debut)) ?></td>
                     <td><?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?></td>
+                    <td>
+                        <a class="btn" href="./justificatif_details.php?id=<?= urlencode($absence->id) ?>" onclick="event.stopPropagation();">Voir justificatifs</a>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
