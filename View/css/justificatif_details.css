@@ -1,0 +1,118 @@
+.justificatif-list {
+    list-style: none;
+    margin: 20px 0 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.justificatif-list li {
+    border: 1px solid #e6eef6;
+    background: #ffffff;
+    padding: 14px 16px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+}
+
+.justificatif-meta {
+    display: block;
+    color: #333;
+    font-size: 14px;
+    line-height: 1.4;
+    max-width: 74%;
+}
+
+.justificatif-meta strong {
+    color: #5a9fd4;
+    margin-right: 6px;
+}
+
+.justificatif-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.btn-download {
+    display: inline-block;
+    background-color: #5a9fd4;
+    color: #fff;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background-color 0.15s ease;
+}
+
+.btn-download:hover {
+    background-color: #4a8bc2;
+}
+
+.no-justificatif {
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 8px;
+}
+
+/* Responsive: sur petits écrans, empiler les actions sous les métadonnées */
+@media (max-width: 720px) {
+    .justificatif-list li {
+        flex-direction: column;
+        gap: 12px;
+    }
+    .justificatif-meta {
+        max-width: 100%;
+    }
+    .justificatif-actions {
+        align-items: flex-start;
+    }
+}
+
+.btn {
+    display: inline-block;
+    background-color: #5a9fd4;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    transition: background-color 0.15s ease, transform 0.08s ease;
+}
+
+.btn:hover {
+    background-color: #4a8bc2;
+    transform: translateY(-1px);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn:focus {
+    outline: 3px solid rgba(90,159,212,0.18);
+    outline-offset: 2px;
+}
+
+/* Bouton retour spécifique à la page details */
+.btn-return {
+    display: inline-block;
+    background-color: #ffffff;
+    color: #5a9fd4;
+    border: 1px solid #5a9fd4;
+    text-decoration: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+}
+
+.btn-return:hover {
+    background-color: #f0f7fb;
+    color: #3a7ca8;
+    border-color: #4a8bc2;
+}
