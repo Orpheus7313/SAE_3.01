@@ -24,6 +24,8 @@ if(!isset($_COOKIE["Session"])){
             <a href="../php/historique.php" class="nav-tab">Historique d'absence</a>
         <?php endif; ?>
     </nav>
-    <button id="logOut" onclick="window.location.href='../../Representation/logOut.php'"> LogOut</button>
+    <form method="post" style="display:inline"></form>
+    <button name="action" value="logout" type="submit">Se déconnecter</button>
+
 
 </header>
