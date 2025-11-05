@@ -22,7 +22,7 @@ include_once('utils/verify_connexion.php');
 <?php include_once('components/header.php') ?>
 
 <main class="main-content">
-    <h1 class="welcome-title">Bienvenue <?php echo $name ?> sur votre page d'accueil</h1>
+    <h1 class="welcome-title">Bienvenue <?php echo $_SESSION['prenom'] ?> sur votre page d'accueil</h1>
     <section class="reglement-section">
         <h2 class="reglement-title">Rappel du règlement concernant l'assiduité et les absences :</h2>
         <div class="reglement-text">

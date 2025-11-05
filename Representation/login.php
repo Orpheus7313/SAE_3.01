@@ -20,6 +20,7 @@ if (!empty($_POST['username']) && !empty($_POST['password'])) {
     if ($user) {
         $_SESSION['user_id'] = $user->getId();
         $_SESSION['username'] = $user->getIdentifiant();
+        $_SESSION['prenom'] = $user->getPrenom();
         $_SESSION['role'] = $user->getRole();
 
         header('Location: ../View/php/accueil.php');
