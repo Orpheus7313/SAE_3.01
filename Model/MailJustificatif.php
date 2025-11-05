@@ -55,9 +55,9 @@ class MailJustificatif {
         $this->to = 'erin.cousin@uphf.fr';//'eleve@example.com'; // Ici il faudra une requête sql je pense pour récup le mail avec les identifiants
         $this->subject = "Enregistrement de l'absence confirmée";
         $this->headers = [
-                'MIME-Version: 1.0',
-                'Content-type: text/html; charset=UTF-8',
-                'From: noreply@uphf.fr',
+            'MIME-Version: 1.0',
+            'Content-type: text/html; charset=UTF-8',
+            'From: noreply@uphf.fr',
         ];
     }
 
