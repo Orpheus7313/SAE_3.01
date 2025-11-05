@@ -1,17 +1,10 @@
-<?php
-session_start();
-if(isset($_SESSION)){
-    $_SESSION = array();
-    session_destroy();
-}
-?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UPHF Login</title>
-    <link rel="stylesheet" href="../css/login.css">
+    <link rel="stylesheet" href="../../View/css/login.css">
 </head>
 <body>
 <script src="../js/activePage.js"></script>
