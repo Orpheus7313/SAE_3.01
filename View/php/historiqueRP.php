@@ -6,6 +6,7 @@ global $pdo;
 
 require_once '../../Model/AbsencesData.php';
 require_once '../../Model/Bdd.php';
+require_once '../../Model/JustificatifData.php';
 
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
@@ -14,6 +15,7 @@ include_once('utils/verify_connexion.php');
 
 $absencesData = new AbsencesData($pdo);
 $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
+$justificatifData = new JustificatifData($pdo);
 
 ?>
 
@@ -66,9 +68,11 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
             </thead>
             <tbody>
             <?php foreach ($absences as $absence): ?>
+            <?php $justificatif = $justificatifData->getJustificatifsByAbsence($absence->id);
+            $motif = !empty($justificatif) ? $justificatif[0]->getMotif() : '-'; ?>
                 <tr>
-                    <td><?= date('d/m/Y', strtotime($absence->idAbsence)) ?></td>
-                    <td><?= htmlspecialchars($absence->motif, ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><?= $absence->date_debut ? date('d/m/Y', strtotime($absence->date_debut)) : 'Non spécifié' ?></td>
+                    <td><?= htmlspecialchars($motif, ENT_QUOTES, 'UTF-8') ?></td>
                     <td class="status <?= htmlspecialchars($absence->statut) ?>">
                         <?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?>
                     </td>

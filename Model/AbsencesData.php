@@ -17,7 +17,7 @@ class AbsencesData
         $stmt = $this->conn->prepare("
         SELECT 
             a.id_absence,
-            a.etat,
+            a.etat as statut,
             m.nom as matiere,
             c.date_debut
         FROM absences a
@@ -34,7 +34,7 @@ class AbsencesData
             $absences[] = new Absences(
                 $result['id_absence'],
                 $studentId,
-                $result['etat'],
+                $result['statut'],
                 $result['matiere'],
                 $result['date_debut']
             );
@@ -121,7 +121,7 @@ class AbsencesData
         $stmt = $this->conn->prepare("
         SELECT 
             a.id_absence,
-            a.etat,
+            a.etat as statut,
             m.nom as matiere,
             c.date_debut
         FROM absences a
@@ -138,7 +138,7 @@ class AbsencesData
             $absences[] = new Absences(
                 $result['id_absence'],
                 $studentId,
-                $result['etat'],
+                $result['statut'],
                 $result['matiere'] ,
                 $result['date_debut']
             );
