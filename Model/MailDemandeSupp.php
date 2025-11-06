@@ -5,6 +5,7 @@ use PHPMailer\PHPMailer\Exception;
 
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/userData.php';
+require_once __DIR__ . '/Justificatif.php';
 
 class MailDemandeSupp
 {
@@ -12,15 +13,16 @@ class MailDemandeSupp
     private $userId;
     private $nom;
     private $prenom;
+    private $justificatif;
     private $date_debut;
     private $date_fin;
     private $motif;
-    private $commentaire;
+    private $com_resp;
     private $to;
     private $subject;
     private $headers;
 
-    public function __construct($pdo, int $userId)
+    public function __construct($pdo, int $userId, \Model\Justificatif $justificatif)
     {
 
         // debug connexion bdd
