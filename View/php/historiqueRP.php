@@ -63,6 +63,7 @@ $justificatifData = new JustificatifData($pdo);
             <tr>
                 <th>Date</th>
                 <th>Motif</th>
+                <th>Documents</th>
                 <th>Statut</th>
             </tr>
             </thead>
@@ -73,6 +74,9 @@ $justificatifData = new JustificatifData($pdo);
                 <tr>
                     <td><?= $absence->date_debut ? date('d/m/Y', strtotime($absence->date_debut)) : 'Non spécifié' ?></td>
                     <td><?= htmlspecialchars($motif, ENT_QUOTES, 'UTF-8') ?></td>
+                    <td>
+                        <a class="btn" href="./justificatif_details.php?id=<?= urlencode($absence->id) ?>" onclick="event.stopPropagation();">Voir justificatifs</a>
+                    </td>
                     <td class="status <?= htmlspecialchars($absence->statut) ?>">
                         <?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?>
                     </td>
