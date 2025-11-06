@@ -32,12 +32,11 @@ $prenom = $_SESSION['prenom'] ?? null;
             <?php if ($prenom): ?>
                 <span><?= htmlspecialchars($prenom) ?></span>
             <?php endif; ?>
-<!--            <a href="../php/connexion.php" class="nav-tab">Mon compte</a>-->
-            <a href="../php/connexion.php" class="nav-tab">Déconnexion</a>
+
 
             <form action="../../../Representation/logOut.php" method="POST" style="display:inline;">
-                <input type="hidden" name="action" value="logout">
-<!--                <button type="submit" class="btn-secondary_log">Déconnexion</button>-->
+
+              <button type="submit" class="btn-secondary_log" value="logout" name="btn">Déconnexion</button>-->
             </form>
         </div>
     </div>
