@@ -73,6 +73,26 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
                         <?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?>
                     </td>
                 </tr>
+                <tr>
+                    <td colspan="3">
+                        <div class="boutons-decision">
+                            <form method="POST" action="valider_absence.php" style="display: inline;">
+                                <input type="hidden" name="idAbsence" value="<?= $absence->id ?>">
+                                <button type="submit" name="btn-valider"> Valider </button>
+                            </form>
+
+                            <form method="POST" action="refuser_absence.php" style="display: inline;">
+                                <input type="hidden" name="idAbsence" value="<?= $absence->id ?>">
+                                <button type="submit" name="btn-refuser"> Refuser </button>
+                            </form>
+
+                            <form method="POST" action="demander_infos.php" style="display: inline;">
+                                <input type="hidden" name="idAbsence" value="<?= $absence->id ?>">
+                                <button type="submit" name="btn-demander-infos"> Demander plus d'informations </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
