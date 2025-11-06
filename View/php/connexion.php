@@ -44,7 +44,7 @@
             </form>
         </div>
         <div class="logo-container">
-            <img src="../../images/UPHF_logo.svg (1).png" alt="UPHF logo" class="logo">
+            <img src="/images/UPHF_logo.png" alt="UPHF logo" class="logo">
         </div>
     </div>
 </div>

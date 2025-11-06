@@ -49,11 +49,8 @@ header {
 }
 
 /* Forcer l'ordre et l'alignement : logo (gauche), nav (centre), user-info (droite) */
-.logo-section { order: 0; }
-.nav-wrapper { order: 1; flex: 1 1 auto; display: flex; justify-content: center; align-items: center; }
-.user-info { order: 2; margin-left: auto; }
-
 .logo-section {
+    order: 0;
     display: flex;
     align-items: center;
     gap: 0;
@@ -126,6 +123,25 @@ nav a.active {
     background-color: var(--uphf-dark-teal);
     color: var(--uphf-light-teal);
 }
+.btn-secondary_log {
+    all: unset;
+    display: block;
+    padding: 0.5rem 1rem;
+    color: var(--uphf-white);
+    text-decoration: none;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.btn-secondary_log:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: var(--uphf-light-teal);
+}
 
 .user-info {
     display: flex;
@@ -146,6 +162,24 @@ nav a.active {
 .user-info a:hover {
     background-color: rgba(255, 255, 255, 0.2);
 }
+
+.user-info button.btn-secondary-log {
+    color: var(--uphf-white);
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    background-color: rgba(255, 255, 255, 0.1);
+    border: none;
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+    font-size: 0.9rem;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.user-info button.btn-secondary:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
 
 /* ===== MAIN CONTENT ===== */
 main.main-content {
@@ -300,7 +334,7 @@ label {
     background-color: #c82333;
 }
 
-.boutons-decision{
+.boutons-decision {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -327,13 +361,15 @@ label {
 .boutons-decision button[name="btn-valider"] {
     background-color: #b8e6b8;
 }
+
 .boutons-decision button[name="btn-valider"]:hover {
-    background-color: aquamarine ;
+    background-color: aquamarine;
 }
 
 .boutons-decision button[name="btn-refuser"] {
     background-color: #f7b0a8;
 }
+
 .boutons-decision button[name="btn-refuser"]:hover {
     background-color: #f59a91;
 }
@@ -341,6 +377,7 @@ label {
 .boutons-decision button[name="btn-demander-infos"] {
     background-color: darkkhaki;
 }
+
 .boutons-decision button[name="btn-demander-infos"]:hover {
     background-color: #fff3cd;
 }

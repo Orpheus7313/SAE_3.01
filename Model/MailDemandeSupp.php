@@ -107,7 +107,7 @@ class MailDemandeSupp
             $mail->Subject = $this->subject;
             $mail->Body = $this->formatMessage();
             $mail->AltBody = "Demande supplémentaire";
-            $mail->addEmbeddedImage(__DIR__ . '/../images/UPHF_logo.svg (1).png', 'uphflogo');
+            $mail->addEmbeddedImage(__DIR__ . '/../images/UPHF_logo.png', 'uphflogo');
 
             $mail->send();
             echo 'Mail envoyé !';
