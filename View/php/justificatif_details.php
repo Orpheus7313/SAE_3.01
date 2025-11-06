@@ -19,25 +19,25 @@ if (isset($_GET['id'])) {
     $rawId = $_POST['id_absence'];
 }
 
-if ($rawId === null || !is_numeric($rawId)) {
-    // Affichage de debug utile pendant le développement : montre ce que la page a reçu
-    http_response_code(400);
-    echo "<h2>Identifiant d'absence invalide</h2>";
-    echo "<p>La page n'a pas reçu de paramètre 'id' ou 'id_absence' numérique.</p>";
-    echo "<p><a href=\"historique.php\">Retour à l'historique</a></p>";
-    // debug: montrer le contenu des tableaux GET/POST en toute sécurité
-    $getDump = htmlspecialchars(print_r($_GET, true), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    $postDump = htmlspecialchars(print_r($_POST, true), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    echo "<h3>Contenu de \\$_GET</h3><pre>";
-    echo $getDump;
-    echo "</pre>";
-    echo "<h3>Contenu de \\$_POST</h3><pre>";
-    echo $postDump;
-    echo "</pre>";
-    // Ajout d'un petit rappel sur la forme attendue
-    echo "<p>Exemple d'URL attendu : <code>justificatif_details.php?id=123</code></p>";
-    exit;
-}
+//if ($rawId === null || !is_numeric($rawId)) {
+//    // Affichage de debug utile pendant le développement : montre ce que la page a reçu
+//    http_response_code(400);
+//    echo "<h2>Identifiant d'absence invalide</h2>";
+//    echo "<p>La page n'a pas reçu de paramètre 'id' ou 'id_absence' numérique.</p>";
+//    echo "<p><a href=\"historique.php\">Retour à l'historique</a></p>";
+//    // debug: montrer le contenu des tableaux GET/POST en toute sécurité
+//    $getDump = htmlspecialchars(print_r($_GET, true), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+//    $postDump = htmlspecialchars(print_r($_POST, true), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+//    echo "<h3>Contenu de \\$_GET</h3><pre>";
+//    echo $getDump;
+//    echo "</pre>";
+//    echo "<h3>Contenu de \\$_POST</h3><pre>";
+//    echo $postDump;
+//    echo "</pre>";
+//    // Ajout d'un petit rappel sur la forme attendue
+//    echo "<p>Exemple d'URL attendu : <code>justificatif_details.php?id=123</code></p>";
+//    exit;
+//}
 
 $idAbsence = (int)$rawId;
 $justData = new JustificatifData($pdo);
@@ -66,7 +66,7 @@ $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
             <?php foreach ($justificatifs as $j): ?>
                 <li>
                     <div class="justificatif-meta">
-                        <div><strong>Id:</strong> <?= htmlspecialchars($j->getIdJustificatif()) ?></div>
+                        <div hidden="hidden"><strong>Id:</strong> <?= htmlspecialchars($j->getIdJustificatif()) ?></div>
                         <div><strong>Motif:</strong> <?= htmlspecialchars($j->getMotif()) ?></div>
                         <div><strong>Commentaire:</strong> <?= nl2br(htmlspecialchars($j->getCommentaire())) ?></div>
                         <div><strong>Date début:</strong> <?= htmlspecialchars($j->getDateDebut()) ?></div>
