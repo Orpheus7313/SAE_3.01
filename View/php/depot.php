@@ -5,7 +5,7 @@ session_start();
 require_once '../../Model/AbsencesData.php';
 require_once '../../Model/Bdd.php';
 
-include_once('utils/verify_connexion.php');
+include_once(__DIR__ . '/utils/verify_connexion.php');
 
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
@@ -20,25 +20,25 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Justificatif d'absence - Université Polytechnique</title>
-    <link rel="stylesheet" href="../css/global.css">
-    <link rel="stylesheet" href="../css/depotForm.css">
+    <link rel="stylesheet" href="/SAE_3.01/View/css/global.css">
+    <link rel="stylesheet" href="/SAE_3.01/View/css/depotForm.css">
 </head>
 <body>
-<script src="../js/activePage.js"></script>
-<script src="../js/Check.js"></script>
+<script src="/SAE_3.01/View/js/activePage.js"></script>
+<script src="/SAE_3.01/View/js/Check.js"></script>
 
-<?php include_once('components/header.php') ?>
+<?php include_once(__DIR__ . '/components/header.php') ?>
 
 <main class="main-content">
     <h1 class="page-title">Justificatif d'absence</h1>
 
-    <form id="absence-form" enctype="multipart/form-data" method="post" action="../../Representation/upload_justificatif.php">
+    <form id="absence-form" enctype="multipart/form-data" method="post" action="/SAE_3.01/Representation/upload_justificatif.php">
 
         <div class="form-label">
             <label for="idAbsence" class="form-label"> Absence :</label>
             <select class="form-select" id="idAbsence" name="idAbsence" required>
                 <option value="">Sélectionner une absence...</option>
-                <?php foreach ($absences as $absence):
+                <?php $absences = $absences ?? []; foreach ($absences as $absence):
                     $id = htmlspecialchars($absence->getId(), ENT_QUOTES, 'UTF-8');
                     $rawDate = $absence->getDateDebut(); // ex: "2025-10-24 08:30:00"
                     $dataStart = '';
@@ -90,7 +90,7 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 
         <div class="file-upload-section">
             <input type="file" id="file-upload" name="file-upload[]" style="display: none;" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple>
-            <label for="file-upload" class="file-upload-btn">Ajouter une pièce jointe</label>
+            <label for="file-upload" class="file-upload-btn">Ajouter une pièce jointe (formats acceptés : pdf, jpg, jpeg, png, doc, docx)</label>
             <div class="uploaded-files" id="uploaded-files"></div>
         </div>
 
@@ -111,12 +111,12 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
     </form>
 </main>
 
-<?php include_once('components/footer.php') ?>
+<?php include_once(__DIR__ . '/components/footer.php') ?>
 
 <!-- Appel du script d'upload progressif -->
-<script src="../js/multiUpload.js"></script>
-<script src="../js/autoImport.js"></script>
-<script src="../js/Check.js"></script>
+<script src="/SAE_3.01/View/js/multiUpload.js"></script>
+<script src="/SAE_3.01/View/js/autoImport.js"></script>
+<script src="/SAE_3.01/View/js/Check.js"></script>
 
 </body>
 </html>

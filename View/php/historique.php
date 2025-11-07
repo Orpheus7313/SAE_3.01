@@ -9,12 +9,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Historique d'absence - Université Polytechnique</title>
-    <link rel="stylesheet" href="/View/css/global.css" />
-    <link rel="stylesheet" href="/View/css/histo.css" />
+    <link rel="stylesheet" href="/SAE_3.01/View/css/global.css" />
+    <link rel="stylesheet" href="/SAE_3.01/View/css/histo.css" />
 </head>
 <body>
-<script src="../js/activePage.js"></script>
-<?php include_once('components/header.php') ?>
+<script src="/SAE_3.01/View/js/activePage.js"></script>
+<?php include_once(__DIR__ . '/components/header.php') ?>
 
 <main class="main-content">
     <h1 class="page-title">Historique d'absence</h1>
@@ -41,7 +41,7 @@
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($absences as $absence): ?>
+            <?php $absences = $absences ?? []; foreach ($absences as $absence): ?>
                 <tr onclick="window.location.href='/SAE_3.01/View/php/depot.php?id=<?= htmlspecialchars($absence->id) ?>';" style="cursor:pointer;">
                     <td><?= date('d/m H:i', strtotime($absence->date_debut)) ?></td>
                     <td><?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?></td>
@@ -62,7 +62,7 @@
     </div>
 </main>
 
-<?php include_once('components/footer.php') ?>
+<?php include_once(__DIR__ . '/components/footer.php') ?>
 
 </body>
 </html>

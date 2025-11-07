@@ -7,8 +7,8 @@ $prenom = $_SESSION['prenom'] ?? null;
 ?>
 <header class="header">
     <div class="header-wrapper">
-        <a href="../php/accueil.php" class="logo-section">
-            <img src="/images/UPHF_logo.png" alt="logo UPHF">
+        <a href="/SAE_3.01/View/php/accueil.php" class="logo-section">
+            <img src="/SAE_3.01/images/UPHF_logo.png" alt="logo UPHF">
         </a>
 
         <div class="nav-wrapper">
@@ -34,9 +34,9 @@ $prenom = $_SESSION['prenom'] ?? null;
             <?php endif; ?>
 
 
-            <form action="../../../Representation/logOut.php" method="POST" style="display:inline;">
+            <form action="/SAE_3.01/Representation/logOut.php" method="POST" style="display:inline;">
 
-              <button type="submit" class="btn-secondary_log" value="logout" name="btn">Déconnexion</button>-->
+              <button type="submit" class="btn-secondary_log" value="logout" name="btn">Déconnexion</button>
             </form>
         </div>
     </div>

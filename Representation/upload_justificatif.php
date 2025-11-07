@@ -45,35 +45,52 @@ $commentaire = isset($_POST['commentaire']) ? trim($_POST['commentaire']) : null
 $enableBrowserDebug = isset($_POST['debug']) && $_POST['debug'] == '1';
 $enableServerDebug = isset($_POST['debug_server']) && $_POST['debug_server'] == '1';
 
-// Vérifier présence du champ, accepter file-upload ou file-upload[]
-if (!isset($_FILES['file-upload'])) {
-    header('Content-Type: text/plain; charset=utf-8');
-    echo 'error: Aucun fichier reçu (champ file-upload manquant).';
-    exit;
-}
-
 // Normaliser $_FILES quand multiple (file-upload[])
 function normalize_files_array($filePost) {
     $files = [];
-    if (!is_array($filePost['name'])) {
-        // entrée unique
-        $files[] = $filePost;
-    } else {
-        $fileCount = count($filePost['name']);
-        for ($i = 0; $i < $fileCount; $i++) {
-            $files[] = [
-                'name' => $filePost['name'][$i],
-                'type' => $filePost['type'][$i],
-                'tmp_name' => $filePost['tmp_name'][$i],
-                'error' => $filePost['error'][$i],
-                'size' => $filePost['size'][$i],
-            ];
-        }
+
+    // Cas où le champ est une entrée unique (non-array)
+    if (!isset($filePost['name'])) {
+        return [];
     }
+
+    if (!is_array($filePost['name'])) {
+        // entrée unique: vérifier qu'un fichier a bien été fourni
+        if (empty($filePost['name']) || (isset($filePost['error']) && $filePost['error'] === UPLOAD_ERR_NO_FILE)) {
+            return [];
+        }
+        $files[] = $filePost;
+        return $files;
+    }
+
+    // Cas multiple: parcourir et ajouter seulement les fichiers valides
+    $count = count($filePost['name']);
+    for ($i = 0; $i < $count; $i++) {
+        $name = $filePost['name'][$i] ?? '';
+        $error = $filePost['error'][$i] ?? UPLOAD_ERR_NO_FILE;
+        if ($error === UPLOAD_ERR_NO_FILE) {
+            continue; // pas de fichier sélectionné pour cet index
+        }
+        if ($name === '' || $name === null) {
+            continue;
+        }
+        $files[] = [
+            'name' => $name,
+            'type' => $filePost['type'][$i] ?? null,
+            'tmp_name' => $filePost['tmp_name'][$i] ?? null,
+            'error' => $error,
+            'size' => $filePost['size'][$i] ?? 0,
+        ];
+    }
+
     return $files;
 }
 
-$files = normalize_files_array($_FILES['file-upload']);
+// Récupérer les fichiers si le champ existe (upload optionnel)
+$files = [];
+if (isset($_FILES['file-upload'])) {
+    $files = normalize_files_array($_FILES['file-upload']);
+}
 
 // Limiter le nombre de fichiers (par exemple 5)
 $maxFiles = 3;
@@ -130,8 +147,17 @@ try {
     $absences = new AbsencesData($pdo);
 
     foreach ($files as $file) {
+        // Ignorer les entrées où aucun fichier n'a été sélectionné (sécurité additionnelle)
+        if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
+            continue;
+        }
+
         // Vérifications fichier par fichier
         $fileError = $file['error'];
+        if ($fileError === UPLOAD_ERR_NO_FILE) {
+            // sécurité supplémentaire : ignorer plutôt que lancer une exception
+            continue;
+        }
         if ($fileError !== UPLOAD_ERR_OK) {
             $errors = [
                 UPLOAD_ERR_INI_SIZE => 'Le fichier dépasse la taille maximale définie par le serveur (php.ini).',
@@ -210,6 +236,19 @@ try {
         $insertedIds[] = (int)$insertedId;
 
         // Lier le justificatif à l'absence dans la table pivot
+        $linkOk = $absences->linkJustificatifToAbsence((int)$idAbsence, (int)$insertedId);
+        if ($linkOk !== true) {
+            throw new \Exception('Impossible de lier le justificatif ' . $insertedId . ' à l\'absence ' . $idAbsence);
+        }
+    }
+
+    // Si aucun fichier n'a été fourni, on crée tout de même un justificatif sans fichier et on le lie à l'absence
+    if (empty($files)) {
+        $insertedId = $data->insertJustificatif($idAbsence, $startTimestamp, $endTimestamp, $motif, $commentaire, '', '');
+        if (empty($insertedId) || !is_numeric($insertedId)) {
+            throw new \Exception('Insertion du justificatif en base a échoué ou n\'a pas retourné d\'identifiant.');
+        }
+        $insertedIds[] = (int)$insertedId;
         $linkOk = $absences->linkJustificatifToAbsence((int)$idAbsence, (int)$insertedId);
         if ($linkOk !== true) {
             throw new \Exception('Impossible de lier le justificatif ' . $insertedId . ' à l\'absence ' . $idAbsence);

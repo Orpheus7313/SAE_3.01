@@ -63,27 +63,26 @@ function updateFileList() {
 }
 
 // Avant submit, crée dynamiquement un input file multiple avec tous les fichiers
-form.addEventListener('submit', function(e) {
-    if (selectedFiles.length === 0) {
-        alert('Ajoutez au moins un fichier.');
-        e.preventDefault();
-        return;
-    }
+form.addEventListener('submit', function() {
     // Supprime l'ancien input file[] s'il existe
     const oldInput = document.getElementById('dynamic-file-upload');
     if (oldInput) oldInput.remove();
 
-    // Crée un DataTransfer pour simuler un input file multiple
-    const dt = new DataTransfer();
-    selectedFiles.forEach(f => dt.items.add(f));
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.name = 'file-upload[]';
-    input.id = 'dynamic-file-upload';
-    input.multiple = true;
-    input.style.display = 'none';
-    input.files = dt.files;
-    form.appendChild(input);
+    // Si des fichiers ont été sélectionnés, crée un input dynamique contenant ces fichiers
+    if (selectedFiles.length > 0) {
+        // Crée un DataTransfer pour simuler un input file multiple
+        const dt = new DataTransfer();
+        selectedFiles.forEach(f => dt.items.add(f));
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.name = 'file-upload[]';
+        input.id = 'dynamic-file-upload';
+        input.multiple = true;
+        input.style.display = 'none';
+        input.files = dt.files;
+        form.appendChild(input);
+    }
+    // Si aucun fichier sélectionné, on laisse le formulaire se soumettre sans champ file
 });
 
 // Reset du formulaire (à appeler dans le HTML sur le bouton Annuler)

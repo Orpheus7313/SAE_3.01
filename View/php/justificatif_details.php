@@ -1,9 +1,9 @@
 <?php
 session_start();
-require_once '../../Model/Bdd.php';
-require_once '../../Model/JustificatifData.php';
+require_once __DIR__ . '/../../Model/Bdd.php';
+require_once __DIR__ . '/../../Model/JustificatifData.php';
 
-include_once('utils/verify_connexion.php');
+include_once(__DIR__ . '/utils/verify_connexion.php');
 
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
@@ -19,26 +19,6 @@ if (isset($_GET['id'])) {
     $rawId = $_POST['id_absence'];
 }
 
-//if ($rawId === null || !is_numeric($rawId)) {
-//    // Affichage de debug utile pendant le développement : montre ce que la page a reçu
-//    http_response_code(400);
-//    echo "<h2>Identifiant d'absence invalide</h2>";
-//    echo "<p>La page n'a pas reçu de paramètre 'id' ou 'id_absence' numérique.</p>";
-//    echo "<p><a href=\"historique.php\">Retour à l'historique</a></p>";
-//    // debug: montrer le contenu des tableaux GET/POST en toute sécurité
-//    $getDump = htmlspecialchars(print_r($_GET, true), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-//    $postDump = htmlspecialchars(print_r($_POST, true), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-//    echo "<h3>Contenu de \\$_GET</h3><pre>";
-//    echo $getDump;
-//    echo "</pre>";
-//    echo "<h3>Contenu de \\$_POST</h3><pre>";
-//    echo $postDump;
-//    echo "</pre>";
-//    // Ajout d'un petit rappel sur la forme attendue
-//    echo "<p>Exemple d'URL attendu : <code>justificatif_details.php?id=123</code></p>";
-//    exit;
-//}
-
 $idAbsence = (int)$rawId;
 $justData = new JustificatifData($pdo);
 $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
@@ -50,11 +30,11 @@ $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Détails justificatifs</title>
-    <link rel="stylesheet" href="../css/global.css" />
-    <link rel="stylesheet" href="../css/justificatif_details.css" />
+    <link rel="stylesheet" href="/SAE_3.01/View/css/global.css" />
+    <link rel="stylesheet" href="/SAE_3.01/View/css/justificatif_details.css" />
 </head>
 <body>
-<?php include_once('components/header.php') ?>
+<?php include_once(__DIR__ . '/components/header.php') ?>
 
 <main class="main-content">
     <h1>Détails des justificatifs pour l'absence #<?= htmlspecialchars($idAbsence) ?></h1>
@@ -73,17 +53,25 @@ $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
                         <div><strong>Date fin:</strong> <?= htmlspecialchars($j->getDateFin()) ?></div>
                     </div>
                     <div class="justificatif-actions">
-                        <a class="btn-download" href="../../<?= htmlspecialchars($j->getCheminFichier()) ?>" download><?= htmlspecialchars($j->getNomFichier()) ?></a>
+                        <?php
+                        // Nettoyer le chemin renvoyé par le modèle pour l'utiliser comme URL publique.
+                        $rawPath = $j->getCheminFichier();
+                        // Enlever les ../ en début s'il y en a
+                        $clean = preg_replace('#^\.\./+#', '', $rawPath);
+                        // Construire l'URL depuis la racine du projet
+                        $publicUrl = '/SAE_3.01/' . ltrim($clean, '/\\');
+                        ?>
+                        <a class="btn-download" href="<?= htmlspecialchars($publicUrl, ENT_QUOTES, 'UTF-8') ?>" download><?= htmlspecialchars($j->getNomFichier()) ?></a>
                     </div>
                  </li>
              <?php endforeach; ?>
          </ul>
      <?php endif; ?>
 
-     <p><a href="historique.php" class="btn-return">Retour</a></p>
+     <p><a href="/SAE_3.01/View/php/historique.php" class="btn-return">Retour</a></p>
  </main>
 
- <?php include_once('components/footer.php') ?>
+ <?php include_once(__DIR__ . '/components/footer.php') ?>
 
  </body>
  </html>

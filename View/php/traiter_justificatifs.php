@@ -6,7 +6,7 @@ require_once '../../Model/Bdd.php';
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
-include_once('utils/verify_connexion.php');
+include_once(__DIR__ . '/utils/verify_connexion.php');
 
 $statut = isset($_GET['statut']) && $_GET['statut'] !== '' ? $_GET['statut'] : null;
 $justificatifsData = new JustificatifData($pdo);
@@ -22,13 +22,13 @@ $justificatifsData = new JustificatifData($pdo);
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Historique d'absence - Université Polytechnique</title>
-        <link rel="stylesheet" href="../css/global.css" />
-        <link rel="stylesheet" href="../css/histo.css" />
+        <link rel="stylesheet" href="/SAE_3.01/View/css/global.css" />
+        <link rel="stylesheet" href="/SAE_3.01/View/css/histo.css" />
     </head>
     <body>
-    <script src="../js/activePage.js"></script>
+    <script src="/SAE_3.01/View/js/activePage.js"></script>
 
-    <?php include_once('components/header.php') ?>
+    <?php include_once(__DIR__ . '/components/header.php') ?>
 
     <main class="main-content">
         <h1 class="page-title">Traitement de Justificatifs</h1>
@@ -54,8 +54,8 @@ $justificatifsData = new JustificatifData($pdo);
                 </tr>
                 </thead>
                 <tbody>
-                <?php foreach ($absences as $absence): ?>
-                    <tr onclick="window.location.href='depot.php?id=<?= htmlspecialchars($absence->id_absence) ?>';" style="cursor:pointer;">
+                <?php $absences = $absences ?? []; foreach ($absences as $absence): ?>
+                    <tr onclick="window.location.href='/SAE_3.01/View/php/depot.php?id=<?= htmlspecialchars($absence->id_absence) ?>';" style="cursor:pointer;">
                         <td><?= date('d/m H:i', strtotime($absence->date_debut)) ?></td>
                         <td><?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?></td>
                     </tr>
@@ -72,7 +72,7 @@ $justificatifsData = new JustificatifData($pdo);
         </div>
     </main>
 
-    <?php include_once('components/footer.php') ?>
+    <?php include_once(__DIR__ . '/components/footer.php') ?>
 
     </body>
     </html>

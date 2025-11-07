@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-include_once('utils/verify_connexion.php');
+include_once(__DIR__ . '/utils/verify_connexion.php');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -9,7 +9,7 @@ include_once('utils/verify_connexion.php');
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portail Étudiant</title>
-    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="/SAE_3.01/View/css/global.css">
     <style>
         .reglement-text ul li {
             padding: 6px 0;
@@ -17,9 +17,9 @@ include_once('utils/verify_connexion.php');
     </style>
 </head>
 <body>
-<script src="../js/activePage.js"></script>
+<script src="/SAE_3.01/View/js/activePage.js"></script>
 
-<?php include_once('components/header.php') ?>
+<?php include_once(__DIR__ . '/components/header.php') ?>
 
 <main class="main-content">
     <h1 class="welcome-title">Bienvenue <?php echo $_SESSION['prenom'] ?> sur votre page d'accueil</h1>
@@ -72,7 +72,7 @@ include_once('utils/verify_connexion.php');
     </section>
 </main>
 
-<?php include_once('components/footer.php') ?>
+<?php include_once(__DIR__ . '/components/footer.php') ?>
 
 </body>
 </html>

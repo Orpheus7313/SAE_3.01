@@ -87,24 +87,27 @@ class JustificatifData
         return $list;
     }
 
-    public function getJustificatifsByEtat(String $etat) {
+    public function getJustificatifsByEtat(String $etat): array {
         $sql = "SELECT * FROM justificatifs WHERE etat = :etat";
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([':etat' => $etat]);
-        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $results = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
         $justificatifs = [];
         foreach ($results as $result) {
             $justificatifs[] = new \Model\Justificatif(
-                $result['id_justificatif'],
-                $result['date_debut'],
-                $result['date_fin'],
-                $result['motif'],
-                $result['commentaire'],
-                $result['chemin_fichier'],
+                (int)($result['id_justificatif'] ?? 0),
+                (int)($result['id_absence'] ?? 0),
+                $result['date_debut'] ?? '',
+                $result['date_fin'] ?? '',
+                $result['motif'] ?? '',
+                $result['commentaire'] ?? '',
+                $result['nom_fichier'] ?? '',
+                $result['chemin_fichier'] ?? ''
             );
         }
 
+        return $justificatifs;
     }
 
 }
