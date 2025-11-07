@@ -42,11 +42,11 @@
             </thead>
             <tbody>
             <?php foreach ($absences as $absence): ?>
-                <tr onclick="window.location.href='depot.php?id=<?= htmlspecialchars($absence->id) ?>';" style="cursor:pointer;">
+                <tr onclick="window.location.href='/SAE_3.01/View/php/depot.php?id=<?= htmlspecialchars($absence->id) ?>';" style="cursor:pointer;">
                     <td><?= date('d/m H:i', strtotime($absence->date_debut)) ?></td>
                     <td><?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?></td>
                     <td>
-                        <a class="btn" href="./justificatif_details.php?id=<?= urlencode($absence->id) ?>" onclick="event.stopPropagation();">Voir justificatifs</a>
+                        <a class="btn" href="/SAE_3.01/View/php/justificatif_details.php?id=<?= urlencode($absence->id) ?>" onclick="event.stopPropagation();">Voir justificatifs</a>
                     </td>
                 </tr>
             <?php endforeach; ?>
