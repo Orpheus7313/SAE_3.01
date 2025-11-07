@@ -1,6 +1,6 @@
 <?php
 
-require_once '../../Representation/HistoAbsence.php';
+
 ?>
 
 <!DOCTYPE html>
@@ -9,12 +9,11 @@ require_once '../../Representation/HistoAbsence.php';
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Historique d'absence - Université Polytechnique</title>
-    <link rel="stylesheet" href="../css/global.css" />
-    <link rel="stylesheet" href="../css/histo.css" />
+    <link rel="stylesheet" href="/View/css/global.css" />
+    <link rel="stylesheet" href="/View/css/histo.css" />
 </head>
 <body>
 <script src="../js/activePage.js"></script>
-
 <?php include_once('components/header.php') ?>
 
 <main class="main-content">

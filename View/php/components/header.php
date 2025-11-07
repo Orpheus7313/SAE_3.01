@@ -22,7 +22,7 @@ $prenom = $_SESSION['prenom'] ?? null;
                     <?php if ($role === 'ETUDIANT'): ?>
                         <li><a href="../php/accueil.php" class="nav-tab">Accueil</a></li>
                         <li><a href="../php/depot.php" class="nav-tab">Dépôt justificatif</a></li>
-                        <li><a href="../php/historique.php" class="nav-tab">Historique d'absence</a></li>
+                        <li><a href="/SAE_3.01/Representation/HistoAbsence.php" class="nav-tab">Historique d'absence</a></li>
                     <?php endif; ?>
                 </ul>
             </nav>
