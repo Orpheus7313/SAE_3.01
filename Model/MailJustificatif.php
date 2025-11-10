@@ -3,15 +3,9 @@
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-// Inclure l'autoload de Composer si présent, sinon continuer sans interrompre l'exécution
-$composerAutoload = __DIR__ . '/../vendor/autoload.php';
-$hasPHPMailer = false;
-if (file_exists($composerAutoload)) {
-    require_once $composerAutoload;
-    $hasPHPMailer = class_exists('\\PHPMailer\\PHPMailer\\PHPMailer');
-} else {
-    require_once __DIR__ . '/userData.php';
-}
+require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__ . '/userData.php';
+
 class MailJustificatif {
     private $pdo;
     private $userId;
