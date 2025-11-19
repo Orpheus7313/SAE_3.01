@@ -36,31 +36,63 @@ class JustificatifData
 
     public function insertJustificatif($idAbsence, $startTs, $endTs, $motif, $commentaire, $pdfName, $pdfPath)
     {
-        // Utiliser RETURNING pour récupérer l'id inséré (Postgres)
-        $sql = "INSERT INTO justificatifs (date_debut, date_fin, motif, commentaire, nom_fichier, chemin_fichier)
-                VALUES (:start_ts, :end_ts, :motif, :commentaire, :pdf_name, :pdf_path) RETURNING id_justificatif";
-        $stmt = $this->conn->prepare($sql);
+        // Support Postgres RETURNING et fallback pour MySQL/SQLite via lastInsertId()
+        $driver = $this->conn->getAttribute(\PDO::ATTR_DRIVER_NAME);
 
-        $stmt->bindValue(':start_ts', $startTs !== null ? $startTs : null, \PDO::PARAM_STR);
-        $stmt->bindValue(':end_ts', $endTs !== null ? $endTs : null, \PDO::PARAM_STR);
-        $stmt->bindValue(':motif', $motif, \PDO::PARAM_STR);
-        $stmt->bindValue(':commentaire', $commentaire, \PDO::PARAM_STR);
-        $stmt->bindValue(':pdf_name', $pdfName, \PDO::PARAM_STR);
-        $stmt->bindValue(':pdf_path', $pdfPath, \PDO::PARAM_STR);
+        if ($driver === 'pgsql') {
+            $sql = "INSERT INTO justificatifs (date_debut, date_fin, motif, commentaire, nom_fichier, chemin_fichier)"
+                 . " VALUES (:start_ts, :end_ts, :motif, :commentaire, :pdf_name, :pdf_path) RETURNING id_justificatif";
+            $stmt = $this->conn->prepare($sql);
 
+            $stmt->bindValue(':start_ts', $startTs !== null ? $startTs : null, \PDO::PARAM_STR);
+            $stmt->bindValue(':end_ts', $endTs !== null ? $endTs : null, \PDO::PARAM_STR);
+            $stmt->bindValue(':motif', $motif, \PDO::PARAM_STR);
+            $stmt->bindValue(':commentaire', $commentaire, \PDO::PARAM_STR);
+            $stmt->bindValue(':pdf_name', $pdfName, \PDO::PARAM_STR);
+            $stmt->bindValue(':pdf_path', $pdfPath, \PDO::PARAM_STR);
 
-        if (!$stmt->execute()) {
-            $error = $stmt->errorInfo();
-            throw new \Exception('Erreur insertion justificatif: ' . ($error[2] ?? 'inconnue'));
+            if (!$stmt->execute()) {
+                $error = $stmt->errorInfo();
+                throw new \Exception('Erreur insertion justificatif: ' . ($error[2] ?? 'inconnue'));
+            }
+
+            $id = $stmt->fetchColumn();
+            if (!$id) {
+                throw new \Exception('Impossible de récupérer l\'identifiant du justificatif inséré.');
+            }
+
+            return (int)$id;
+        } else {
+            // Fallback générique (MySQL, SQLite...) : INSERT sans RETURNING
+            $sql = "INSERT INTO justificatifs (date_debut, date_fin, motif, commentaire, nom_fichier, chemin_fichier)"
+                 . " VALUES (:start_ts, :end_ts, :motif, :commentaire, :pdf_name, :pdf_path)";
+            $stmt = $this->conn->prepare($sql);
+
+            $stmt->bindValue(':start_ts', $startTs !== null ? $startTs : null, \PDO::PARAM_STR);
+            $stmt->bindValue(':end_ts', $endTs !== null ? $endTs : null, \PDO::PARAM_STR);
+            $stmt->bindValue(':motif', $motif, \PDO::PARAM_STR);
+            $stmt->bindValue(':commentaire', $commentaire, \PDO::PARAM_STR);
+            $stmt->bindValue(':pdf_name', $pdfName, \PDO::PARAM_STR);
+            $stmt->bindValue(':pdf_path', $pdfPath, \PDO::PARAM_STR);
+
+            if (!$stmt->execute()) {
+                $error = $stmt->errorInfo();
+                throw new \Exception('Erreur insertion justificatif: ' . ($error[2] ?? 'inconnue'));
+            }
+
+            // Récupérer l'id via lastInsertId
+            try {
+                $lastId = $this->conn->lastInsertId();
+            } catch (\Exception $e) {
+                throw new \Exception('Impossible de récupérer l\'identifiant du justificatif inséré: ' . $e->getMessage());
+            }
+
+            if (empty($lastId)) {
+                throw new \Exception('Impossible de récupérer l\'identifiant du justificatif inséré (lastInsertId vide).');
+            }
+
+            return (int)$lastId;
         }
-
-        // Récupérer l'id inséré (Postgres RETURNING)
-        $id = $stmt->fetchColumn();
-        if (!$id) {
-            throw new \Exception('Impossible de récupérer l\'identifiant du justificatif inséré.');
-        }
-
-        return (int)$id;
     }
 
     // Récupère tous les justificatifs liés à une absence

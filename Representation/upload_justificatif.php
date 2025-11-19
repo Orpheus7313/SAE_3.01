@@ -236,10 +236,25 @@ try {
 
         $insertedIds[] = (int)$insertedId;
 
-        // Lier le justificatif à l'absence dans la table pivot
+        // Lier le justificatif à l'absence fournie (pivot)
         $linkOk = $absences->linkJustificatifToAbsence((int)$idAbsence, (int)$insertedId);
         if ($linkOk !== true) {
             throw new \Exception('Impossible de lier le justificatif ' . $insertedId . ' à l\'absence ' . $idAbsence);
+        }
+
+        // Nouveauté : récupérer l'étudiant et lier ce justificatif à toutes ses absences entre les dates
+        $studentId = $absences->getStudentIdByAbsenceId((int)$idAbsence);
+        if ($studentId !== null) {
+            $idsBetween = $absences->getAbsenceIdsByStudentBetweenDates($studentId, $startTimestamp, $endTimestamp);
+            // Retirer l'absence courante si présente (déjà liée)
+            $idsBetween = array_filter($idsBetween, function($v) use ($idAbsence) { return (int)$v !== (int)$idAbsence; });
+            if (!empty($idsBetween)) {
+                $absLinked = $absences->linkJustificatifToMultipleAbsences((int)$insertedId, $idsBetween);
+                // on nève pas considérer un échec mineur comme critique : journaliser
+                if ($absLinked <= 0) {
+                    error_log('Aucune autre absence liée pour justificatif ' . $insertedId);
+                }
+            }
         }
     }
 
@@ -254,17 +269,34 @@ try {
         if ($linkOk !== true) {
             throw new \Exception('Impossible de lier le justificatif ' . $insertedId . ' à l\'absence ' . $idAbsence);
         }
+
+        // Lier aux autres absences de l'étudiant entre les dates
+        $studentId = $absences->getStudentIdByAbsenceId((int)$idAbsence);
+        if ($studentId !== null) {
+            $idsBetween = $absences->getAbsenceIdsByStudentBetweenDates($studentId, $startTimestamp, $endTimestamp);
+            $idsBetween = array_filter($idsBetween, function($v) use ($idAbsence) { return (int)$v !== (int)$idAbsence; });
+            if (!empty($idsBetween)) {
+                $absLinked = $absences->linkJustificatifToMultipleAbsences((int)$insertedId, $idsBetween);
+                if ($absLinked <= 0) {
+                    error_log('Aucune autre absence liée pour justificatif ' . $insertedId);
+                }
+            }
+        }
     }
 
     // tout ok
     $pdo->commit();
 
-    // Envoie du mail
+    // Envoie du mail (sécurisé si PHPMailer manquant)
     try {
         $userId = $_SESSION['user_id'] ?? null;
         if ($userId !== null) {
-            $mailer = new MailJustificatif ($pdo, (int)$userId);
-            $mailer->send();
+            if (class_exists('PHPMailer\\PHPMailer\\PHPMailer')) {
+                $mailer = new MailJustificatif ($pdo, (int)$userId);
+                $mailer->send();
+            } else {
+                error_log('PHPMailer non installé ; email non envoyé.');
+            }
         }
     } catch (Exception $mailError) {
         // Ne pas bloquer le processus principal en cas d'erreur mail

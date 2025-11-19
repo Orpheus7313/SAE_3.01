@@ -91,7 +91,12 @@ class AbsencesData
         $inserted = 0;
 
         try {
-            $this->conn->beginTransaction();
+            // Ne démarrer une transaction que si aucune n'est active
+            $started = false;
+            if (!$this->conn->inTransaction()) {
+                $this->conn->beginTransaction();
+                $started = true;
+            }
 
             foreach ($idJustificatifs as $jid) {
                 $jid = (int)$jid;
@@ -105,9 +110,11 @@ class AbsencesData
                 }
             }
 
-            $this->conn->commit();
+            if ($started && $this->conn->inTransaction()) {
+                $this->conn->commit();
+            }
         } catch (\Exception $e) {
-            if ($this->conn->inTransaction()) {
+            if ($started && $this->conn->inTransaction()) {
                 $this->conn->rollBack();
             }
             throw $e;
@@ -147,6 +154,112 @@ class AbsencesData
         return $absences;
     }
 
+    // Nouvelle méthode : récupérer l'id de l'étudiant à partir d'une absence
+    public function getStudentIdByAbsenceId(int $idAbsence): ?int
+    {
+        $sql = "SELECT id_etudiant FROM absences WHERE id_absence = :id_absence LIMIT 1";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':id_absence' => $idAbsence]);
+        $res = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($res && isset($res['id_etudiant'])) {
+            return (int)$res['id_etudiant'];
+        }
+        return null;
+    }
+
+    // Nouvelle méthode : récupérer les ids d'absences d'un étudiant entre deux timestamps (inclusifs)
+    // startTs ou endTs peuvent être null pour indiquer une borne ouverte
+    public function getAbsenceIdsByStudentBetweenDates(int $studentId, ?string $startTs, ?string $endTs): array
+    {
+        $sql = "SELECT a.id_absence, c.date_debut
+                FROM absences a
+                JOIN cours c ON a.id_cours = c.id_cours
+                WHERE a.id_etudiant = :studentId";
+
+        $params = [':studentId' => $studentId];
+
+        if ($startTs !== null && $endTs !== null) {
+            $sql .= " AND c.date_debut BETWEEN :start_ts AND :end_ts";
+            $params[':start_ts'] = $startTs;
+            $params[':end_ts'] = $endTs;
+        } elseif ($startTs !== null) {
+            $sql .= " AND c.date_debut >= :start_ts";
+            $params[':start_ts'] = $startTs;
+        } elseif ($endTs !== null) {
+            $sql .= " AND c.date_debut <= :end_ts";
+            $params[':end_ts'] = $endTs;
+        }
+
+        $sql .= " ORDER BY c.date_debut ASC";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $ids = [];
+        foreach ($results as $r) {
+            $ids[] = (int)$r['id_absence'];
+        }
+
+        return $ids;
+    }
+
+    // Nouvelle méthode : lier un justificatif à plusieurs absences
+    public function linkJustificatifToMultipleAbsences(int $idJustificatif, array $idAbsences): int
+    {
+        if (empty($idAbsences)) {
+            return 0;
+        }
+
+        $sqlInsert = "INSERT INTO abs_justif (id_absence, id_justificatif) VALUES (:id_absence, :id_justificatif)";
+        $stmtInsert = $this->conn->prepare($sqlInsert);
+
+        // Prepared statement to check existence and avoid duplicates
+        $sqlCheck = "SELECT COUNT(1) as cnt FROM abs_justif WHERE id_absence = :id_absence AND id_justificatif = :id_justificatif";
+        $stmtCheck = $this->conn->prepare($sqlCheck);
+
+        $inserted = 0;
+
+        try {
+            // Ne démarrer une transaction que si aucune n'est active
+            $started = false;
+            if (!$this->conn->inTransaction()) {
+                $this->conn->beginTransaction();
+                $started = true;
+            }
+
+            foreach ($idAbsences as $aid) {
+                $aid = (int)$aid;
+                if ($aid <= 0) {
+                    continue;
+                }
+
+                // vérifier si le lien existe déjà
+                $stmtCheck->execute([':id_absence' => $aid, ':id_justificatif' => $idJustificatif]);
+                $res = $stmtCheck->fetch(PDO::FETCH_ASSOC);
+                if ($res && isset($res['cnt']) && (int)$res['cnt'] > 0) {
+                    continue; // déjà lié
+                }
+
+                $stmtInsert->bindValue(':id_absence', $aid, PDO::PARAM_INT);
+                $stmtInsert->bindValue(':id_justificatif', $idJustificatif, PDO::PARAM_INT);
+                if ($stmtInsert->execute()) {
+                    $inserted++;
+                }
+            }
+
+            if ($started && $this->conn->inTransaction()) {
+                $this->conn->commit();
+            }
+        } catch (\Exception $e) {
+            if ($started && $this->conn->inTransaction()) {
+                $this->conn->rollBack();
+            }
+            throw $e;
+        }
+
+        return $inserted;
+    }
 
     public function getAbsencesByStatus (string $status): array
     {
