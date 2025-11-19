@@ -12,7 +12,8 @@ $pdo = $bdd->getConnection();
 include_once(__DIR__ . '/utils/verify_connexion.php');
 
 $absencesData = new AbsencesData($pdo);
-$absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
+// $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
+$absences = $absencesData->getAbsencesForResponsable($_SESSION['user_id']);
 $justificatifData = new JustificatifData($pdo);
 
 ?>

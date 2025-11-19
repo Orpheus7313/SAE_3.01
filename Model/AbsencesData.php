@@ -148,4 +148,63 @@ class AbsencesData
     }
 
 
+    public function getAbsencesByStatus (string $status): array
+    {
+        $stmt = $this->conn->prepare("
+        SELECT 
+            a.id_absence,
+            a.id_etudiant,
+            a.etat as statut,
+            c.date_debut
+        FROM absences a
+        LEFT JOIN cours c ON a.id_cours = c.id_cours
+        WHERE a.etat = :status
+        ORDER BY c.date_debut DESC
+        ");
+        $stmt->execute([':status' => $status]);
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $absences = [];
+        foreach ($results as $result) {
+            $absences[] = new Absences(
+                $result['id_absence'],
+                $result['id_etudiant'],
+                $result['statut'],
+                $result['date_debut']
+            );
+        }
+        return $absences;
+    }
+
+    public function getAbsencesForResponsable(int $responsableId): array
+    {
+        $stmt = $this->conn->prepare("
+        SELECT 
+            a.id_absence,
+            a.id_etudiant,
+            a.etat as statut,
+            m.nom as matiere,
+            c.date_debut
+        FROM absences a
+        JOIN users u ON a.id_etudiant = u.id_user
+        JOIN cours c ON a.id_cours = c.id_cours
+        JOIN matieres m ON c.id_matiere = m.id_matiere
+        WHERE u.role='ETUDIANT'
+        ORDER BY c.date_debut DESC
+    ");
+        $stmt->execute();
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $absences = [];
+        foreach ($results as $result) {
+            $absences[] = new Absences(
+                $result['id_absence'],
+                $result['id_etudiant'],
+                $result['statut'],
+                $result['matiere'] ,
+                $result['date_debut']
+            );
+        }
+        return $absences;
+    }
+
 }
