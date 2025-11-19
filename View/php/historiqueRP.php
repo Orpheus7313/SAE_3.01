@@ -23,11 +23,11 @@ $justificatifData = new JustificatifData($pdo);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Historique d'absence - Université Polytechnique</title>
-    <link rel="stylesheet" href="/SAE_3.01/View/css/global.css">
-    <link rel="stylesheet" href="/SAE_3.01/View/css/histo.css">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/histo.css">
 </head>
 <body>
-<script src="/SAE_3.01/View/js/activePage.js"></script>
+<script src="../js/activePage.js"></script>
 
 <?php include_once(__DIR__ . '/components/header.php') ?>
 
@@ -73,7 +73,7 @@ $justificatifData = new JustificatifData($pdo);
                     <td><?= $absence->date_debut ? date('d/m/Y', strtotime($absence->date_debut)) : 'Non spécifié' ?></td>
                     <td><?= htmlspecialchars($motif, ENT_QUOTES, 'UTF-8') ?></td>
                     <td>
-                        <a class="btn" href="/SAE_3.01/View/php/justificatif_details.php?id=<?= urlencode($absence->id) ?>" onclick="event.stopPropagation();">Voir justificatifs</a>
+                        <a class="btn" href="justificatif_details.php?id=<?= urlencode($absence->id) ?>" onclick="event.stopPropagation();">Voir justificatifs</a>
                     </td>
                     <td class="status <?= htmlspecialchars($absence->statut) ?>">
                         <?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?>
@@ -87,12 +87,12 @@ $justificatifData = new JustificatifData($pdo);
                                 <button type="submit" name="btn-valider"> Valider </button>
                             </form>
 
-                            <form method="POST" action="/SAE_3.01/View/php/refuser_absence.php" style="display: inline;">
+                            <form method="POST" action="refuser_absence.php" style="display: inline;">
                                 <input type="hidden" name="idAbsence" value="<?= $absence->id ?>">
                                 <button type="submit" name="btn-refuser"> Refuser </button>
                             </form>
 
-                            <form method="POST" action="/SAE_3.01/View/php/demander_infos.php" style="display: inline;">
+                            <form method="POST" action="demander_infos.php" style="display: inline;">
                                 <input type="hidden" name="idAbsence" value="<?= $absence->id ?>">
                                 <button type="submit" name="btn-demander-infos"> Demander plus d'informations </button>
                             </form>

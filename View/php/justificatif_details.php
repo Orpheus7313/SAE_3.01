@@ -1,5 +1,5 @@
 <?php
-session_start();
+
 require_once __DIR__ . '/../../Model/Bdd.php';
 require_once __DIR__ . '/../../Model/JustificatifData.php';
 
@@ -30,8 +30,8 @@ $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Détails justificatifs</title>
-    <link rel="stylesheet" href="/SAE_3.01/View/css/global.css" />
-    <link rel="stylesheet" href="/SAE_3.01/View/css/justificatif_details.css" />
+    <link rel="stylesheet" href="../css/global.css" />
+    <link rel="stylesheet" href="../css/justificatif_details.css" />
 </head>
 <body>
 <?php include_once(__DIR__ . '/components/header.php') ?>
@@ -56,10 +56,9 @@ $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
                         <?php
                         // Nettoyer le chemin renvoyé par le modèle pour l'utiliser comme URL publique.
                         $rawPath = $j->getCheminFichier();
-                        // Enlever les ../ en début s'il y en a
                         $clean = preg_replace('#^\.\./+#', '', $rawPath);
-                        // Construire l'URL depuis la racine du projet
-                        $publicUrl = '/SAE_3.01/' . ltrim($clean, '/\\');
+                        // Construire une URL relative depuis View/php (ajuster si vos fichiers sont ailleurs)
+                        $publicUrl = '../' . ltrim($clean, '/\\');
                         ?>
                         <a class="btn-download" href="<?= htmlspecialchars($publicUrl, ENT_QUOTES, 'UTF-8') ?>" download><?= htmlspecialchars($j->getNomFichier()) ?></a>
                     </div>
@@ -68,7 +67,7 @@ $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
          </ul>
      <?php endif; ?>
 
-     <p><a href="/SAE_3.01/View/php/historique.php" class="btn-return">Retour</a></p>
+     <p><a href="historique.php" class="btn-return">Retour</a></p>
  </main>
 
  <?php include_once(__DIR__ . '/components/footer.php') ?>

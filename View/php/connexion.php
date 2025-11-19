@@ -26,13 +26,13 @@
                            name="username"
                            placeholder="Nom d'utilisateur*"
                            required
+                           autocomplete="username"
                     >
                 </div>
 
                 <div class="form-group">
                     <label for="password">Mot de passe</label>
                     <input
-                            value="matt"
                             type="password"
                             id="password"
                             name="password"
@@ -44,7 +44,7 @@
             </form>
         </div>
         <div class="logo-container">
-            <img src="/images/UPHF_logo.png" alt="UPHF logo" class="logo">
+            <img src="../../images/UPHF_logo.png" alt="UPHF logo" class="logo">
         </div>
     </div>
 </div>

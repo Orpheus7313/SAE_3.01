@@ -20,19 +20,19 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Justificatif d'absence - Université Polytechnique</title>
-    <link rel="stylesheet" href="/SAE_3.01/View/css/global.css">
-    <link rel="stylesheet" href="/SAE_3.01/View/css/depotForm.css">
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/depotForm.css">
 </head>
 <body>
-<script src="/SAE_3.01/View/js/activePage.js"></script>
-<script src="/SAE_3.01/View/js/Check.js"></script>
+<script src="../js/activePage.js"></script>
+<script src="../js/Check.js"></script>
 
 <?php include_once(__DIR__ . '/components/header.php') ?>
 
 <main class="main-content">
     <h1 class="page-title">Justificatif d'absence</h1>
 
-    <form id="absence-form" enctype="multipart/form-data" method="post" action="/SAE_3.01/Representation/upload_justificatif.php">
+    <form id="absence-form" enctype="multipart/form-data" method="post" action="../../Representation/upload_justificatif.php">
 
         <div class="form-label">
             <label for="idAbsence" class="form-label"> Absence :</label>
@@ -114,9 +114,9 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 <?php include_once(__DIR__ . '/components/footer.php') ?>
 
 <!-- Appel du script d'upload progressif -->
-<script src="/SAE_3.01/View/js/multiUpload.js"></script>
-<script src="/SAE_3.01/View/js/autoImport.js"></script>
-<script src="/SAE_3.01/View/js/Check.js"></script>
+<script src="../js/multiUpload.js"></script>
+<script src="../js/autoImport.js"></script>
+<script src="../js/Check.js"></script>
 
 </body>
 </html>

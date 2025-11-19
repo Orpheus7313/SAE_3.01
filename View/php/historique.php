@@ -1,19 +1,26 @@
 <?php
+session_start();
+require_once __DIR__ . '/../../Model/Bdd.php';
+require_once __DIR__ . '/../../Model/AbsencesData.php';
+include_once(__DIR__ . '/utils/verify_connexion.php');
 
-
+$bdd = Bdd::getInstance();
+$pdo = $bdd->getConnection();
+$absencesData = new AbsencesData($pdo);
+$absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 ?>
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Historique d'absence - Université Polytechnique</title>
+    <!-- Utiliser les mêmes chemins absolus que les autres vues -->
     <link rel="stylesheet" href="/SAE_3.01/View/css/global.css" />
     <link rel="stylesheet" href="/SAE_3.01/View/css/histo.css" />
 </head>
 <body>
-<script src="/SAE_3.01/View/js/activePage.js"></script>
+<script src="../js/activePage.js"></script>
 <?php include_once(__DIR__ . '/components/header.php') ?>
 
 <main class="main-content">
@@ -42,11 +49,11 @@
             </thead>
             <tbody>
             <?php $absences = $absences ?? []; foreach ($absences as $absence): ?>
-                <tr onclick="window.location.href='/SAE_3.01/View/php/depot.php?id=<?= htmlspecialchars($absence->id) ?>';" style="cursor:pointer;">
+                <tr onclick="window.location.href='depot.php?id=<?= htmlspecialchars($absence->id) ?>';" style="cursor:pointer;">
                     <td><?= date('d/m H:i', strtotime($absence->date_debut)) ?></td>
                     <td><?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?></td>
                     <td>
-                        <a class="btn" href="/SAE_3.01/View/php/justificatif_details.php?id=<?= urlencode($absence->id) ?>" onclick="event.stopPropagation();">Voir justificatifs</a>
+                        <a class="btn" href="justificatif_details.php?id=<?= urlencode($absence->id) ?>" onclick="event.stopPropagation();">Voir justificatifs</a>
                     </td>
                 </tr>
             <?php endforeach; ?>

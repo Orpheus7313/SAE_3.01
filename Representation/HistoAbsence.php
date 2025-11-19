@@ -12,7 +12,7 @@ $statut = isset($_GET['statut']) && $_GET['statut'] !== '' ? $_GET['statut'] : n
 $absencesData = new AbsencesData($pdo);
 
 
-    $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
+$absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 
-    include  '../View/php/historique.php';
+header('Location: ../View/php/historique.php');
 
