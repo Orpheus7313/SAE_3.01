@@ -3,7 +3,13 @@
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-require_once __DIR__ . '/../vendor/autoload.php';
+$autoloadPath = __DIR__ . '/../vendor/autoload.php';
+if (file_exists($autoloadPath)) {
+    require_once $autoloadPath;
+} else {
+    // Ne pas provoquer d'erreur fatale si composer n'a pas été installé
+    error_log('Composer autoload not found: ' . $autoloadPath);
+}
 require_once __DIR__ . '/userData.php';
 
 class MailJustificatif {
@@ -23,7 +29,7 @@ class MailJustificatif {
 
         // debug connexion bdd
         if ($pdo === null) {
-            throw new Exception("PDO connection is null");
+            throw new \Exception("PDO connection is null");
         }
 
         $this->pdo = $pdo;
@@ -91,6 +97,12 @@ class MailJustificatif {
 
     public function send(): bool
     {
+        // Si PHPMailer n'est pas installé, on log et on ne tente pas d'envoyer
+        if (!class_exists('PHPMailer\\PHPMailer\\PHPMailer')) {
+            error_log('PHPMailer class not found, skipping mail send.');
+            return false;
+        }
+
         // Configuration de PHP Mailer
         $mail = new PHPMailer(true);
         try {
@@ -119,8 +131,8 @@ class MailJustificatif {
             $mail->send();
             echo 'Mail envoyé !';
             return true;
-        } catch (Exception $e) {
-            error_log("Erreur PHPMailer : " . $mail->ErrorInfo);
+        } catch (\Exception $e) {
+            error_log("Erreur PHPMailer : " . ($mail->ErrorInfo ?? $e->getMessage()));
             return false;
         }
     }
