@@ -7,9 +7,33 @@ class AbsencesData
 {
     private $conn;
 
-    public function __construct($pdo)
+    public function __construct($pdo = null)
     {
-        $this->conn = $pdo;
+        // Utiliser une variable locale pour éviter d'écraser un éventuel global et permettre plusieurs sources
+        $conn = $pdo;
+
+        // Si aucune connexion passée, tenter le global $pdo
+        if ($conn === null) {
+            if (isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
+                $conn = $GLOBALS['pdo'];
+            }
+        }
+
+        // Si toujours null, tenter Bdd::getInstance()
+        if ($conn === null && class_exists('Bdd')) {
+            try {
+                $bdd = Bdd::getInstance();
+                $conn = $bdd->getConnection();
+            } catch (\Exception $e) {
+                // laisser $conn à null
+            }
+        }
+
+        if ($conn === null) {
+            throw new \InvalidArgumentException('AbsencesData requires a valid PDO connection; received null.');
+        }
+
+        $this->conn = $conn;
     }
 
     public function getAbsencesByStudentId(int $studentId): array
