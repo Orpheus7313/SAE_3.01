@@ -13,7 +13,7 @@ $statut = isset($_GET['statut']) && $_GET['statut'] !== '' ? $_GET['statut'] : n
 $justificatifsData = new JustificatifData($pdo);
 
 $justificatifs = $justificatifsData->getJustificatifsByEtat("PENDING");
-// Ne pas dumper en production ; préparer variable $absences pour la vue (vide si non utilisé)
+
 $absences = $absences ?? [];
 ?>
 

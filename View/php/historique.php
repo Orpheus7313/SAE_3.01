@@ -8,6 +8,15 @@ $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 $absencesData = new AbsencesData($pdo);
 $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
+
+// Pagination
+$limits = 10;
+$page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+$offset = ($page - 1) * $limits;
+$totalAbsences = count($absences);
+$totalPages = ceil($totalAbsences / $limits);
+$absences = array_slice($absences, $offset, $limits);
+
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -62,10 +71,17 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
     </div>
 
     <div class="pagination">
-        <a href="#" class="pagination-btn active">1</a>
-        <a href="#" class="pagination-btn">2</a>
-        <a href="#" class="pagination-btn">3</a>
-        <a href="#" class="pagination-btn">4</a>
+        <?php if ($page > 1): ?>
+            <a href="?page=<?= $page - 1 ?>" class="pagination-btn">← Précédent</a>
+        <?php endif; ?>
+
+        <span class="pagination-info">
+        Page <?= $page ?> / <?= $totalPages ?>
+    </span>
+
+        <?php if ($page < $totalPages): ?>
+            <a href="?page=<?= $page + 1 ?>" class="pagination-btn">Suivant →</a>
+        <?php endif; ?>
     </div>
 </main>
 
