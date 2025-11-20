@@ -16,6 +16,14 @@ $absencesData = new AbsencesData($pdo);
 $absences = $absencesData->getAbsencesForResponsable($_SESSION['user_id']);
 $justificatifData = new JustificatifData($pdo);
 
+// Pagination
+$limits = 10;
+$page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+$offset = ($page - 1) * $limits;
+$totalAbsences = count($absences);
+$totalPages = ceil($totalAbsences / $limits);
+$absences = array_slice($absences, $offset, $limits);
+
 ?>
 
 <!DOCTYPE html>
@@ -80,38 +88,53 @@ $justificatifData = new JustificatifData($pdo);
                         <?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?>
                     </td>
                 </tr>
-                <tr>
-                    <td colspan="3">
-                        <div class="boutons-decision">
-                            <form method="POST" action="/SAE_3.01/View/php/valider_absence.php" style="display: inline;">
-                                <input type="hidden" name="idAbsence" value="<?= $absence->id ?>">
-                                <button type="submit" name="btn-valider"> Valider </button>
-                            </form>
-
-                            <form method="POST" action="refuser_absence.php" style="display: inline;">
-                                <input type="hidden" name="idAbsence" value="<?= $absence->id ?>">
-                                <button type="submit" name="btn-refuser"> Refuser </button>
-                            </form>
-
-                            <form method="POST" action="demander_infos.php" style="display: inline;">
-                                <input type="hidden" name="idAbsence" value="<?= $absence->id ?>">
-                                <button type="submit" name="btn-demander-infos"> Demander plus d'informations </button>
-                            </form>
-                        </div>
-                    </td>
-                </tr>
+<!--                <tr>-->
+<!--                    <td colspan="3">-->
+<!--                        <div class="boutons-decision">-->
+<!--                            <form method="POST" action="/SAE_3.01/View/php/valider_absence.php" style="display: inline;">-->
+<!--                                <input type="hidden" name="idAbsence" value="--><?php //= $absence->id ?><!--">-->
+<!--                                <button type="submit" name="btn-valider"> Valider </button>-->
+<!--                            </form>-->
+<!---->
+<!--                            <form method="POST" action="refuser_absence.php" style="display: inline;">-->
+<!--                                <input type="hidden" name="idAbsence" value="--><?php //= $absence->id ?><!--">-->
+<!--                                <button type="submit" name="btn-refuser"> Refuser </button>-->
+<!--                            </form>-->
+<!---->
+<!--                            <form method="POST" action="demander_infos.php" style="display: inline;">-->
+<!--                                <input type="hidden" name="idAbsence" value="--><?php //= $absence->id ?><!--">-->
+<!--                                <button type="submit" name="btn-demander-infos"> Demander plus d'informations </button>-->
+<!--                            </form>-->
+<!--                        </div>-->
+<!--                    </td>-->
+<!--                </tr>-->
             <?php endforeach; ?>
             </tbody>
         </table>
 
     </div>
 
+<!--    <div class="pagination">-->
+<!--        <a href="#" class="pagination-btn active">1</a>-->
+<!--        <a href="#" class="pagination-btn">2</a>-->
+<!--        <a href="#" class="pagination-btn">3</a>-->
+<!--        <a href="#" class="pagination-btn">4</a>-->
+<!--    </div>-->
+
     <div class="pagination">
-        <a href="#" class="pagination-btn active">1</a>
-        <a href="#" class="pagination-btn">2</a>
-        <a href="#" class="pagination-btn">3</a>
-        <a href="#" class="pagination-btn">4</a>
+        <?php if ($page > 1): ?>
+            <a href="?page=<?= $page - 1 ?>" class="pagination-btn">← Précédent</a>
+        <?php endif; ?>
+
+        <span class="pagination-info">
+        Page <?= $page ?> / <?= $totalPages ?>
+    </span>
+
+        <?php if ($page < $totalPages): ?>
+            <a href="?page=<?= $page + 1 ?>" class="pagination-btn">Suivant →</a>
+        <?php endif; ?>
     </div>
+
 </main>
 
 <?php include_once(__DIR__ . '/components/footer.php')  ?>
