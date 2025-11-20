@@ -22,8 +22,16 @@
         <!-- Type: state -->
         <!-- ========================= -->
         <sql>
-            CREATE TYPE state AS ENUM ('VALIDATE', 'PENDING', 'DECLINED');
+            CREATE TYPE state AS ENUM ('VALIDATE', 'PENDING', 'DECLINED', 'RETURNED');
         </sql>
+
+        <!-- ========================= -->
+        <!-- Type: cours_type -->
+        <!-- ========================= -->
+        <sql>
+            CREATE TYPE cours_type AS ENUM ('TP', 'TD', 'CM', 'BEN', 'DS');
+        </sql>
+
 
         <!-- ========================= -->
         <!-- Table: users -->
@@ -66,6 +74,7 @@
             </column>
             <column name="date_debut" type="TIMESTAMP"/>
             <column name="date_fin" type="TIMESTAMP"/>
+            <column name="type" type="cours_type"/>
             <column name="est_controle" type="BOOLEAN" defaultValueBoolean="false"/>
             <column name="id_matiere" type="INT"/>
             <column name="id_enseignant" type="INT"/>
