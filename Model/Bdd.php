@@ -163,18 +163,18 @@ class Bdd
         $stmt->execute();
     }
 
-    public function createCours($date, $heure, $duree, $est_controle, $id_matiere, $id_enseignant)
+    public function createCours($date, $heure, $duree, $est_controle, $id_matiere, $id_enseignant, $type)
     {
         $date_debut = $this->getTimestampDebut($date, $heure);
         $date_fin = $this->getTimestampFin($date, $heure, $duree);
-
-        $sql = "INSERT INTO cours (date_debut, date_fin, est_controle, id_matiere, id_enseignant) VALUES (:date_debut, :date_fin, :est_controle, :id_matiere, :id_enseignant)";
+        $sql = "INSERT INTO cours (date_debut, date_fin, est_controle, id_matiere, id_enseignant, cours_type) VALUES (:date_debut, :date_fin, :est_controle, :id_matiere, :id_enseignant, :cours_type)";
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':date_debut', $date_debut);
         $stmt->bindParam(':date_fin', $date_fin);
         $stmt->bindParam(':est_controle', $est_controle);
         $stmt->bindParam(':id_matiere', $id_matiere);
         $stmt->bindParam(':id_enseignant', $id_enseignant);
+        $stmt->bindParam(':cours_type', $type);
         $stmt->execute();
     }
 
@@ -300,6 +300,7 @@ class Bdd
                 $date = $data[8];
                 $heure = $data[9];
                 $duree = $data[10];
+                $type = $data[11];
                 $matiere = $data[12];
                 $id_matiere = $data[13];
                 $justification = $data[17];
@@ -351,9 +352,9 @@ class Bdd
                 //and adds to a $cours so the next recording won't recreate a cours
                 if (!in_array(array($id_matiere, $date_debut, $date_fin), $cours)) {
                     if ($profs != null) {
-                        $this->createCours($date, $heure, $duree, $controle, $id_matiere, $this->selectIdWhereIdentifiant($profs));
+                        $this->createCours($date, $heure, $duree, $controle, $id_matiere, $this->selectIdWhereIdentifiant($profs), $type);
                     } else {
-                        $this->createCours($date, $heure, $duree, $controle, $id_matiere, $this->selectIdWhereIdentifiant('null'));
+                        $this->createCours($date, $heure, $duree, $controle, $id_matiere, $this->selectIdWhereIdentifiant('null'), $type);
                     }
                     array_push($cours, [$id_matiere, $date_debut, $date_fin]);
                 }

@@ -20,8 +20,8 @@ class Justificatif
         string $dateFin,
         string $motif,
         string $commentaire,
-        string $nomFichier,
-        string $cheminFichier
+        ?string $nomFichier = null,
+        ?string $cheminFichier = null
     )
     {
         $this->idJustificatif = $idJustificatif;
@@ -30,8 +30,8 @@ class Justificatif
         $this->dateFin = $dateFin;
         $this->motif = $motif;
         $this->commentaire = $commentaire;
-        $this->nomFichier = $nomFichier;
-        $this->cheminFichier = $cheminFichier;
+        $this->nomFichier = $nomFichier ?? '';
+        $this->cheminFichier = $cheminFichier ?? '';
     }
 
     public function getIdJustificatif(): int
