@@ -23,7 +23,6 @@ $offset = ($page - 1) * $limits;
 $totalAbsences = count($absences);
 $totalPages = ceil($totalAbsences / $limits);
 $absences = array_slice($absences, $offset, $limits);
-
 ?>
 
 <!DOCTYPE html>
@@ -88,26 +87,6 @@ $absences = array_slice($absences, $offset, $limits);
                         <?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?>
                     </td>
                 </tr>
-<!--                <tr>-->
-<!--                    <td colspan="3">-->
-<!--                        <div class="boutons-decision">-->
-<!--                            <form method="POST" action="/SAE_3.01/View/php/valider_absence.php" style="display: inline;">-->
-<!--                                <input type="hidden" name="idAbsence" value="--><?php //= $absence->id ?><!--">-->
-<!--                                <button type="submit" name="btn-valider"> Valider </button>-->
-<!--                            </form>-->
-<!---->
-<!--                            <form method="POST" action="refuser_absence.php" style="display: inline;">-->
-<!--                                <input type="hidden" name="idAbsence" value="--><?php //= $absence->id ?><!--">-->
-<!--                                <button type="submit" name="btn-refuser"> Refuser </button>-->
-<!--                            </form>-->
-<!---->
-<!--                            <form method="POST" action="./SAE_3.01/View/php/MailDemanderInfos.php" style="display: inline;">-->
-<!--                                <input type="hidden" name="idAbsence" value="--><?php //= $absence->id ?><!--">-->
-<!--                                <button type="submit" name="btn-demander-infos"> Demander plus d'informations </button>-->
-<!--                            </form>-->
-<!--                        </div>-->
-<!--                    </td>-->
-<!--                </tr>-->
             <?php endforeach; ?>
             </tbody>
         </table>

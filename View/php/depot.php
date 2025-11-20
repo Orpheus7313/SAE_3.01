@@ -34,39 +34,15 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 
     <form id="absence-form" enctype="multipart/form-data" method="post" action="../../Representation/upload_justificatif.php">
 
-        <div class="form-label">
-            <label for="idAbsence" class="form-label"> Absence :</label>
-            <select class="form-select" id="idAbsence" name="idAbsence" required>
-                <option value="">Sélectionner une absence...</option>
-                <?php $absences = $absences ?? []; foreach ($absences as $absence):
-                    $id = htmlspecialchars($absence->getId(), ENT_QUOTES, 'UTF-8');
-                    $rawDate = $absence->getDateDebut(); // ex: "2025-10-24 08:30:00"
-                    $dataStart = '';
-                    $label = htmlspecialchars($rawDate, ENT_QUOTES, 'UTF-8');
-                    if (!empty($rawDate)) {
-                        try {
-                            $dt = new DateTime($rawDate);
-                            $dataStart = $dt->format('Y-m-d\TH:i'); // format pour datetime-local
-                            $label = $dt->format('d/m/Y H:i');     // texte lisible dans l'option
-                        } catch (Exception $e) {
-                            // fallback : laisser la chaîne brute
-                        }
-                    }
-                    ?>
-                    <option value="<?= $id ?>" data-start="<?= htmlspecialchars($dataStart, ENT_QUOTES, 'UTF-8') ?>">
-                        <?= 'absence du ' . $label ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-        </div>
+        <!-- Suppression de la sélection d'absence par id : on dépose à partir des dates -->
 
         <div class="datetime-input">
-            <label for="start-date" class="form-label">Date et heure de début de l'absence :</label>
+            <label for="start-date" class="form-label">Date et heure de début du justificatif :</label>
             <input type="datetime-local" id="start-date" name="start-date" class="form-input" required>
         </div>
 
         <div class="datetime-input">
-            <label for="end-date" class="form-label">Date et heure de fin de l'absence :</label>
+            <label for="end-date" class="form-label">Date et heure de fin du justificatif :</label>
             <input type="datetime-local" id="end-date" name="end-date" class="form-input" required>
         </div>
 

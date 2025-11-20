@@ -1,5 +1,6 @@
 <?php
 require_once 'Absences.php';
+require_once 'AbsencesDetailed.php';
 
 global $pdo;
 
@@ -7,9 +8,33 @@ class AbsencesData
 {
     private $conn;
 
-    public function __construct($pdo)
+    public function __construct($pdo = null)
     {
-        $this->conn = $pdo;
+        // Utiliser une variable locale pour éviter d'écraser un éventuel global et permettre plusieurs sources
+        $conn = $pdo;
+
+        // Si aucune connexion passée, tenter le global $pdo
+        if ($conn === null) {
+            if (isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
+                $conn = $GLOBALS['pdo'];
+            }
+        }
+
+        // Si toujours null, tenter Bdd::getInstance()
+        if ($conn === null && class_exists('Bdd')) {
+            try {
+                $bdd = Bdd::getInstance();
+                $conn = $bdd->getConnection();
+            } catch (\Exception $e) {
+                // laisser $conn à null
+            }
+        }
+
+        if ($conn === null) {
+            throw new \InvalidArgumentException('AbsencesData requires a valid PDO connection; received null.');
+        }
+
+        $this->conn = $conn;
     }
 
     public function getAbsencesByStudentId(int $studentId): array
@@ -43,31 +68,36 @@ class AbsencesData
         return $absences;
     }
 
-//    public function  getAbsencesByStudentIdIfInPending(int $studentId): array
-//    {
-//        $stmt = $this->conn->prepare("SELECT a.id_absence,a.statut,
-//                                       FROM absences a
-//                                       JOIN cours c ON a.id_cours = c.id_cours
-//                                       WHERE a.id_etudiant = :studentId AND a.statut = :statut");
-//        $stmt->execute([':studentId' => $studentId, ':statut' => 'PENDING']);
-//        $results = $stmt->fetchAll();
-//
-//        $absences = [];
-//        foreach ($results as $result) {
-//            $absences[] = new Absences(
-//                $result['id_absence'],
-//                $studentId,
-//                0,
-//                $result['motif'],
-//                $result['commentaire'],
-//                $result['statut']
-//            );
-//        }
-//
-//        return $absences;
-//
-//    }
+    public function getAbsencesByStudentIdDetailed(int $studentId): array
+    {
+        $results = [];
+        $sql = "SELECT id_absence, etat AS statut, matieres.nom as matiere, date_debut, date_fin, users.nom AS enseignant, est_controle AS controle, cours_type 
+                FROM absences
+                JOIN cours USING (id_cours)
+                JOIN matieres USING (id_matiere)
+                LEFT JOIN users ON (id_enseignant = id_user)
+                WHERE id_etudiant = :id_etudiant;";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindParam(':id_etudiant', $studentId);
+        $stmt->execute();
+        $results = $stmt->fetchAll();
 
+        $absenceDetailed = [];
+        foreach($results as $result) {
+            $absenceDetailed[] = new AbsencesDetailed(
+                $result['id_absence'],
+                $studentId,
+                $result['statut'],
+                $result['matiere'],
+                $result['date_debut'],
+                $result['date_fin'],
+                $result['enseignant'],
+                $result['controle'],
+                $result['cours_type']
+            );
+        }
+        return $absenceDetailed;
+    }
 
     public function linkJustificatifToAbsence(int $idAbsence, int $idJustificatif): bool
     {
@@ -123,7 +153,7 @@ class AbsencesData
         return $inserted;
     }
 
-    public function getAbsencesByStudentIdAndStatus(int $studentId,String $status): array
+    public function getAbsencesByStudentIdAndStatus(int $studentId, string $status): array
     {
         $stmt = $this->conn->prepare("
         SELECT 
@@ -137,7 +167,7 @@ class AbsencesData
         WHERE a.id_etudiant = :studentId and a.etat = :status
     ");
 
-        $stmt->execute([':studentId' => $studentId ,':status' => $status]);
+        $stmt->execute([':studentId' => $studentId, ':status' => $status]);
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $absences = [];
@@ -146,7 +176,7 @@ class AbsencesData
                 $result['id_absence'],
                 $studentId,
                 $result['statut'],
-                $result['matiere'] ,
+                $result['matiere'],
                 $result['date_debut']
             );
         }
@@ -261,7 +291,7 @@ class AbsencesData
         return $inserted;
     }
 
-    public function getAbsencesByStatus (string $status): array
+    public function getAbsencesByStatus(string $status): array
     {
         $stmt = $this->conn->prepare("
         SELECT 
@@ -313,7 +343,7 @@ class AbsencesData
                 $result['id_absence'],
                 $result['id_etudiant'],
                 $result['statut'],
-                $result['matiere'] ,
+                $result['matiere'],
                 $result['date_debut']
             );
         }

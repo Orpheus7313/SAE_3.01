@@ -8,33 +8,42 @@ require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/MailJustificatif.php';
 
-$bdd = Bdd::getInstance();
-$pdo = $bdd->getConnection();
+// helper: affiche une petite notification puis redirige vers la page de dépôt
+function notifyAndRedirect($message, $type = 'error', $redirectUrl = '../View/php/depot.php', $delayMs = 2500) {
+    $safeMsg = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $class = $type === 'success' ? 'notif-success' : 'notif-error';
+    echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Notification</title>';
+    echo '<style>.notif{position:fixed;top:20px;right:20px;padding:15px;border-radius:6px;color:#fff;font-family:Arial,Helvetica,sans-serif;z-index:9999} .notif-success{background:#4caf50} .notif-error{background:#f44336}</style>';
+    echo '</head><body>';
+    echo '<div class="notif ' . $class . '">' . $safeMsg . '</div>';
+    echo '<script>setTimeout(function(){window.location.href="' . addslashes($redirectUrl) . '";},' . (int)$delayMs . ');</script>';
+    echo '</body></html>';
+    exit;
+}
 
 // Racine du dossier uploads
 $uploadsRoot = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR;
 if (!is_dir($uploadsRoot)) {
     if (!mkdir($uploadsRoot, 0775, true) && !is_dir($uploadsRoot)) {
-        header('Content-Type: text/plain; charset=utf-8');
-        echo 'error: Impossible de créer le dossier d\'upload: ' . $uploadsRoot;
-        exit;
+        // Remplacer la sortie textuelle par une notification + redirection
+        notifyAndRedirect('Impossible de créer le dossier d\'upload: ' . $uploadsRoot, 'error');
     }
 }
 
-$idAbsence = $_POST['idAbsence'] ?? null;
-if ($idAbsence === null) {
+// On n'utilise plus idAbsence provenant du formulaire. On dépose à partir des dates et de l'utilisateur connecté.
+$userId = $_SESSION['user_id'] ?? null;
+if ($userId === null) {
     header('Location: ../View/php/depot.php');
     die();
 }
 
-// Créer un sous-dossier par idAbsence pour éviter les collisions et regrouper les fichiers
-$safeId = preg_replace('/[^a-zA-Z0-9_\-]/', '_', (string)$idAbsence);
-$uploadDir = $uploadsRoot . 'absence_' . $safeId . DIRECTORY_SEPARATOR;
+// Créer un sous-dossier par utilisateur pour éviter collisions
+$safeUser = preg_replace('/[^a-zA-Z0-9_\-]/', '_', (string)$userId);
+$uploadDir = $uploadsRoot . 'user_' . $safeUser . DIRECTORY_SEPARATOR;
 if (!is_dir($uploadDir)) {
     if (!mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
-        header('Content-Type: text/plain; charset=utf-8');
-        echo 'error: Impossible de créer le dossier d\'upload pour l\'absence: ' . $uploadDir;
-        exit;
+        // Remplacer la sortie textuelle par une notification + redirection
+        notifyAndRedirect('Impossible de créer le dossier d\'upload pour l\'utilisateur: ' . $uploadDir, 'error');
     }
 }
 
@@ -93,12 +102,10 @@ if (isset($_FILES['file-upload'])) {
     $files = normalize_files_array($_FILES['file-upload']);
 }
 
-// Limiter le nombre de fichiers (par exemple 5)
+// Limiter le nombre de fichiers (par exemple 3)
 $maxFiles = 3;
 if (count($files) > $maxFiles) {
-    header('Content-Type: text/plain; charset=utf-8');
-    echo 'error: Trop de fichiers envoyés (max ' . $maxFiles . ').';
-    exit;
+    notifyAndRedirect('Trop de fichiers envoyés (max ' . $maxFiles . ').', 'error');
 }
 
 if ($enableBrowserDebug) {
@@ -115,7 +122,7 @@ if ($enableBrowserDebug) {
     ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
     header('Content-Type: text/html; charset=utf-8');
-    echo '<!doctype html><html><head><meta charset="utf-8"></head><body>';
+    echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body>';
     echo '<script>console.log(' . $debugPayload . ');</script>';
     echo '<pre>Les données ont été loggées dans la console du navigateur.</pre>';
     echo '</body></html>';
@@ -139,153 +146,142 @@ $insertedIds = [];
 
 // Connexion BDD et transaction
 try {
-    // Démarrer transaction
-    if ($pdo->inTransaction() === false) {
-        $pdo->beginTransaction();
-    }
-
     $data = new JustificatifData($pdo);
     $absences = new AbsencesData($pdo);
 
-    foreach ($files as $file) {
-        // Ignorer les entrées où aucun fichier n'a été sélectionné (sécurité additionnelle)
-        if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
-            continue;
-        }
+    // Récupérer les absences entre dates pour l'utilisateur (peut être vide)
+    $idsBetween = $absences->getAbsenceIdsByStudentBetweenDates((int)$userId, $startTimestamp, $endTimestamp);
 
-        // Vérifications fichier par fichier
-        $fileError = $file['error'];
-        if ($fileError === UPLOAD_ERR_NO_FILE) {
-            // sécurité supplémentaire : ignorer plutôt que lancer une exception
-            continue;
-        }
-        if ($fileError !== UPLOAD_ERR_OK) {
-            $errors = [
-                UPLOAD_ERR_INI_SIZE => 'Le fichier dépasse la taille maximale définie par le serveur (php.ini).',
-                UPLOAD_ERR_FORM_SIZE => 'Le fichier dépasse la taille maximale définie dans le formulaire.',
-                UPLOAD_ERR_PARTIAL => 'Le fichier n\'a été que partiellement téléchargé.',
-                UPLOAD_ERR_NO_FILE => 'Aucun fichier envoyé.',
-                UPLOAD_ERR_NO_TMP_DIR => 'Répertoire temporaire manquant.',
-                UPLOAD_ERR_CANT_WRITE => 'Échec de l\'écriture du fichier sur le disque.',
-                UPLOAD_ERR_EXTENSION => 'Téléchargement arrêté par une extension PHP.'
-            ];
-            throw new \Exception($errors[$fileError] ?? 'Erreur inconnue d\'upload (' . $fileError . ')');
-        }
+    // Si aucune absence trouvée entre ces dates, on ne crée pas de justificatif en base
+    if (empty($idsBetween)) {
+        // Ne pas démarrer de transaction, ne pas déplacer de fichiers
+        notifyAndRedirect('Aucune absence trouvée entre ces dates; le justificatif n\'a pas été enregistré.', 'error');
+    }
 
-        $fileTmpPath = $file['tmp_name'];
-        $fileName = basename($file['name']);
-        $fileSize = $file['size'];
-        $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+    // Démarrer transaction seulement si aucune n'est active
+    $startedTx = false;
+    if ($pdo->inTransaction() === false) {
+        $pdo->beginTransaction();
+        $startedTx = true;
+    }
 
-        if (!is_uploaded_file($fileTmpPath)) {
-            throw new \Exception('Le fichier temporaire n\'a pas été reçu via HTTP POST.');
-        }
+    // Si des fichiers sont fournis, on crée un justificatif par fichier, sinon un justificatif vide
+    if (!empty($files)) {
+        foreach ($files as $file) {
+            // Ignorer les entrées où aucun fichier n'a été sélectionné (sécurité additionnelle)
+            if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
 
-        // détection du mime
-        $fileType = null;
-        if (function_exists('finfo_open')) {
-            $finfo = finfo_open(FILEINFO_MIME_TYPE);
-            if ($finfo) {
-                $detected = finfo_file($finfo, $fileTmpPath);
-                if ($detected !== false) {
-                    $fileType = $detected;
+            // Vérifications fichier par fichier
+            $fileError = $file['error'];
+            if ($fileError === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            if ($fileError !== UPLOAD_ERR_OK) {
+                $errors = [
+                    UPLOAD_ERR_INI_SIZE => 'Le fichier dépasse la taille maximale définie par le serveur (php.ini).',
+                    UPLOAD_ERR_FORM_SIZE => 'Le fichier dépasse la taille maximale définie dans le formulaire.',
+                    UPLOAD_ERR_PARTIAL => 'Le fichier n\'a été que partiellement téléchargé.',
+                    UPLOAD_ERR_NO_FILE => 'Aucun fichier envoyé.',
+                    UPLOAD_ERR_NO_TMP_DIR => 'Répertoire temporaire manquant.',
+                    UPLOAD_ERR_CANT_WRITE => 'Échec de l\'écriture du fichier sur le disque.',
+                    UPLOAD_ERR_EXTENSION => 'Téléchargement arrêté par une extension PHP.'
+                ];
+                throw new \Exception($errors[$fileError] ?? 'Erreur inconnue d\'upload (' . $fileError . ')');
+            }
+
+            $fileTmpPath = $file['tmp_name'];
+            $fileName = basename($file['name']);
+            $fileSize = $file['size'];
+            $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+
+            if (!is_uploaded_file($fileTmpPath)) {
+                throw new \Exception('Le fichier temporaire n\'a pas été reçu via HTTP POST.');
+            }
+
+            // détection du mime
+            $fileType = null;
+            if (function_exists('finfo_open')) {
+                $finfo = finfo_open(FILEINFO_MIME_TYPE);
+                if ($finfo) {
+                    $detected = finfo_file($finfo, $fileTmpPath);
+                    if ($detected !== false) {
+                        $fileType = $detected;
+                    }
+                    finfo_close($finfo);
                 }
-                finfo_close($finfo);
+            }
+            if ($fileType === null) {
+                $fileType = $file['type'] ?? 'application/octet-stream';
+            }
+
+            if (!in_array($fileType, $allowedTypes) || !in_array($fileExt, $allowedExts)) {
+                throw new \Exception('Type de fichier non autorisé. Détecté: ' . $fileType . ' extension: ' . $fileExt);
+            }
+            if ($fileSize > $maxSize) {
+                throw new \Exception('Fichier trop volumineux (max 2 Mo).');
+            }
+
+            // Déplacer dans le dossier spécifique à l'utilisateur
+            $attempts = 0;
+            do {
+                $newFileName = 'justif_' . bin2hex(random_bytes(8)) . '.' . $fileExt;
+                $destPath = $uploadDir . $newFileName;
+                $attempts++;
+                if ($attempts > 5) {
+                    throw new \Exception('Impossible de générer un nom de fichier unique après plusieurs tentatives.');
+                }
+            } while (file_exists($destPath));
+
+            if (!move_uploaded_file($fileTmpPath, $destPath)) {
+                throw new \Exception('Erreur lors de l\'upload du fichier. Destination: ' . $destPath);
+            }
+
+            // stocker pour cleanup éventuel
+            $movedFiles[] = $destPath;
+
+            // Stocker chemin relatif en base (par ex. uploads/user_<id>/file.pdf)
+            $relativePath = 'uploads/user_' . $safeUser . '/' . $newFileName;
+
+            // Insérer en base (un enregistrement par fichier). On suppose que insertJustificatif retourne l'id.
+            $insertedId = $data->insertJustificatif(null, $startTimestamp, $endTimestamp, $motif, $commentaire, $newFileName, $relativePath);
+
+            if (empty($insertedId) || !is_numeric($insertedId)) {
+                throw new \Exception('Insertion du justificatif en base a échoué ou n\'a pas retourné d\'identifiant.');
+            }
+
+            $insertedIds[] = (int)$insertedId;
+
+            // Lier à toutes les absences trouvées entre les dates (si existantes)
+            if (!empty($idsBetween)) {
+                $linked = $absences->linkJustificatifToMultipleAbsences((int)$insertedId, $idsBetween);
+                if ($linked <= 0) {
+                    error_log('Aucun lien créé pour justificatif ' . $insertedId);
+                }
             }
         }
-        if ($fileType === null) {
-            $fileType = $file['type'] ?? 'application/octet-stream';
-        }
-
-        if (!in_array($fileType, $allowedTypes) || !in_array($fileExt, $allowedExts)) {
-            throw new \Exception('Type de fichier non autorisé. Détecté: ' . $fileType . ' extension: ' . $fileExt);
-        }
-        if ($fileSize > $maxSize) {
-            throw new \Exception('Fichier trop volumineux (max 2 Mo).');
-        }
-
-        // Déplacer dans le dossier spécifique à l'absence
-        // Génération d'un nom vraiment unique (évite collisions rapides)
-        $attempts = 0;
-        do {
-            $newFileName = 'justif_' . bin2hex(random_bytes(8)) . '.' . $fileExt;
-            $destPath = $uploadDir . $newFileName;
-            $attempts++;
-            if ($attempts > 5) {
-                throw new \Exception('Impossible de générer un nom de fichier unique après plusieurs tentatives.');
-            }
-        } while (file_exists($destPath));
-
-        if (!move_uploaded_file($fileTmpPath, $destPath)) {
-            throw new \Exception('Erreur lors de l\'upload du fichier. Destination: ' . $destPath);
-        }
-
-        // stocker pour cleanup éventuel
-        $movedFiles[] = $destPath;
-
-        // Stocker chemin relatif en base (par ex. uploads/absence_<id>/file.pdf)
-        $relativePath = 'uploads/absence_' . $safeId . '/' . $newFileName;
-
-        // Insérer en base (un enregistrement par fichier). On suppose que insertJustificatif retourne l'id.
-        $insertedId = $data->insertJustificatif($idAbsence, $startTimestamp, $endTimestamp, $motif, $commentaire, $newFileName, $relativePath);
-
-        // Vérifier que l'insertion a retourné un id valide
+    } else {
+        // Aucun fichier fourni: créer un justificatif vide
+        $insertedId = $data->insertJustificatif(null, $startTimestamp, $endTimestamp, $motif, $commentaire, '', '');
         if (empty($insertedId) || !is_numeric($insertedId)) {
             throw new \Exception('Insertion du justificatif en base a échoué ou n\'a pas retourné d\'identifiant.');
         }
-
         $insertedIds[] = (int)$insertedId;
 
-        // Lier le justificatif à l'absence fournie (pivot)
-        $linkOk = $absences->linkJustificatifToAbsence((int)$idAbsence, (int)$insertedId);
-        if ($linkOk !== true) {
-            throw new \Exception('Impossible de lier le justificatif ' . $insertedId . ' à l\'absence ' . $idAbsence);
-        }
-
-        // Nouveauté : récupérer l'étudiant et lier ce justificatif à toutes ses absences entre les dates
-        $studentId = $absences->getStudentIdByAbsenceId((int)$idAbsence);
-        if ($studentId !== null) {
-            $idsBetween = $absences->getAbsenceIdsByStudentBetweenDates($studentId, $startTimestamp, $endTimestamp);
-            // Retirer l'absence courante si présente (déjà liée)
-            $idsBetween = array_filter($idsBetween, function($v) use ($idAbsence) { return (int)$v !== (int)$idAbsence; });
-            if (!empty($idsBetween)) {
-                $absLinked = $absences->linkJustificatifToMultipleAbsences((int)$insertedId, $idsBetween);
-                // on nève pas considérer un échec mineur comme critique : journaliser
-                if ($absLinked <= 0) {
-                    error_log('Aucune autre absence liée pour justificatif ' . $insertedId);
-                }
+        // Lier aux absences trouvées (si existantes)
+        if (!empty($idsBetween)) {
+            $linked = $absences->linkJustificatifToMultipleAbsences((int)$insertedId, $idsBetween);
+            if ($linked <= 0) {
+                error_log('Aucun lien créé pour justificatif ' . $insertedId);
             }
         }
     }
 
-    // Si aucun fichier n'a été fourni, on crée tout de même un justificatif sans fichier et on le lie à l'absence
-    if (empty($files)) {
-        $insertedId = $data->insertJustificatif($idAbsence, $startTimestamp, $endTimestamp, $motif, $commentaire, '', '');
-        if (empty($insertedId) || !is_numeric($insertedId)) {
-            throw new \Exception('Insertion du justificatif en base a échoué ou n\'a pas retourné d\'identifiant.');
-        }
-        $insertedIds[] = (int)$insertedId;
-        $linkOk = $absences->linkJustificatifToAbsence((int)$idAbsence, (int)$insertedId);
-        if ($linkOk !== true) {
-            throw new \Exception('Impossible de lier le justificatif ' . $insertedId . ' à l\'absence ' . $idAbsence);
-        }
-
-        // Lier aux autres absences de l'étudiant entre les dates
-        $studentId = $absences->getStudentIdByAbsenceId((int)$idAbsence);
-        if ($studentId !== null) {
-            $idsBetween = $absences->getAbsenceIdsByStudentBetweenDates($studentId, $startTimestamp, $endTimestamp);
-            $idsBetween = array_filter($idsBetween, function($v) use ($idAbsence) { return (int)$v !== (int)$idAbsence; });
-            if (!empty($idsBetween)) {
-                $absLinked = $absences->linkJustificatifToMultipleAbsences((int)$insertedId, $idsBetween);
-                if ($absLinked <= 0) {
-                    error_log('Aucune autre absence liée pour justificatif ' . $insertedId);
-                }
-            }
-        }
+    // Commit si on a démarré la transaction
+    if ($startedTx && $pdo->inTransaction()) {
+        $pdo->commit();
     }
-
-    // tout ok
-    $pdo->commit();
 
     // Envoie du mail (sécurisé si PHPMailer manquant)
     try {
@@ -309,12 +305,12 @@ try {
         exit;
     }
 
-    header('Content-Type: text/plain; charset=utf-8');
-    echo "success\nids: " . implode(',', $insertedIds) . "\npaths: " . implode(',', $movedFiles);
+    // Remplacer la sortie textuelle par une notification qui redirige vers la page de dépôt
+    notifyAndRedirect('Le justificatif a été enregistré avec succès.', 'success');
     exit;
 } catch (Exception $e) {
-    // rollback DB
-    if (isset($pdo) && $pdo->inTransaction()) {
+    // rollback DB seulement si on a démarré la transaction
+    if (isset($pdo) && isset($startedTx) && $startedTx && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
     // supprimer les fichiers déjà déplacés
@@ -325,7 +321,7 @@ try {
             }
         }
     }
-    header('Content-Type: text/plain; charset=utf-8');
-    echo 'error: ' . $e->getMessage();
+    // Remplacer l'erreur text/plain par une notification + redirection
+    notifyAndRedirect('Erreur: ' . $e->getMessage(), 'error');
     exit;
 }
