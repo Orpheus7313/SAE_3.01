@@ -22,6 +22,10 @@ if (isset($_GET['id'])) {
 $idAbsence = (int)$rawId;
 $justData = new JustificatifData($pdo);
 $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
+
+$target = ($_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE')
+    ? 'historiqueRP.php'
+    : 'historique.php';
 ?>
 
 <!DOCTYPE html>
@@ -67,7 +71,8 @@ $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
          </ul>
      <?php endif; ?>
 
-     <p><a href="historique.php" class="btn-return">Retour</a></p>
+<!--     <p><a href="historique.php" class="btn-return">Retour</a></p>-->
+    <p><a href="<?= $target ?>" class="btn-return">Retour</a></p>
  </main>
 
  <?php include_once(__DIR__ . '/components/footer.php') ?>
