@@ -350,4 +350,33 @@ class AbsencesData
         return $absences;
     }
 
+    public function getAbsenceDetailsById(int $idAbsence): ?array
+    {
+        $sql = "
+        SELECT 
+            abs.id_absence,
+            abs.etat AS statut_absence,
+            u.id_user AS id_etudiant,
+            u.nom AS nom_etudiant,
+            u.prenom AS prenom_etudiant,
+            c.id_cours,
+            c.date_debut,
+            c.date_fin,
+            c.cours_type AS type_cours,
+            c.est_controle AS controle,
+            m.nom AS nom_matiere
+        FROM absences abs
+        JOIN users u ON abs.id_etudiant = u.id_user
+        JOIN cours c ON abs.id_cours = c.id_cours
+        LEFT JOIN matieres m ON c.id_matiere = m.id_matiere
+        WHERE abs.id_absence = :idAbsence
+    ";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':idAbsence' => $idAbsence]);
+
+        $result = $stmt->fetch(\PDO::FETCH_ASSOC);
+
+        return $result ?: null;
+    }
 }
