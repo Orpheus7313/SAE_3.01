@@ -105,6 +105,40 @@ main.main-content h1 {
     border-left: 4px solid #0088a0;
 }
 
+.actions-container {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+}
+
+.btn-action {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    color: white;
+}
+
+.btn-validate {
+    background-color: #2ecc71;
+}
+
+.btn-refuse {
+    background-color: #e74c3c;
+}
+
+.btn-info {
+    background-color: #3498db;
+}
+
+.absence-details {
+    padding: 15px;
+    background: #f8f8fa;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+
 @media (max-width: 768px) {
     main.main-content h1 {
         font-size: 1.5rem;
