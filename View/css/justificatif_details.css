@@ -138,6 +138,11 @@ main.main-content h1 {
     margin-bottom: 25px;
 }
 
+.btn-info-submit {
+    background-color: #3498db;
+    color: white;
+}
+
 
 @media (max-width: 768px) {
     main.main-content h1 {

@@ -6,6 +6,7 @@ use PHPMailer\PHPMailer\Exception;
 require_once __DIR__ . '/../vendor/autoload.php';
 require_once __DIR__ . '/userData.php';
 require_once __DIR__ . '/Justificatif.php';
+require_once __DIR__ . '/AbsencesData.php';
 
 class MailDemandeSupp
 {
@@ -22,7 +23,7 @@ class MailDemandeSupp
     private $subject;
     private $headers;
 
-    public function __construct($pdo, int $userId, \Model\Justificatif $justificatif)
+    public function __construct($pdo, int $userId, \Model\Justificatif $justificatif, string $commentaire)
     {
 
         // debug connexion bdd
@@ -32,23 +33,27 @@ class MailDemandeSupp
 
         $this->pdo = $pdo;
         $this->userId = $userId;
-        $userData = new UserData($this->pdo);
-        $user = $userData->getUserById($userId);
+        $this->justificatif = $justificatif;
+        $this->com_resp = $commentaire;
 
-        if ($user) {
-            $this->nom = $user->getNom();
-            $this->prenom = $user->getPrenom();
-        } else {
-            $this->nom = '';
-            $this->prenom = '';
+        $this->nom = '';
+        $this->prenom = '';
+        $this->date_debut = '';
+        $this->date_fin = '';
+
+        $this->motif = $justificatif->getMotif() ?? '';
+        $startRaw = $justificatif->getDateDebut() ?? '';
+        $endRaw   = $justificatif->getDateFin() ?? '';
+
+        $absencesData = new AbsencesData($this->pdo);
+        $absenceDetails = $absencesData->getAbsenceDetailsById($justificatif->getIdAbsence());
+
+        if ($absenceDetails && is_array($absenceDetails)) {
+            $this->nom = $absenceDetails['nom_etudiant'] ?? $absenceDetails['nom'] ?? $this->nom;
+            $this->prenom = $absenceDetails['prenom_etudiant'] ?? $absenceDetails['prenom'] ?? $this->prenom;
         }
-
-        $this->date_debut = $_POST['start-date'] ?? '';
-        $this->date_fin = $_POST['end-date'] ?? '';
-        $this->motif = $_POST['motif'] ?? '';
-        $this->commentaire = $_POST['commentaire'] ?? '';
-
-        $this->to = 'erin.cousin@uphf.fr';//'eleve@example.com'; // Ici il faudra une requête sql je pense pour récup le mail avec les identifiants
+        $this->to = 'erin.cousin@uphf.fr';
+//        $this->to= $etudiant ? $etudiant->getEmail():'eleve@example.com';
         $this->subject = "Demande d'informations supplémentaires pour le justificatif d'absence";
         $this->headers = [
             'MIME-Version: 1.0',
@@ -67,7 +72,11 @@ class MailDemandeSupp
           </head>
           <body>
            <h3>Le responsable pédagogique demande plus d\'information à propos de votre absence </h3>
-           <span> <strong> Absence concernée : </strong> ' . htmlspecialchars($this->justificatif) . ' </span><br>
+           <span> <strong> Nom de l\'étudiant : </strong> ' . htmlspecialchars($this->nom) . ' </span><br>
+           <span> <strong> Prénom de l\'étudiant : </strong> ' . htmlspecialchars($this->prenom) . ' </span><br>
+           <span> <strong> Motif : </strong> ' . htmlspecialchars($this->motif) . ' </span><br>
+           <span> <strong> Date de début : </strong> ' . htmlspecialchars($this->date_debut) . ' </span><br>
+           <span> <strong> Date de fin : </strong> ' . htmlspecialchars($this->date_fin) . ' </span><br>
            <span> <strong> Commentaire du responsable pédagogique : </strong> ' . htmlspecialchars($this->com_resp) . ' </span><br>
            
            <hr>
@@ -118,9 +127,6 @@ class MailDemandeSupp
         }
     }
 }
-//if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_SESSION['user_id'])) {
-//    $mailer = new MailJustificatif($pdo, $_SESSION['user_id']);
-//    $mailer->send();
-//}
+
 
 
