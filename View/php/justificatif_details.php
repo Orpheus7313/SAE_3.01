@@ -99,43 +99,38 @@ $target = ($_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE')
                         <button class="btn-action btn-info" type="submit">Demander plus d’informations</button>
                     </form>
                 </div>
+
+<!--        Zone de texte caché et apparaît après clic sur "Demander plus d’informations"-->
+                <div id="zoneInfos" style="display:none; margin-top:10px;">
+                    <form method="POST" action="demander_infos.php">
+                        <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
+                        <textarea name="commentaire_infos" id="maZoneTexte" rows="4" cols="50" placeholder="Demander plus d'informations..."></textarea><br>
+                        <button type="submit" class="btn-action btn-info-submit">Envoyer la demande</button>
+                    </form>
+                </div>
+
             </section>
 
             <hr>
 
         <?php endif; ?>
 
-<!--        <ul class="justificatif-list">-->
-<!--            --><?php //foreach ($justificatifs as $j): ?>
-<!--                <li>-->
-<!--                    <div class="justificatif-meta">-->
-<!--                        <div hidden="hidden"><strong>Id:</strong> --><?php //= htmlspecialchars($j->getIdJustificatif()) ?><!--</div>-->
-<!--                        <div><strong>Motif:</strong> --><?php //= htmlspecialchars($j->getMotif()) ?><!--</div>-->
-<!--                        <div><strong>Commentaire:</strong> --><?php //= nl2br(htmlspecialchars($j->getCommentaire())) ?><!--</div>-->
-<!--                        <div><strong>Date début:</strong> --><?php //= htmlspecialchars($j->getDateDebut()) ?><!--</div>-->
-<!--                        <div><strong>Date fin:</strong> --><?php //= htmlspecialchars($j->getDateFin()) ?><!--</div>-->
-<!--                    </div>-->
-<!--                    <div class="justificatif-actions">-->
-<!--                        --><?php
-//                        // Nettoyer le chemin renvoyé par le modèle pour l'utiliser comme URL publique.
-//                        $rawPath = $j->getCheminFichier();
-//                        $clean = preg_replace('#^\.\./+#', '', $rawPath);
-//                        // Construire une URL relative depuis View/php (ajuster si vos fichiers sont ailleurs)
-//                        $publicUrl = '../' . ltrim($clean, '/\\');
-//                        ?>
-<!--                        <a class="btn-download" href="--><?php //= htmlspecialchars($publicUrl, ENT_QUOTES, 'UTF-8') ?><!--" download>--><?php //= htmlspecialchars($j->getNomFichier()) ?><!--</a>-->
-<!--                    </div>-->
-<!--                 </li>-->
-<!--             --><?php //endforeach; ?>
-<!--         </ul>-->
-<!--     --><?php //endif; ?>
-
     <?php endforeach; ?>
     <?php endif; ?>
 
-    <!--     <p><a href="historique.php" class="btn-return">Retour</a></p>-->
     <p><a href="<?= $target ?>" class="btn-return">Retour</a></p>
  </main>
+
+<script>
+    const btnDemanderInfos = document.querySelector('.btn-info');
+
+    btnDemanderInfos.addEventListener('click', function(event) {
+        event.preventDefault();
+        document.getElementById('zoneInfos').style.display = 'block';
+        btnDemanderInfos.style.display = 'none';
+    });
+</script>
+
 
  <?php include_once(__DIR__ . '/components/footer.php') ?>
 
