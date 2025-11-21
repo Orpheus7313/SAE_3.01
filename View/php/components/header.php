@@ -16,14 +16,18 @@ $prenom = $_SESSION['prenom'] ?? null;
                 <ul>
                     <?php if ($role === 'ENSEIGNANT_RESPONSABLE'): ?>
                         <li><a href="accueil.php" class="nav-tab">Accueil</a></li>
-                        <li><a href="traiter_justificatifs.php" class="nav-tab">Traiter justifs</a></li>
+                        <li><a href="traiter_justificatifs.php" class="nav-tab">Traitements justificatifs</a></li>
                         <li><a href="historiqueRP.php" class="nav-tab">Historique de décisions</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'ETUDIANT'): ?>
                         <li><a href="accueil.php" class="nav-tab">Accueil</a></li>
                         <li><a href="depot.php" class="nav-tab">Dépôt justificatif</a></li>
                         <!-- lien relatif vers Representation (depuis View/php) -->
-                        <li><a href="../../Representation/HistoAbsence.php" class="nav-tab">Historique d'absence</a></li>
+                        <li><a href="../../Representation/HistoAbsence.php" class="nav-tab">Historique d'absences</a></li>
+                    <?php endif; ?>
+                    <?php if ($role === 'ENSEIGNANT'): ?>
+                        <li><a href="accueil.php" class="nav-tab">Accueil</a></li>
+                        <li><a href="HistoriqueRP.php" class="nav-tab">Historique d'absences</a></li>
                     <?php endif; ?>
                 </ul>
             </nav>

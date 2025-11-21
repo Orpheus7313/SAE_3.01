@@ -90,15 +90,7 @@ $absences = array_slice($absences, $offset, $limits);
             <?php endforeach; ?>
             </tbody>
         </table>
-
     </div>
-
-<!--    <div class="pagination">-->
-<!--        <a href="#" class="pagination-btn active">1</a>-->
-<!--        <a href="#" class="pagination-btn">2</a>-->
-<!--        <a href="#" class="pagination-btn">3</a>-->
-<!--        <a href="#" class="pagination-btn">4</a>-->
-<!--    </div>-->
 
     <div class="pagination">
         <?php if ($page > 1): ?>
