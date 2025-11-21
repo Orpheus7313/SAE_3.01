@@ -10,17 +10,14 @@ class AbsencesData
 
     public function __construct($pdo = null)
     {
-        // Utiliser une variable locale pour éviter d'écraser un éventuel global et permettre plusieurs sources
         $conn = $pdo;
 
-        // Si aucune connexion passée, tenter le global $pdo
         if ($conn === null) {
             if (isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
                 $conn = $GLOBALS['pdo'];
             }
         }
 
-        // Si toujours null, tenter Bdd::getInstance()
         if ($conn === null && class_exists('Bdd')) {
             try {
                 $bdd = Bdd::getInstance();
@@ -108,7 +105,6 @@ class AbsencesData
 
         return $stmt->execute();
     }
-
 
     public function linkMultipleJustificatifsToAbsence(int $idAbsence, array $idJustificatifs): int
     {

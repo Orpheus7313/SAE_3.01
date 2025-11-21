@@ -12,17 +12,45 @@ $pdo = $bdd->getConnection();
 include_once(__DIR__ . '/utils/verify_connexion.php');
 
 $absencesData = new AbsencesData($pdo);
-// $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 $absences = $absencesData->getAbsencesForResponsable($_SESSION['user_id']);
 $justificatifData = new JustificatifData($pdo);
+
+// Récupération des filtres depuis l'URL
+$filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET['filter_date'] : null;
+$filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== '' ? $_GET['filter_statut'] : null;
+
+// Filtrage côté PHP
+if ($filterDate) {
+    $absences = array_filter($absences, function($a) use ($filterDate) {
+        if (empty($a->date_debut)) return false;
+        // Normaliser les deux valeurs en YYYY-MM-DD pour comparaison fiable
+        $absenceDate = date('Y-m-d', strtotime($a->date_debut));
+        return $absenceDate === $filterDate;
+    });
+}
+if ($filterStatut) {
+    $absences = array_filter($absences, function($a) use ($filterStatut) {
+        return (string)$a->statut === (string)$filterStatut;
+    });
+}
 
 // Pagination
 $limits = 10;
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
 $offset = ($page - 1) * $limits;
 $totalAbsences = count($absences);
-$totalPages = ceil($totalAbsences / $limits);
+$totalPages = max(1, ceil($totalAbsences / $limits));
+$page = max(1, min($page, $totalPages));
+
 $absences = array_slice($absences, $offset, $limits);
+
+// Fonction pour générer les URLs de pagination avec filtres
+function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
+    $params = ['page' => $page];
+    if ($filterDate) $params['filter_date'] = $filterDate;
+    if ($filterStatut) $params['filter_statut'] = $filterStatut;
+    return '?' . http_build_query($params);
+}
 ?>
 
 <!DOCTYPE html>
@@ -35,7 +63,6 @@ $absences = array_slice($absences, $offset, $limits);
     <link rel="stylesheet" href="../css/histo.css">
 </head>
 <body>
-<script src="../js/activePage.js"></script>
 
 <?php include_once(__DIR__ . '/components/header.php') ?>
 
@@ -43,24 +70,31 @@ $absences = array_slice($absences, $offset, $limits);
     <h1 class="page-title">Historique de décisions</h1>
 
     <div class="controls">
-        <div class="filter-control">
-            <label for="sort-filter">Trier par:</label>
-            <select id="sort-filter">
-                <option value="">Sélectionner...</option>
-                <option value="date">Date</option>
-                <option value="statut">Statut</option>
-                <option value="motif">Motif</option>
-            </select>
-        </div>
-        <div class="filter-control">
-            <label for="status-filter">Statut</label>
-            <select id="status-filter">
-                <option value="">Tous</option>
-                <option value="en-attente">En attente</option>
-                <option value="justifie">Justifié</option>
-                <option value="refuse">Refusé</option>
-            </select>
-        </div>
+        <!-- Formulaire unique GET (pas de JS) -->
+        <form method="GET" class="filters-form" style="display:flex; gap:1rem; flex-wrap:wrap;">
+            <div class="filter-control" id="date-filter-container">
+                <label for="date-filter">Date :</label>
+                <input type="date" id="date-filter" name="filter_date" value="<?= htmlspecialchars($filterDate ?? '') ?>">
+            </div>
+
+            <div class="filter-control" id="status-filter-container">
+                <label for="status-filter">Statut :</label>
+                <select id="status-filter" name="filter_statut">
+                    <option value="">Tous</option>
+                    <option value="PENDING"   <?= $filterStatut === "PENDING" ? "selected" : "" ?>>En attente</option>
+                    <option value="VALIDATE"  <?= $filterStatut === "VALIDATE" ? "selected" : "" ?>>Justifié</option>
+                    <option value="DECLINED"  <?= $filterStatut === "DECLINED" ? "selected" : "" ?>>Refusé</option>
+                </select>
+            </div>
+
+            <!-- Remettre la pagination à 1 quand on filtre -->
+            <input type="hidden" name="page" value="1">
+
+            <div class="filter-control" style="align-self:end;">
+                <button type="submit" class="btn">Filtrer</button>
+                <a href="<?= htmlspecialchars(basename($_SERVER['PHP_SELF'])) ?>" class="btn" style="margin-left:0.5rem; display:inline-block; text-decoration:none; padding:0.5rem 0.75rem; border-radius:4px; border:1px solid #d4d4d4; background:#fff;">Réinitialiser</a>
+            </div>
+        </form>
     </div>
 
     <div class="table-container">
@@ -68,47 +102,53 @@ $absences = array_slice($absences, $offset, $limits);
             <thead>
             <tr>
                 <th>Date</th>
-                <th>Motif</th>
                 <th>Documents</th>
+                <th>Voir</th>
                 <th>Statut</th>
             </tr>
             </thead>
             <tbody>
-            <?php foreach ($absences as $absence): ?>
-            <?php $justificatif = $justificatifData->getJustificatifsByAbsence($absence->id);
-            $motif = !empty($justificatif) ? $justificatif[0]->getMotif() : '-'; ?>
+            <?php if (empty($absences)): ?>
                 <tr>
-                    <td><?= $absence->date_debut ? date('d/m/Y', strtotime($absence->date_debut)) : 'Non spécifié' ?></td>
-                    <td><?= htmlspecialchars($motif, ENT_QUOTES, 'UTF-8') ?></td>
-                    <td>
-                        <a class="btn" href="justificatif_details.php?id=<?= urlencode($absence->id) ?>" onclick="event.stopPropagation();">Voir justificatifs</a>
-                    </td>
-                    <td class="status <?= htmlspecialchars($absence->statut) ?>">
-                        <?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?>
-                    </td>
+                    <td colspan="4" style="text-align:center; padding:1rem;">Aucune absence trouvée.</td>
                 </tr>
-            <?php endforeach; ?>
+            <?php else: ?>
+                <?php foreach ($absences as $absence): ?>
+                    <?php
+                    $justificatif = $justificatifData->getJustificatifsByAbsence($absence->id);
+                    $motif = !empty($justificatif) ? $justificatif[0]->getMotif() : '-';
+                    ?>
+                    <tr>
+                        <td><?= $absence->date_debut ? date('d/m/Y', strtotime($absence->date_debut)) : 'Non spécifié' ?></td>
+                        <td><?= htmlspecialchars($motif) ?></td>
+                        <td>
+                            <a class="btn" href="justificatif_details.php?id=<?= urlencode($absence->id) ?>">Voir justificatifs</a>
+                        </td>
+                        <td class="status <?= htmlspecialchars($absence->statut) ?>">
+                            <?= htmlspecialchars($absence->statut) ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
             </tbody>
         </table>
     </div>
 
-    <div class="pagination">
+    <div class="pagination" style="margin-top:1rem;">
         <?php if ($page > 1): ?>
-            <a href="?page=<?= $page - 1 ?>" class="pagination-btn">← Précédent</a>
+            <a href="<?= buildPageUrl($page - 1, $filterDate, $filterStatut) ?>" class="pagination-btn">← Précédent</a>
         <?php endif; ?>
 
-        <span class="pagination-info">
-        Page <?= $page ?> / <?= $totalPages ?>
-    </span>
+        <span class="pagination-info">Page <?= $page ?> / <?= $totalPages ?></span>
 
         <?php if ($page < $totalPages): ?>
-            <a href="?page=<?= $page + 1 ?>" class="pagination-btn">Suivant →</a>
+            <a href="<?= buildPageUrl($page + 1, $filterDate, $filterStatut) ?>" class="pagination-btn">Suivant →</a>
         <?php endif; ?>
     </div>
 
 </main>
 
-<?php include_once(__DIR__ . '/components/footer.php')  ?>
+<?php include_once(__DIR__ . '/components/footer.php') ?>
 
 </body>
 </html>

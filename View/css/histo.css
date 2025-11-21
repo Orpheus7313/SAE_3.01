@@ -10,11 +10,12 @@
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
+/* Filtres */
 .filter-control {
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    min-width: 200px;
+    min-width: 180px;
 }
 
 .filter-control label {
@@ -23,26 +24,38 @@
     font-size: 0.95rem;
 }
 
-.filter-control select {
+/* Champ uniforme : date + select */
+.filter-control select,
+.filter-control input[type="date"] {
     padding: 0.75rem;
     border: 2px solid #d4d4d4;
-    border-radius: 4px;
+    border-radius: 6px;
     font-size: 0.95rem;
     background-color: white;
     color: #1a1a1a;
     cursor: pointer;
-    transition: border-color 0.3s ease;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
-.filter-control select:focus {
+/* Focus */
+.filter-control select:focus,
+.filter-control input[type="date"]:focus {
     outline: none;
     border-color: #0088a0;
+    box-shadow: 0 0 5px rgba(0, 136, 160, 0.3);
 }
 
+.filter-control input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: invert(0.3);
+}
+
+/* Table interactions */
 .absence-table tbody tr {
     cursor: pointer;
 }
 
+/* Statuts */
 .status {
     font-weight: 600;
     padding: 0.5rem 0.75rem;
@@ -66,6 +79,7 @@
     color: #721c24;
 }
 
+/* Responsive */
 @media (max-width: 768px) {
     .controls {
         flex-direction: column;
