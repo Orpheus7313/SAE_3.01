@@ -1,95 +1,141 @@
 <?php
 session_start();
-require_once '../../Model/AbsencesData.php';
-require_once '../../Model/Bdd.php';
-require_once '../../Model/JustificatifData.php';
+global $pdo;
+
+require_once __DIR__ . '/../../Model/AbsencesData.php';
+require_once __DIR__ . '/../../Model/Bdd.php';
+require_once __DIR__ . '/../../Model/JustificatifData.php';
 
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
-include_once(__DIR__ . '/utils/verify_connexion.php');
+include_once __DIR__ . '/utils/verify_connexion.php';
 
-$statut = isset($_GET['statut']) && $_GET['statut'] !== '' ? $_GET['statut'] : null;
-$justificatifsData = new JustificatifData($pdo);
+$absencesData = new AbsencesData($pdo);
+$absences = $absencesData->getAbsencesForResponsable($_SESSION['user_id']);
+$justificatifData = new JustificatifData($pdo);
 
-$justificatifs = $justificatifsData->getJustificatifsByEtat("PENDING");
+$absences = array_filter($absences, function ($a) {
+    return isset($a->statut) && $a->statut === 'PENDING';
+});
 
-$absences = $absences ?? [];
+// Récupération des filtres depuis l'URL
+$filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET['filter_date'] : null;
+
+// Filtrage par date
+if ($filterDate) {
+    $absences = array_filter($absences, function($a) use ($filterDate) {
+        if (empty($a->date_debut)) return false;
+        $absenceDate = date('Y-m-d', strtotime($a->date_debut));
+        return $absenceDate === $filterDate;
+    });
+}
+
+// Pagination
 $limits = 10;
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+$offset = ($page - 1) * $limits;
 $totalAbsences = count($absences);
-$totalPages = ceil($totalAbsences / $limits);
+$totalPages = max(1, ceil($totalAbsences / $limits));
+$page = max(1, min($page, $totalPages));
+
+$absences = array_slice($absences, $offset, $limits);
+
+// Fonction pour générer les URLs de pagination avec filtres
+function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
+    $params = ['page' => $page];
+    if ($filterDate) $params['filter_date'] = $filterDate;
+    if ($filterStatut) $params['filter_statut'] = $filterStatut;
+    return '?' . http_build_query($params);
+}
 ?>
 
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Historique d'absence - Université Polytechnique</title>
-    <link rel="stylesheet" href="../css/global.css" />
-    <link rel="stylesheet" href="../css/histo.css" />
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/histo.css">
 </head>
 <body>
-<script src="../js/activePage.js"></script>
 
 <?php include_once(__DIR__ . '/components/header.php') ?>
 
 <main class="main-content">
-    <h1 class="page-title">Traitement de Justificatifs</h1>
+    <h1 class="page-title">Traitement des justificatifs en attente</h1>
 
-    <form method="get" class="controls">
-        <div class="filter-control">
-            <label for="status-filter">Statut</label>
-            <select id="status-filter" name="statut" onchange="this.form.submit()">
-                <option value="">Tous</option>
-                <option value="PENDING" <?= (isset($_GET['statut']) && $_GET['statut'] === 'PENDING') ? 'selected' : '' ?>>En attente
-                </option>
-                <option value="VALIDATE" <?= (isset($_GET['statut']) && $_GET['statut'] === 'VALIDATE') ? 'selected' : '' ?>>Justifié
-                </option>
-                <option value="DECLINED" <?= (isset($_GET['statut']) && $_GET['statut'] === 'DECLINED') ? 'selected' : '' ?>>Refusé
-                </option>
-            </select>
-        </div>
-    </form>
+    <div class="controls">
+        <!-- Formulaire unique GET (pas de JS) -->
+        <form method="GET" class="filters-form" style="display:flex; gap:1rem; flex-wrap:wrap;">
+            <div class="filter-control" id="date-filter-container">
+                <label for="date-filter">Date :</label>
+                <input type="date" id="date-filter" name="filter_date" value="<?= htmlspecialchars($filterDate ?? '') ?>">
+            </div>
+
+            <!-- Remettre la pagination à 1 quand on filtre -->
+            <input type="hidden" name="page" value="1">
+
+            <div class="filter-control" style="align-self:end;">
+                <button type="submit" class="btn">Filtrer</button>
+                <a href="<?= htmlspecialchars(basename($_SERVER['PHP_SELF'])) ?>" class="btn" style="margin-left:0.5rem; display:inline-block; text-decoration:none; padding:0.5rem 0.75rem; border-radius:4px; border:1px solid #d4d4d4; background:#fff;">Réinitialiser</a>
+            </div>
+        </form>
+    </div>
 
     <div class="table-container">
         <table class="absence-table">
             <thead>
             <tr>
-                <th>Date Début</th>
+                <th>Date</th>
+                <th>Documents</th>
+                <th>Voir</th>
                 <th>Statut</th>
             </tr>
             </thead>
             <tbody>
-            <?php $absences = $absences ?? []; foreach ($absences as $absence): ?>
-                <tr onclick="window.location.href='/SAE_3.01/View/php/depot.php?id=<?= htmlspecialchars($absence->id_absence) ?>';"
-                    style="cursor:pointer;">
-                    <td><?= date('d/m H:i', strtotime($absence->date_debut)) ?></td>
-                    <td><?= htmlspecialchars($absence->statut, ENT_QUOTES, 'UTF-8') ?></td>
+            <?php if (empty($absences)): ?>
+                <tr>
+                    <td colspan="4" style="text-align:center; padding:1rem;">Aucune absence trouvée.</td>
                 </tr>
-            <?php endforeach; ?>
+            <?php else: ?>
+                <?php foreach ($absences as $absence): ?>
+                    <?php
+                    $justificatif = $justificatifData->getJustificatifsByAbsence($absence->id);
+                    $motif = !empty($justificatif) ? $justificatif[0]->getMotif() : '-';
+                    ?>
+                    <tr>
+                        <td><?= $absence->date_debut ? date('d/m/Y', strtotime($absence->date_debut)) : 'Non spécifié' ?></td>
+                        <td><?= htmlspecialchars($motif) ?></td>
+                        <td>
+                            <a class="btn" href="justificatif_details.php?id=<?= urlencode($absence->id) ?>">Voir justificatifs</a>
+                        </td>
+                        <td class="status <?= htmlspecialchars($absence->statut) ?>">
+                            <?= htmlspecialchars($absence->statut) ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
             </tbody>
         </table>
     </div>
 
-    <div class="pagination">
+    <div class="pagination" style="margin-top:1rem;">
         <?php if ($page > 1): ?>
-            <a href="?page=<?= $page - 1 ?>" class="pagination-btn">← Précédent</a>
+            <a href="<?= buildPageUrl($page - 1, $filterDate, $filterStatut) ?>" class="pagination-btn">← Précédent</a>
         <?php endif; ?>
 
-        <span class="pagination-info">
-        Page <?= $page ?> / <?= $totalPages ?>
-    </span>
+        <span class="pagination-info">Page <?= $page ?> / <?= $totalPages ?></span>
 
         <?php if ($page < $totalPages): ?>
-            <a href="?page=<?= $page + 1 ?>" class="pagination-btn">Suivant →</a>
+            <a href="<?= buildPageUrl($page + 1, $filterDate, $filterStatut) ?>" class="pagination-btn">Suivant →</a>
         <?php endif; ?>
     </div>
+
 </main>
 
 <?php include_once(__DIR__ . '/components/footer.php') ?>
 
 </body>
 </html>
-<?php
