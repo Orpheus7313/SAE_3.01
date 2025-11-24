@@ -48,5 +48,22 @@
         </div>
     </div>
 </div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    try {
+        var params = new URLSearchParams(window.location.search);
+        if (params.get('timeout') === '1') {
+
+            alert('Vous avez été déconnecté pour cause d\'inactivité.');
+            params.delete('timeout');
+            var newQuery = params.toString();
+            var newUrl = window.location.pathname + (newQuery ? '?' + newQuery : '');
+            window.history.replaceState(null, '', newUrl);
+        }
+    } catch (e) {
+        console.error('Erreur lors de la gestion du timeout de session :', e);
+    }
+});
+</script>
 </body>
 </html>

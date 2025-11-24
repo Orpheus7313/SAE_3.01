@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../Model/JustificatifData.php';
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
-include_once(__DIR__ . '/utils/verify_connexion.php');
+include_once __DIR__ . '/utils/verify_connexion.php';
 
 $absencesData = new AbsencesData($pdo);
 $absences = $absencesData->getAbsencesForResponsable($_SESSION['user_id']);
