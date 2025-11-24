@@ -5,6 +5,7 @@ global $pdo;
 require_once __DIR__ . '/../../Model/AbsencesData.php';
 require_once __DIR__ . '/../../Model/Bdd.php';
 require_once __DIR__ . '/../../Model/JustificatifData.php';
+require_once __DIR__ . '/../../Model/UserData.php';
 
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
@@ -14,6 +15,9 @@ include_once __DIR__ . '/utils/verify_connexion.php';
 $absencesData = new AbsencesData($pdo);
 $absences = $absencesData->getAbsencesForResponsable($_SESSION['user_id']);
 $justificatifData = new JustificatifData($pdo);
+$userData = new UserData($pdo);
+
+$allStudents = $userData->getAllStudents();
 
 $absences = array_filter($absences, function ($a) {
     return isset($a->statut) && $a->statut === 'PENDING';
@@ -21,6 +25,8 @@ $absences = array_filter($absences, function ($a) {
 
 // Récupération des filtres depuis l'URL
 $filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET['filter_date'] : null;
+$filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== '' ? (int)$_GET['filter_student'] : null;
+$filterStudent = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? (int)$_GET['filter_student'] : null;
 
 // Filtrage par date
 if ($filterDate) {
@@ -28,6 +34,11 @@ if ($filterDate) {
         if (empty($a->date_debut)) return false;
         $absenceDate = date('Y-m-d', strtotime($a->date_debut));
         return $absenceDate === $filterDate;
+    });
+}
+if ($filterStudent) {
+    $absences = array_filter($absences, function($a) use ($filterStudent) {
+        return (int)$a->etudiantId === (int)$filterStudent;
     });
 }
 
@@ -45,7 +56,7 @@ $absences = array_slice($absences, $offset, $limits);
 function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
     $params = ['page' => $page];
     if ($filterDate) $params['filter_date'] = $filterDate;
-    if ($filterStatut) $params['filter_statut'] = $filterStatut;
+    if ($filterStudent) $params['filter_student'] = $filterStudent;
     return '?' . http_build_query($params);
 }
 ?>
@@ -74,6 +85,20 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
                 <input type="date" id="date-filter" name="filter_date" value="<?= htmlspecialchars($filterDate ?? '') ?>">
             </div>
 
+            <!--Filtre des étudiants     -->
+            <div class="filter-control" id="student-filter-container">
+                <label for="student-filter">Étudiant :</label>
+                <select id="student-filter" name="filter_student">
+                    <option value="">Tous</option>
+                    <?php foreach ($allStudents as $student): ?>
+                        <option value="<?= $student->id ?>"
+                                <?= $filterStudent === (int)$student->id ? "selected" : "" ?>>
+                            <?= htmlspecialchars($student->prenom . ' ' . $student->nom) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+
             <!-- Remettre la pagination à 1 quand on filtre -->
             <input type="hidden" name="page" value="1">
 
@@ -88,9 +113,10 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
         <table class="absence-table">
             <thead>
             <tr>
-                <th>Date</th>
-                <th>Documents</th>
-                <th>Voir</th>
+                <th>Étudiant</th>
+                <th>Date début</th>
+                <th>Motif</th>
+                <th>Justificatif</th>
                 <th>Statut</th>
             </tr>
             </thead>
@@ -104,8 +130,11 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
                     <?php
                     $justificatif = $justificatifData->getJustificatifsByAbsence($absence->id);
                     $motif = !empty($justificatif) ? $justificatif[0]->getMotif() : '-';
+                    $student = $userData->getUserById($absence->etudiantId);
+                    $nomComplet = $student ? $student->getPrenom() . ' ' . $student->getNom() : 'Étudiant inconnu';
                     ?>
                     <tr>
+                        <td><?=htmlspecialchars($nomComplet) ?></td>
                         <td><?= $absence->date_debut ? date('d/m/Y', strtotime($absence->date_debut)) : 'Non spécifié' ?></td>
                         <td><?= htmlspecialchars($motif) ?></td>
                         <td>
@@ -123,13 +152,13 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
 
     <div class="pagination" style="margin-top:1rem;">
         <?php if ($page > 1): ?>
-            <a href="<?= buildPageUrl($page - 1, $filterDate, $filterStatut) ?>" class="pagination-btn">← Précédent</a>
+            <a href="<?= buildPageUrl($page - 1, $filterDate, $filterStudent) ?>" class="pagination-btn">← Précédent</a>
         <?php endif; ?>
 
         <span class="pagination-info">Page <?= $page ?> / <?= $totalPages ?></span>
 
         <?php if ($page < $totalPages): ?>
-            <a href="<?= buildPageUrl($page + 1, $filterDate, $filterStatut) ?>" class="pagination-btn">Suivant →</a>
+            <a href="<?= buildPageUrl($page + 1, $filterDate, $filterStudent) ?>" class="pagination-btn">Suivant →</a>
         <?php endif; ?>
     </div>
 
