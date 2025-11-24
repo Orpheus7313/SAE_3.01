@@ -70,13 +70,13 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
     <h1 class="page-title">Historique de décisions</h1>
 
     <div class="controls">
-        <!-- Formulaire unique GET (pas de JS) -->
+<!--        Filtre avec les dates -->
         <form method="GET" class="filters-form" style="display:flex; gap:1rem; flex-wrap:wrap;">
             <div class="filter-control" id="date-filter-container">
                 <label for="date-filter">Date :</label>
                 <input type="date" id="date-filter" name="filter_date" value="<?= htmlspecialchars($filterDate ?? '') ?>">
             </div>
-
+<!--Filtres des status d'absences-->
             <div class="filter-control" id="status-filter-container">
                 <label for="status-filter">Statut :</label>
                 <select id="status-filter" name="filter_statut">
@@ -86,12 +86,11 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
                     <option value="DECLINED"  <?= $filterStatut === "DECLINED" ? "selected" : "" ?>>Refusé</option>
                 </select>
             </div>
-
-            <!-- Remettre la pagination à 1 quand on filtre -->
             <input type="hidden" name="page" value="1">
-
+<!--Reset des filtres utilisés -->
             <div class="filter-control" style="align-self:end;">
-                <button type="submit" class="btn">Filtrer</button>
+                <button type="submit" class="btn">Filtrer</button></div>
+            <div class="filter-control" style="align-self:end;">
                 <a href="<?= htmlspecialchars(basename($_SERVER['PHP_SELF'])) ?>" class="btn" style="margin-left:0.5rem; display:inline-block; text-decoration:none; padding:0.5rem 0.75rem; border-radius:4px; border:1px solid #d4d4d4; background:#fff;">Réinitialiser</a>
             </div>
         </form>

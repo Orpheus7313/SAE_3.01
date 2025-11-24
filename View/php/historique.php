@@ -89,6 +89,8 @@ function buildPageUrl($page, $statut, $date) {
 
         <div class="filter-control" style="align-self:flex-end;">
             <button type="submit" class="btn">Filtrer</button>
+        </div>
+        <div class="filter-control" style="align-self:flex-end;">
             <a href="<?= basename($_SERVER['PHP_SELF']) ?>" class="btn"
                style="background:white; border:1px solid #ccc; text-decoration:none;">
                 Réinitialiser
