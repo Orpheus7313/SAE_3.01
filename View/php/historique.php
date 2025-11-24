@@ -104,17 +104,20 @@ function buildPageUrl($page, $statut, $date) {
             <thead>
             <tr>
                 <th>Date Début</th>
+                <th>Matière</th>
                 <th>Statut</th>
                 <th>Documents</th>
+                <th>Evaluation ?</th>
             </tr>
             </thead>
             <tbody>
             <?php if (empty($absences)): ?>
-                <tr><td colspan="3" style="text-align:center;">Aucune absence trouvée.</td></tr>
+                <tr><td colspan="5" style="text-align:center;">Aucune absence trouvée.</td></tr>
             <?php else: ?>
                 <?php foreach ($absences as $absence): ?>
                     <tr onclick="window.location.href='depot.php?id=<?= htmlspecialchars($absence->id) ?>';" style="cursor:pointer;">
                         <td><?= date('d/m H:i', strtotime($absence->date_debut)) ?></td>
+                        <td><?= htmlspecialchars($eDetails['nom_matiere'] ?? 'Non défini') ?></td>absence
                         <td><?= htmlspecialchars($absence->statut) ?></td>
                         <td>
                             <a class="btn" href="justificatif_details.php?id=<?= urlencode($absence->id) ?>"

@@ -27,7 +27,7 @@ $absences = array_filter($absences, function ($a) {
 // Récupération des filtres depuis l'URL
 $filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET['filter_date'] : null;
 $filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== '' ? $_GET['filter_statut'] : null;
-$filterStudent = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? (int)$_GET['filter_student'] : null;
+$filterStudent = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? $_GET['filter_student'] : null;
 
 // Filtrage côté PHP
 if ($filterDate) {
@@ -60,7 +60,7 @@ $page = max(1, min($page, $totalPages));
 $absences = array_slice($absences, $offset, $limits);
 
 // Fonction pour générer les URLs de pagination avec filtres
-function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
+function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null) {
     $params = ['page' => $page];
     if ($filterDate) $params['filter_date'] = $filterDate;
     if ($filterStatut) $params['filter_statut'] = $filterStatut;
@@ -134,6 +134,7 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
                 <th>Motif</th>
                 <th>Justificatif</th>
                 <th>Statut</th>
+                <th>Contrôle</th>
             </tr>
             </thead>
             <tbody>
@@ -158,6 +159,11 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
                         </td>
                         <td class="status <?= htmlspecialchars($absence->statut) ?>">
                             <?= htmlspecialchars($absence->statut) ?>
+                            <?php
+                            $controle = ($absence->est_controle ?? false) ? 'Oui' : 'Non';
+                            ?>
+                        <td class="controle <?= $controle ?>">
+                            <?= $controle ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

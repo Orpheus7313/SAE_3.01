@@ -79,6 +79,11 @@
     color: #721c24;
 }
 
+.controle.Oui {
+    background-color: #d4edda;
+    color: #155724;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .controls {
