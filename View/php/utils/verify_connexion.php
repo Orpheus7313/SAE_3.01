@@ -5,7 +5,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 // Timeout inactif
-$inactiveTimeout = 10;
+$inactiveTimeout = 15*60;
 if (isset($_SESSION['LAST_ACTIVITY']) && (time() - $_SESSION['LAST_ACTIVITY'] > $inactiveTimeout)) {
 
     $_SESSION = [];
