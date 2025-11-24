@@ -53,7 +53,7 @@ $page = max(1, min($page, $totalPages));
 $absences = array_slice($absences, $offset, $limits);
 
 // Fonction pour générer les URLs de pagination avec filtres
-function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
+function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null) {
     $params = ['page' => $page];
     if ($filterDate) $params['filter_date'] = $filterDate;
     if ($filterStudent) $params['filter_student'] = $filterStudent;
@@ -104,6 +104,8 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
 
             <div class="filter-control" style="align-self:end;">
                 <button type="submit" class="btn">Filtrer</button>
+            </div>
+            <div class="filter-control" style="align-self:end;">
                 <a href="<?= htmlspecialchars(basename($_SERVER['PHP_SELF'])) ?>" class="btn" style="margin-left:0.5rem; display:inline-block; text-decoration:none; padding:0.5rem 0.75rem; border-radius:4px; border:1px solid #d4d4d4; background:#fff;">Réinitialiser</a>
             </div>
         </form>
@@ -118,6 +120,7 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
                 <th>Motif</th>
                 <th>Justificatif</th>
                 <th>Statut</th>
+                <th>Contrôle</th>
             </tr>
             </thead>
             <tbody>
@@ -142,6 +145,12 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
                         </td>
                         <td class="status <?= htmlspecialchars($absence->statut) ?>">
                             <?= htmlspecialchars($absence->statut) ?>
+                        </td>
+                        <?php
+                        $controle = ($absence->est_controle ?? false) ? 'Oui' : 'Non';
+                        ?>
+                        <td class="controle <?= $controle ?>">
+                            <?= $controle ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
