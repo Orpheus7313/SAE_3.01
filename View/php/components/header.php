@@ -31,7 +31,7 @@ $prenom = $_SESSION['prenom'] ?? null;
                     <?php endif; ?>
                     <?php if ($role === 'SECRETAIRE'): ?>
                         <li><a href="accueil.php" class="nav-tab">Accueil</a></li>
-                        <li><a href="HistoriqueRP.php" class="nav-tab">Historique d'absences</a></li>
+                        <li><a href="depotSec.php" class="nav-tab">Dépot fichier absence</a></li>
                     <?php endif; ?>
                 </ul>
             </nav>

@@ -15,7 +15,7 @@
         <!-- Type: role_user -->
         <!-- ========================= -->
         <sql>
-            CREATE TYPE role_user AS ENUM ('ETUDIANT', 'ENSEIGNANT', 'ENSEIGNANT_RESPONSABLE');
+            CREATE TYPE role_user AS ENUM ('ETUDIANT', 'ENSEIGNANT', 'ENSEIGNANT_RESPONSABLE', 'SECRETAIRE');
         </sql>
 
         <!-- ========================= -->
