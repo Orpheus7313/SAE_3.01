@@ -53,7 +53,7 @@ $page = max(1, min($page, $totalPages));
 $absences = array_slice($absences, $offset, $limits);
 
 // Fonction pour générer les URLs de pagination avec filtres
-function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
+function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null) {
     $params = ['page' => $page];
     if ($filterDate) $params['filter_date'] = $filterDate;
     if ($filterStudent) $params['filter_student'] = $filterStudent;
