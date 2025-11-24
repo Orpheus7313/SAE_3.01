@@ -47,4 +47,16 @@ class UserData
 
         return null;
     }
+
+    public function getAllStudents(): array
+    {
+        $query = $this->conn->prepare("
+            SELECT id_user AS id, nom, prenom 
+            FROM users 
+            WHERE role = 'ETUDIANT'");
+        $query->execute();
+
+        return $query->fetchAll(PDO::FETCH_OBJ);
+    }
+
 }
