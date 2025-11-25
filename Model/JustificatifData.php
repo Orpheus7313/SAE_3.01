@@ -2,6 +2,7 @@
 // File: Model/JustificatifData.php
 
 require_once __DIR__ . '/Justificatif.php';
+require_once __DIR__ . '/JustificatifDetailed.php';
 
 class JustificatifData
 {
@@ -98,7 +99,7 @@ class JustificatifData
     // Récupère tous les justificatifs liés à une absence
     public function getJustificatifsByAbsence(int $idAbsence): array
     {
-        $stmt = $this->conn->prepare("SELECT * FROM justificatifs join abs_justif using(id_justificatif) WHERE id_absence = :id_absence ORDER BY id_justificatif ASC");
+        $stmt = $this->conn->prepare("SELECT * FROM justificatifs join abs_justif using(id_justificatif) WHERE id_absence = :id_absence ORDER BY id_justificatif");
         $stmt->execute([':id_absence' => $idAbsence]);
         $results = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
@@ -140,6 +141,60 @@ class JustificatifData
         }
 
         return $justificatifs;
+    }
+
+    public function getJustificatifsPENDINGByStudentIdDetailed(int $studentId): array
+    {
+        $results = [];
+        $sql = "SELECT id_justificatif,
+                id_absence,
+                cours.date_debut as db,
+                cours.date_fin as df,
+                motif,
+                commentaire,
+                nom_fichier,
+                chemin_fichier,
+                u_etu.identifiant as ine,
+                u_etu.nom as nom,
+                u_etu.prenom as prenom,
+                matieres.nom as nom_matiere,
+                cours.cours_type as type,
+                est_controle,
+                u_profs.nom as prof
+        FROM justificatifs
+        JOIN abs_justif USING (id_justificatif)
+        JOIN absences USING (id_absence)
+        JOIN users AS u_etu ON (id_etudiant = u_etu.id_user)
+        JOIN cours USING (id_cours)
+        JOIN users AS u_profs ON (id_enseignant = u_profs.id_user)
+        JOIN matieres USING (id_matiere)
+    WHERE id_etudiant = :id_etudiant AND justificatifs.etat = 'PENDING'";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindParam(':id_etudiant', $studentId);
+        $stmt->execute();
+        $results = $stmt->fetchAll();
+
+        $justifDetailed = [];
+        foreach ($results as $result) {
+            $justifDetailed[] = new \Model\JustificatifDetailed(
+              $result['id_justificatif'],
+              $result['id_absence'],
+              $result['db'],
+              $result['df'],
+              $result['motif'],
+              $result['commentaire'],
+              $result['nom_fichier'],
+              $result['chemin_fichier'],
+                $result['ine'],
+                $result['nom'],
+                $result['prenom'],
+                $result['nom_matiere'],
+                $result['type'],
+                $result['est_controle'],
+                $result['prof']
+            );
+        }
+        return $justifDetailed;
     }
 
 }

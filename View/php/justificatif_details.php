@@ -14,6 +14,16 @@
 
 <main class="main-content">
     <h1>Détails des justificatifs pour l'absence #<?= htmlspecialchars($idAbsence) ?></h1>
+    <?php if (isset($_GET['status'])): ?>
+        <div class="alert-success">
+            <?php if ($_GET['status'] === 'declined'): ?>
+                Statut modifié : absence refusée avec succès.
+            <?php elseif ($_GET['status'] === 'validated'): ?>
+                Statut modifié : absence validée avec succès.
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
 
     <?php if (empty($justificatifs)): ?>
         <p class="no-justificatif">Aucun justificatif trouvé pour cette absence.</p>
@@ -45,7 +55,7 @@
                     // Construire une URL relative depuis View/php (ajuster si vos fichiers sont ailleurs)
                     $publicUrl = '../' . ltrim($clean, '/\\');
                     ?>
-                    <a class="btn-download" href="<?= htmlspecialchars($publicUrl, ENT_QUOTES, 'UTF-8') ?>" download><?= htmlspecialchars($j->getNomFichier()) ?></a>
+                    <a class="btn-download" href="<?= htmlspecialchars($publicUrl, ENT_QUOTES, 'UTF-8') ?>" download>Télécharger le document<?= htmlspecialchars($j->getNomFichier()) ?></a>
                 </div>
 
                 <div class="actions-container">
@@ -54,10 +64,13 @@
                         <button class="btn-action btn-validate" type="submit">Valider</button>
                     </form>
 
-                    <form method="POST" action="refuser_absence.php" style="display:inline;">
+                    <form method="POST" action="./refuser_absence.php" style="display:inline;">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <button class="btn-action btn-refuse" type="submit">Refuser</button>
                     </form>
+                    <?php if (isset($_GET['status']) && $_GET['status'] === 'declined'): ?>
+                        <p class="success">Le justificatif a bien été refusé.</p>
+                    <?php endif; ?>
 
                     <form method="POST" action="demander_infos.php" style="display:inline;">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
@@ -86,16 +99,7 @@
     <p><a href="<?= $target ?>" class="btn-return">Retour</a></p>
  </main>
 
-<script>
-    const btnDemanderInfos = document.querySelector('.btn-info');
-
-    btnDemanderInfos.addEventListener('click', function(event) {
-        event.preventDefault();
-        document.getElementById('zoneInfos').style.display = 'block';
-        btnDemanderInfos.style.display = 'none';
-    });
-</script>
-
+<script src="../js/DemanderInfos.js"></script>
 
  <?php include_once(__DIR__ . '/components/footer.php') ?>
 

@@ -3,20 +3,23 @@ global $bdd;
 global $pdo;
 session_start();
 
-require_once __DIR__ . '/../Model/Bdd.php';
+require_once __DIR__ . '../../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/MailJustificatif.php';
+$bdd = Bdd::getInstance();
+$pdo = $bdd->getConnection();
 
 // helper: affiche une petite notification puis redirige vers la page de dépôt
-function notifyAndRedirect($message, $type = 'error', $redirectUrl = '../View/php/depot.php', $delayMs = 2500) {
+function notifyAndRedirect($message, $type = 'error', $redirectUrl = '../View/php/depot.php', $delayMs = 2500)
+{
     $safeMsg = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $class = $type === 'success' ? 'notif-success' : 'notif-error';
     echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Notification</title>';
     echo '<style>.notif{position:fixed;top:20px;right:20px;padding:15px;border-radius:6px;color:#fff;font-family:Arial,Helvetica,sans-serif;z-index:9999} .notif-success{background:#4caf50} .notif-error{background:#f44336}</style>';
     echo '</head><body>';
-    echo '<div class="notif ' . $class . '">' . $safeMsg . '</div>';
-    echo '<script>setTimeout(function(){window.location.href="' . addslashes($redirectUrl) . '";},' . (int)$delayMs . ');</script>';
+    echo '<div class="notif ' . $class . '>' . $safeMsg . '</div>';
+    echo '<script>setTimeout(function(){window.location.href="' . addslashes($redirectUrl) . '";},' . (int)$delayMs . ')</script>';
     echo '</body></html>';
     exit;
 }
@@ -56,7 +59,8 @@ $enableBrowserDebug = isset($_POST['debug']) && $_POST['debug'] == '1';
 $enableServerDebug = isset($_POST['debug_server']) && $_POST['debug_server'] == '1';
 
 // Normaliser $_FILES quand multiple (file-upload[])
-function normalize_files_array($filePost) {
+function normalize_files_array($filePost)
+{
     $files = [];
 
     // Cas où le champ est une entrée unique (non-array)
@@ -111,7 +115,7 @@ if (count($files) > $maxFiles) {
 if ($enableBrowserDebug) {
     $debugPayload = json_encode([
         'post' => $_POST,
-        'files' => array_map(function($f) {
+        'files' => array_map(function ($f) {
             return [
                 'name' => $f['name'] ?? null,
                 'type' => $f['type'] ?? null,
@@ -123,7 +127,7 @@ if ($enableBrowserDebug) {
 
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body>';
-    echo '<script>console.log(' . $debugPayload . ');</script>';
+    echo '<script>console.log(' . $debugPayload . ')</script>';
     echo '<pre>Les données ont été loggées dans la console du navigateur.</pre>';
     echo '</body></html>';
     exit;
@@ -301,7 +305,7 @@ try {
 
     if ($enableServerDebug) {
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode([ 'status' => 'success', 'ids' => $insertedIds, 'paths' => $movedFiles ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        echo json_encode(['status' => 'success', 'ids' => $insertedIds, 'paths' => $movedFiles], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         exit;
     }
 
