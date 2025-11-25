@@ -49,6 +49,16 @@ $target = ($_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE')
 
 <main class="main-content">
     <h1>Détails des justificatifs pour l'absence #<?= htmlspecialchars($idAbsence) ?></h1>
+    <?php if (isset($_GET['status'])): ?>
+        <div class="alert-success">
+            <?php if ($_GET['status'] === 'declined'): ?>
+                Statut modifié : absence refusée avec succès.
+            <?php elseif ($_GET['status'] === 'validated'): ?>
+                Statut modifié : absence validée avec succès.
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
 
     <?php if (empty($justificatifs)): ?>
         <p class="no-justificatif">Aucun justificatif trouvé pour cette absence.</p>
@@ -89,10 +99,13 @@ $target = ($_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE')
                         <button class="btn-action btn-validate" type="submit">Valider</button>
                     </form>
 
-                    <form method="POST" action="refuser_absence.php" style="display:inline;">
+                    <form method="POST" action="./refuser_absence.php" style="display:inline;">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <button class="btn-action btn-refuse" type="submit">Refuser</button>
                     </form>
+                    <?php if (isset($_GET['status']) && $_GET['status'] === 'declined'): ?>
+                        <p class="success">Le justificatif a bien été refusé.</p>
+                    <?php endif; ?>
 
                     <form method="POST" action="demander_infos.php" style="display:inline;">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
