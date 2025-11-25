@@ -143,7 +143,7 @@ class JustificatifData
         return $justificatifs;
     }
 
-    public function getJustificatifsByStudentIdDetailed(int $studentId): array
+    public function getJustificatifsPENDINGByStudentIdDetailed(int $studentId): array
     {
         $results = [];
         $sql = "SELECT id_justificatif,
@@ -168,7 +168,7 @@ class JustificatifData
         JOIN cours USING (id_cours)
         JOIN users AS u_profs ON (id_enseignant = u_profs.id_user)
         JOIN matieres USING (id_matiere)
-    WHERE id_etudiant = :id_etudiant";
+    WHERE id_etudiant = :id_etudiant AND justificatifs.etat = 'PENDING'";
         $stmt = $this->conn->prepare($sql);
         $stmt->bindParam(':id_etudiant', $studentId);
         $stmt->execute();
