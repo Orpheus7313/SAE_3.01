@@ -80,7 +80,7 @@ $target = ($_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE')
                     // Construire une URL relative depuis View/php (ajuster si vos fichiers sont ailleurs)
                     $publicUrl = '../' . ltrim($clean, '/\\');
                     ?>
-                    <a class="btn-download" href="<?= htmlspecialchars($publicUrl, ENT_QUOTES, 'UTF-8') ?>" download><?= htmlspecialchars($j->getNomFichier()) ?></a>
+                    <a class="btn-download" href="<?= htmlspecialchars($publicUrl, ENT_QUOTES, 'UTF-8') ?>" download>Télécharger le document<?= htmlspecialchars($j->getNomFichier()) ?></a>
                 </div>
 
                 <div class="actions-container">
@@ -121,16 +121,7 @@ $target = ($_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE')
     <p><a href="<?= $target ?>" class="btn-return">Retour</a></p>
  </main>
 
-<script>
-    const btnDemanderInfos = document.querySelector('.btn-info');
-
-    btnDemanderInfos.addEventListener('click', function(event) {
-        event.preventDefault();
-        document.getElementById('zoneInfos').style.display = 'block';
-        btnDemanderInfos.style.display = 'none';
-    });
-</script>
-
+<script src="../js/DemanderInfos.js"></script>
 
  <?php include_once(__DIR__ . '/components/footer.php') ?>
 

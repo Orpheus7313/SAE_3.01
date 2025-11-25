@@ -25,7 +25,7 @@ $absences = array_filter($absences, function ($a) {
 
 // Récupération des filtres depuis l'URL
 $filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET['filter_date'] : null;
-$filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== '' ? (int)$_GET['filter_student'] : null;
+$filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== '' ? (int)$_GET['filter_statut'] : null;
 $filterStudent = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? (int)$_GET['filter_student'] : null;
 
 // Filtrage par date
