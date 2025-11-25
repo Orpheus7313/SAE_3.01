@@ -43,8 +43,8 @@ class AbsencesData
             m.nom as matiere,
             c.date_debut
         FROM absences a
-        JOIN cours c ON a.id_cours = c.id_cours
-        JOIN matieres m ON c.id_matiere = m.id_matiere
+        INNER JOIN cours c ON a.id_cours = c.id_cours
+        INNER JOIN matieres m ON c.id_matiere = m.id_matiere
         WHERE a.id_etudiant = :studentId
     ");
 

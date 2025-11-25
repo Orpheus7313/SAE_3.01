@@ -1,27 +1,12 @@
-<?php
-global $pdo;
-session_start();
-
-require_once '../../Model/AbsencesData.php';
-require_once '../../Model/Bdd.php';
-
-include_once __DIR__ . '/utils/verify_connexion.php';
-
-$bdd = Bdd::getInstance();
-$pdo = $bdd->getConnection();
-
-$absencesData = new AbsencesData($pdo);
-$absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
-?>
-
+<?php session_start()?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Justificatif d'absence - Université Polytechnique</title>
-    <link rel="stylesheet" href="../css/global.css">
-    <link rel="stylesheet" href="../css/depotForm.css">
+    <link rel="stylesheet" href="/View/css/global.css">
+    <link rel="stylesheet" href="/View/css/depotForm.css">
 </head>
 <body>
 <script src="../js/activePage.js"></script>
@@ -90,9 +75,9 @@ $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 <?php include_once(__DIR__ . '/components/footer.php') ?>
 
 <!-- Appel du script d'upload progressif -->
-<script src="../js/multiUpload.js"></script>
-<script src="../js/autoImport.js"></script>
-<script src="../js/Check.js"></script>
+<script src="/View/js/multiUpload.js"></script>
+<script src="/View/js/autoImport.js"></script>
+<script src="/View/js/Check.js"></script>
 
 </body>
 </html>
