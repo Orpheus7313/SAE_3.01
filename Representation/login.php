@@ -1,4 +1,5 @@
 <?php
+global $bdd;
 global $pdo;
 session_start();
 

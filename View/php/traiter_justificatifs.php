@@ -1,6 +1,7 @@
 <?php
-session_start();
+global $bdd;
 global $pdo;
+session_start();
 
 require_once __DIR__ . '/../../Model/AbsencesData.php';
 require_once __DIR__ . '/../../Model/Bdd.php';

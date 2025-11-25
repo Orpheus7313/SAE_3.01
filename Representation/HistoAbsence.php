@@ -1,4 +1,6 @@
 <?php
+global $bdd;
+global $pdo;
 session_start();
 require_once '../Model/AbsencesData.php';
 require_once '../Model/Bdd.php';

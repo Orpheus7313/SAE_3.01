@@ -1,5 +1,6 @@
 <?php
-
+global $bdd;
+global $pdo;
 session_start();
 require_once __DIR__ . '/../../Model/Bdd.php';
 require_once __DIR__ . '/../../Model/AbsencesData.php';
@@ -24,7 +25,4 @@ $stmt->bindParam(':id', $idAbsence, PDO::PARAM_INT);
 $stmt->execute();
 
 header("Location: justificatif_details.php?id_absence=$idAbsence&status=declined");
-exit();
-
-
 exit();
