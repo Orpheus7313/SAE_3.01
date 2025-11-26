@@ -63,12 +63,12 @@
                 <tr><td colspan="5" style="text-align:center;">Aucune absence trouvée.</td></tr>
             <?php else: ?>
                 <?php foreach ($absences as $absence): ?>
-                    <tr onclick="window.location.href='depot.php?id=<?= htmlspecialchars($absence->id) ?>';" style="cursor:pointer;">
+                    <tr onclick="window.location.href='../../Representation/depot.php?id=<?= htmlspecialchars($absence->id) ?>';" style="cursor:pointer;">
                         <td><?= date('d/m H:i', strtotime($absence->date_debut)) ?></td>
-                        <td><?= htmlspecialchars($eDetails['nom_matiere'] ?? 'Non défini') ?></td>absence
+                        <td><?= htmlspecialchars($absence->matiere ?? 'Non défini') ?></td>
                         <td><?= htmlspecialchars($absence->statut) ?></td>
                         <td>
-                            <a class="btn" href="justificatif_details.php?id=<?= urlencode($absence->id) ?>"
+                            <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($absence->id) ?>"
                                onclick="event.stopPropagation();">Voir justificatifs</a>
                         </td>
                     </tr>

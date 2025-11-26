@@ -6,6 +6,7 @@
     <title>Historique d'absence - Université Polytechnique</title>
     <link rel="stylesheet" href="/View/css/global.css">
     <link rel="stylesheet" href="/View/css/histo.css">
+    <script src="/View/js/activePage.js"></script>
 </head>
 <body>
 

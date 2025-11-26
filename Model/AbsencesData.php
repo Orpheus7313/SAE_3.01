@@ -375,4 +375,13 @@ class AbsencesData
 
         return $result ?: null;
     }
+
+
+    public function setAbsenceStatus(int $idAbsence, string $status): bool
+    {
+        $sql = "UPDATE absences SET etat = :status WHERE id_absence = :idAbsence";
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([':status' => $status, ':idAbsence' => $idAbsence]);
+    }
+
 }

@@ -1,24 +1,19 @@
-<!DOCTYPE html>
-<html lang="fr">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Justificatif d'absence - Université Polytechnique</title>
-    <link rel="stylesheet" href="/View/css/global.css">
     <link rel="stylesheet" href="/View/css/depotForm.css">
 </head>
 <body>
+<?php include_once(__DIR__ . '/components/header.php') ?>
 <script src="../js/activePage.js"></script>
 <script src="../js/Check.js"></script>
 
-<?php include_once(__DIR__ . '/components/header.php') ?>
+
 
 <main class="main-content">
     <h1 class="page-title">Justificatif d'absence</h1>
 
     <form id="absence-form" enctype="multipart/form-data" method="post" action="../../Representation/upload_justificatif.php">
 
-        <!-- Suppression de la sélection d'absence par id : on dépose à partir des dates -->
 
         <div class="datetime-input">
             <label for="start-date" class="form-label">Date et heure de début du justificatif :</label>

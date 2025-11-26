@@ -1,14 +1,8 @@
-
-<!DOCTYPE html>
-<html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Historique d'absence - Université Polytechnique</title>
-    <link rel="stylesheet" href="/View/css/global.css">
     <link rel="stylesheet" href="/View/css/histo.css">
 </head>
 <body>
+<script src="/View/js/activePage.js"></script>
 
 <?php include_once(__DIR__ . '/components/header.php') ?>
 
@@ -20,7 +14,8 @@
         <form method="GET" class="filters-form" style="display:flex; gap:1rem; flex-wrap:wrap;">
             <div class="filter-control" id="date-filter-container">
                 <label for="date-filter">Date :</label>
-                <input type="date" id="date-filter" name="filter_date" value="<?= htmlspecialchars($filterDate ?? '') ?>">
+                <input type="date" id="date-filter" name="filter_date"
+                       value="<?= htmlspecialchars($filterDate ?? '') ?>">
             </div>
 
             <!--Filtre des étudiants     -->
@@ -42,7 +37,8 @@
 
             <div class="filter-control" style="align-self:end;">
                 <button type="submit" class="btn">Filtrer</button>
-                <a href="<?= htmlspecialchars(basename($_SERVER['PHP_SELF'])) ?>" class="btn" style="margin-left:0.5rem; display:inline-block; text-decoration:none; padding:0.5rem 0.75rem; border-radius:4px; border:1px solid #d4d4d4; background:#fff;">Réinitialiser</a>
+                <a href="<?= htmlspecialchars(basename($_SERVER['PHP_SELF'])) ?>" class="btn"
+                   style="margin-left:0.5rem; display:inline-block; text-decoration:none; padding:0.5rem 0.75rem; border-radius:4px; border:1px solid #d4d4d4; background:#fff;">Réinitialiser</a>
             </div>
         </form>
     </div>
@@ -66,17 +62,19 @@
             <?php else: ?>
                 <?php foreach ($absences as $absence): ?>
                     <?php
+                    $base = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
                     $justificatif = $justificatifData->getJustificatifsByAbsence($absence->id);
                     $motif = !empty($justificatif) ? $justificatif[0]->getMotif() : '-';
                     $student = $userData->getUserById($absence->etudiantId);
                     $nomComplet = $student ? $student->getPrenom() . ' ' . $student->getNom() : 'Étudiant inconnu';
                     ?>
                     <tr>
-                        <td><?=htmlspecialchars($nomComplet) ?></td>
+                        <td><?= htmlspecialchars($nomComplet) ?></td>
                         <td><?= $absence->date_debut ? date('d/m/Y', strtotime($absence->date_debut)) : 'Non spécifié' ?></td>
                         <td><?= htmlspecialchars($motif) ?></td>
                         <td>
-                            <a class="btn" href="justificatif_details.php?id=<?= urlencode($absence->id) ?>">Voir justificatifs</a>
+                            <a class="btn" href="/Representation/Details.php?id=<?= urlencode($absence->id) ?>">Voir
+                                justificatifs</a>
                         </td>
                         <td class="status <?= htmlspecialchars($absence->statut) ?>">
                             <?= htmlspecialchars($absence->statut) ?>

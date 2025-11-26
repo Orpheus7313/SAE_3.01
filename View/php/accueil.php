@@ -1,19 +1,7 @@
 <?php
 include_once __DIR__ . '/utils/verify_connexion.php';
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portail Étudiant</title>
-    <link rel="stylesheet" href="../css/global.css">
-    <style>
-        .reglement-text ul li {
-            padding: 6px 0;
-        }
-    </style>
-</head>
+
 <body>
 <script src="../js/activePage.js"></script>
 

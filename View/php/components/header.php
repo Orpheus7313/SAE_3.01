@@ -3,6 +3,19 @@ $role = $_SESSION['role'] ?? null;
 $prenom = $_SESSION['prenom'] ?? null;
 require (__DIR__ . '/../utils/verify_connexion.php');
 ?>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portail Étudiant</title>
+    <link rel="stylesheet" href="/View/css/global.css">
+    <style>
+        .reglement-text ul li {
+            padding: 6px 0;
+        }
+    </style>
+</head>
 <header class="header">
     <div class="header-wrapper">
         <!-- lien relatif vers la page d'accueil (depuis View/php) et image depuis le dossier images à la racine -->

@@ -1,27 +1,31 @@
 <?php
-global $bdd;
-global $pdo;
 session_start();
 require_once __DIR__ . '/../Model/Bdd.php';
-var_dump($_SESSION);
-if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE') {
-    header("Location: /../..Representation/HistoAbsence.php");
-    exit();
-}
+require_once __DIR__ . '/../Model/AbsencesData.php';
 
-if (!isset($_POST['idAbsence'])) {
-    die("ID absence manquant.");
-}
-
-$idAbsence = (int)$_POST['idAbsence'];
+include_once __DIR__ . '/../View/php/utils/verify_connexion.php';
 
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
-$sql = "UPDATE absences SET etat = 'VALIDATE' WHERE id_absence = :id";
-$stmt = $pdo->prepare($sql);
-$stmt->bindParam(':id', $idAbsence, PDO::PARAM_INT);
-$stmt->execute();
-require (__DIR__."/HistoRP.php");
-//header("Location: justificatif_details.php?id_absence=$idAbsence&status=validated");
+$absencesData = new AbsencesData($pdo);
+
+if (!isset($_POST['idAbsence'])) {
+    header('Location: /Representation/HistoRP.php?error=missing_id');
+    exit();
+}
+
+$idAbsence = (int)$_POST['idAbsence'];
+
+// Vérifier le rôle
+if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE') {
+    header('Location: /Representation/HistoRP.php?error=forbidden');
+    exit();
+}
+
+$ok = $absencesData->setAbsenceStatus($idAbsence, 'VALIDATE');
+
+$redirect = '/Representation/Details.php?id=' . $idAbsence . '&status=validated' . ($ok ? '' : '&error=update_failed');
+header('Location: ' . $redirect);
 exit();
+

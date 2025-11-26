@@ -19,8 +19,6 @@ class JustificatifDetailed extends Justificatif
         string  $dateFin,
         string  $motif,
         string  $commentaire,
-        ?string $nomFichier = null,
-        ?string $cheminFichier = null,
         int     $etuINE,
         string  $nomEtu,
         string  $prenomEtu,
@@ -28,6 +26,8 @@ class JustificatifDetailed extends Justificatif
         string  $coursType,
         bool    $controle,
         string  $nomEnseignant,
+        ?string $nomFichier = null,
+        ?string $cheminFichier = null
     )
     {
         parent::__construct($idJustificatif, $idAbsence, $dateDebut, $dateFin, $motif, $commentaire, $nomFichier, $cheminFichier);

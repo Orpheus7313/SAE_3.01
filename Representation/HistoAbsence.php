@@ -13,6 +13,13 @@ $absencesData = new AbsencesData($pdo);
 // Récupérer les absences de l'étudiant connecté
 $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 
+// Dédupliquer par id si besoin (prévention contre doublons côté SQL)
+$unique = [];
+foreach ($absences as $a) {
+    $unique[$a->id] = $a;
+}
+$absences = array_values($unique);
+
 // --- Filtres ---
 $filterStatut = isset($_GET['statut']) && $_GET['statut'] !== "" ? $_GET['statut'] : null;
 $filterDate   = isset($_GET['date']) && $_GET['date'] !== "" ? $_GET['date'] : null;
