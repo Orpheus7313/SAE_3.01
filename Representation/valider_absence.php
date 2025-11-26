@@ -1,10 +1,11 @@
 <?php
 global $bdd;
 global $pdo;
-require_once __DIR__ . '/../../Model/Bdd.php';
-
+session_start();
+require_once __DIR__ . '/../Model/Bdd.php';
+var_dump($_SESSION);
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE') {
-    header("Location: historique.php");
+    header("Location: /../..Representation/HistoAbsence.php");
     exit();
 }
 
@@ -21,6 +22,6 @@ $sql = "UPDATE absences SET etat = 'VALIDATE' WHERE id_absence = :id";
 $stmt = $pdo->prepare($sql);
 $stmt->bindParam(':id', $idAbsence, PDO::PARAM_INT);
 $stmt->execute();
-
-header("Location: justificatif_details.php?id_absence=$idAbsence&status=validated");
+require (__DIR__."/HistoRP.php");
+//header("Location: justificatif_details.php?id_absence=$idAbsence&status=validated");
 exit();

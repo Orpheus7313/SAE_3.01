@@ -59,12 +59,12 @@
                 </div>
 
                 <div class="actions-container">
-                    <form method="POST" action="valider_absence.php" style="display:inline;">
+                    <form method="POST" action="../../Representation/valider_absence.php" style="display:inline;">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <button class="btn-action btn-validate" type="submit">Valider</button>
                     </form>
 
-                    <form method="POST" action="./refuser_absence.php" style="display:inline;">
+                    <form method="POST" action="../../Representation/refuser_absence.php" style="display:inline;">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <button class="btn-action btn-refuse" type="submit">Refuser</button>
                     </form>
@@ -72,7 +72,7 @@
                         <p class="success">Le justificatif a bien été refusé.</p>
                     <?php endif; ?>
 
-                    <form method="POST" action="demander_infos.php" style="display:inline;">
+                    <form method="POST" action="../../Representation/demander_infos.php" style="display:inline;">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <button class="btn-action btn-info" type="submit">Demander plus d’informations</button>
                     </form>
@@ -80,7 +80,7 @@
 
 <!--        Zone de texte caché et apparaît après clic sur "Demander plus d’informations"-->
                 <div id="zoneInfos" style="display:none; margin-top:10px;">
-                    <form method="POST" action="demander_infos.php">
+                    <form method="POST" action="../../Representation/demander_infos.php">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <textarea name="commentaire_infos" id="maZoneTexte" rows="4" cols="50" placeholder="Demander plus d'informations..."></textarea><br>
                         <button type="submit" class="btn-action btn-info-submit">Envoyer la demande</button>
