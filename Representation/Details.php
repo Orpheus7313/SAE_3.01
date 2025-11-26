@@ -31,8 +31,8 @@ if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') 
     $absenceDetails = $absencesData->getAbsenceDetailsById($idAbsence);
 }
 $target = ($_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE')
-    ? 'historiqueRP.php'
-    : 'historique.php';
+    ? '/../../Representation/HistoAbsence.php'
+    : '/../../Representation/HistoRP.php';
 
 require( __DIR__ . '/../View/php/justificatif_details.php');
 

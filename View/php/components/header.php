@@ -1,8 +1,7 @@
 <?php
-
-
 $role = $_SESSION['role'] ?? null;
 $prenom = $_SESSION['prenom'] ?? null;
+require (__DIR__ . '/../utils/verify_connexion.php');
 ?>
 <header class="header">
     <div class="header-wrapper">
@@ -27,7 +26,7 @@ $prenom = $_SESSION['prenom'] ?? null;
                     <?php endif; ?>
                     <?php if ($role === 'ENSEIGNANT'): ?>
                         <li><a href="../../../View/php/accueil.php" class="nav-tab">Accueil</a></li>
-                        <li><a href="../../../Representation/HistoRP.php" class="nav-tab">Historique d'absences</a></li>
+                        <li><a href="../../../Representation/HistoRP.php" class="nav-tab">Historique d'absence</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'SECRETAIRE'): ?>
                         <li><a href="../../../View/php/accueil.php" class="nav-tab">Accueil</a></li>

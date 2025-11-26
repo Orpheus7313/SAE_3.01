@@ -2,8 +2,8 @@
 // Debug page: View/php/debug_list_uploads.php
 // Usage: debug_list_uploads.php?idAbsence=123
 
-require_once __DIR__ . '/../../Model/Bdd.php';
-require_once __DIR__ . '/../../Model/JustificatifData.php';
+require_once __DIR__ . '/../Model/Bdd.php';
+require_once __DIR__ . '/../Model/JustificatifData.php';
 
 $idAbsence = isset($_GET['idAbsence']) ? (int) $_GET['idAbsence'] : null;
 if ($idAbsence === null) {

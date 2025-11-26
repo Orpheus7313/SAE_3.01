@@ -1,7 +1,6 @@
 <?php
 global $bdd;
 global $pdo;
-session_start();
 require_once __DIR__ . '/../../Model/Bdd.php';
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE') {

@@ -1,6 +1,4 @@
 <?php
-session_start();
-
 include_once __DIR__ . '/utils/verify_connexion.php';
 ?>
     <!DOCTYPE html>
