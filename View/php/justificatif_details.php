@@ -105,24 +105,31 @@
 
                 <div class="actions-container">
                     <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE'): ?>
+                        <!--Valider -->
                         <form method="POST" action="../../Representation/valider_absence.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                             <button class="btn-action btn-validate" type="submit">Valider</button>
                         </form>
 
+                        <!--Refuser -->
                         <form method="POST" action="../../Representation/refuser_absence.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                             <button class="btn-action btn-refuse" type="submit">Refuser</button>
                         </form>
 
+                        <!--Demander plus d’informations -->
                         <form method="POST" action="../../Representation/demander_infos.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
-                            <button class="btn-action btn-info" type="submit">Demander plus d’informations</button>
+                            <button type="button"
+                                    class="btn-action btn-info"
+                                    onclick="document.getElementById('zoneInfos').style.display='block'">
+                                Demander plus d’informations</button>
                         </form>
                     <?php endif; ?>
                 </div>
 <!--                //Zone de texte caché et apparaît après clic sur "Demander plus d’informations"-->
                 <div id="zoneInfos" style="display:none; margin-top:10px;">
+
                     <form method="POST" action="../../Representation/demander_infos.php">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <label for="maZoneTexte" class="sr-only">Commentaire de demande d'informations</label>
