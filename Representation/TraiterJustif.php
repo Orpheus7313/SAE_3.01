@@ -61,5 +61,5 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterSt
 }
 
 
-require __DIR__ . '/../View/php/traiter_justificatifs.php';
+require __DIR__. '/../View/php/traiter_justificatifs.php';
 ?>

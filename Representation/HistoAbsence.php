@@ -1,61 +1,47 @@
 <?php
-global $bdd;
-global $pdo;
 session_start();
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
-include_once(__DIR__ . '/../View/php/utils/verify_connexion.php');
+include_once __DIR__ . '/../View/php/utils/verify_connexion.php';
 
+// Connexion à la BDD
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
+
+// Instanciation de la classe AbsencesData
 $absencesData = new AbsencesData($pdo);
 
-// Récupérer les absences de l'étudiant connecté
+// Récupérer les absences de l'utilisateur connecté
 $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 
-// Dédupliquer par id si besoin (prévention contre doublons côté SQL)
-$unique = [];
-foreach ($absences as $a) {
-    $unique[$a->id] = $a;
-}
-$absences = array_values($unique);
+// --- Récupération des filtres depuis l'URL ---
+$filterDate   = isset($_GET['filter_date']) && $_GET['filter_date'] !== "" ? $_GET['filter_date'] : null;
+$filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== "" ? $_GET['filter_statut'] : null;
 
-// --- Filtres ---
-$filterStatut = isset($_GET['statut']) && $_GET['statut'] !== "" ? $_GET['statut'] : null;
-$filterDate   = isset($_GET['date']) && $_GET['date'] !== "" ? $_GET['date'] : null;
-
-// Filtrer par statut
-if ($filterStatut) {
-    $absences = array_filter($absences, function($a) use ($filterStatut) {
-        return $a->statut === $filterStatut;
-    });
-}
-
-// Filtrer par date (normalisation Y-m-d)
+// --- Filtrage côté PHP ---
 if ($filterDate) {
-    $absences = array_filter($absences, function($a) use ($filterDate) {
-        if (!$a->date_debut) return false;
-        $absenceDate = date("Y-m-d", strtotime($a->date_debut));
-        return $absenceDate === $filterDate;
-    });
+    $absences = array_filter($absences, fn($a) => !empty($a->date_debut) && date('Y-m-d', strtotime($a->date_debut)) === $filterDate);
+}
+if ($filterStatut) {
+    $absences = array_filter($absences, fn($a) => $a->statut === $filterStatut);
 }
 
 // --- Pagination ---
 $limits = 10;
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
-$offset = ($page - 1) * $limits;
 $totalAbsences = count($absences);
 $totalPages = max(1, ceil($totalAbsences / $limits));
 $page = max(1, min($page, $totalPages));
-
+$offset = ($page - 1) * $limits;
 $absences = array_slice($absences, $offset, $limits);
 
-//Faire fonctionner les filtres de la page (pas toucher)
-function buildPageUrl($page, $statut, $date) {
+// --- Fonction pour générer les URLs de pagination avec filtres ---
+function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
     $params = ['page' => $page];
-    if ($statut) $params['statut'] = $statut;
-    if ($date)   $params['date'] = $date;
+    if ($filterDate) $params['filter_date'] = $filterDate;
+    if ($filterStatut) $params['filter_statut'] = $filterStatut;
     return '?' . http_build_query($params);
 }
+
+// Appel de la vue
 require __DIR__ . '/../View/php/historique.php';
-?>

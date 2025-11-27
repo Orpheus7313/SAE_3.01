@@ -75,20 +75,19 @@
             <?php else: ?>
                 <?php foreach ($absences as $absence): ?>
                     <?php
-                    $justificatif = $justificatifData->getJustificatifsByAbsence($absence->id);
-                    $motif = !empty($justificatif) ? $justificatif[0]->getMotif() : '-';
-                    $student = $userData->getUserById($absence->etudiantId);
-                    $nomComplet = $student ? $student->getPrenom() . ' ' . $student->getNom() : 'Étudiant inconnu';
+
+                    $motif = $absence['motif'] ?? 'Non spécifié';
+                    $nomComplet = $absence['prenom'] . ' ' . $absence['nom'];
                     ?>
                     <tr>
                         <td><?=htmlspecialchars($nomComplet) ?></td>
-                        <td><?= $absence->date_debut ? date('d/m/Y', strtotime($absence->date_debut)) : 'Non spécifié' ?></td>
+                        <td><?= $absence['date_debut'] ? date('d/m/Y', strtotime($absence['date_debut'])) : 'Non spécifié' ?></td>
                         <td><?= htmlspecialchars($motif) ?></td>
                         <td>
-                            <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($absence->id) ?>">Voir justificatifs</a>
+                            <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($absence['id_absence']) ?>">Voir justificatifs</a>
                         </td>
-                        <td class="status <?= htmlspecialchars($absence->statut) ?>">
-                            <?= htmlspecialchars($absence->statut) ?>
+                        <td class="status <?= htmlspecialchars($absence['status']) ?>">
+                            <?= htmlspecialchars($absence['status']) ?>
                             <?php
                             $controle = ($absence->est_controle ?? false) ? 'Oui' : 'Non';
                             ?>

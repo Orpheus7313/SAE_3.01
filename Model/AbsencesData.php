@@ -39,7 +39,7 @@ class AbsencesData
         $stmt = $this->conn->prepare("
         SELECT 
             a.id_absence,
-            a.etat as statut,
+            a.etat as status,
             m.nom as matiere,
             c.date_debut
         FROM absences a
@@ -56,7 +56,7 @@ class AbsencesData
             $absences[] = new Absences(
                 $result['id_absence'],
                 $studentId,
-                $result['statut'],
+                $result['status'],
                 $result['matiere'],
                 $result['date_debut']
             );
@@ -154,7 +154,7 @@ class AbsencesData
         $stmt = $this->conn->prepare("
         SELECT 
             a.id_absence,
-            a.etat as statut,
+            a.etat as status,
             m.nom as matiere,
             c.date_debut
         FROM absences a
@@ -171,7 +171,7 @@ class AbsencesData
             $absences[] = new Absences(
                 $result['id_absence'],
                 $studentId,
-                $result['statut'],
+                $result['status'],
                 $result['matiere'],
                 $result['date_debut']
             );
@@ -293,7 +293,7 @@ class AbsencesData
         SELECT 
             a.id_absence,
             a.id_etudiant,
-            a.etat as statut,
+            a.etat as status,
             c.date_debut
         FROM absences a
         LEFT JOIN cours c ON a.id_cours = c.id_cours
@@ -307,7 +307,7 @@ class AbsencesData
             $absences[] = new Absences(
                 $result['id_absence'],
                 $result['id_etudiant'],
-                $result['statut'],
+                $result['status'],
                 $result['date_debut']
             );
         }
@@ -317,31 +317,39 @@ class AbsencesData
     public function getAbsencesForResponsable(int $responsableId): array
     {
         $stmt = $this->conn->prepare("
-        SELECT 
+              SELECT 
             a.id_absence,
             a.id_etudiant,
-            a.etat as statut,
+            u.nom as nom,
+            u.prenom as prenom,
+            a.etat as status,
             m.nom as matiere,
-            c.date_debut
+            c.date_debut,
+            j.motif as motif
         FROM absences a
-        JOIN users u ON a.id_etudiant = u.id_user
-        JOIN cours c ON a.id_cours = c.id_cours
-        JOIN matieres m ON c.id_matiere = m.id_matiere
-        WHERE u.role='ETUDIANT'
+        INNER JOIN users u ON a.id_etudiant = u.id_user
+        INNER JOIN cours c ON a.id_cours = c.id_cours
+        INNER JOIN matieres m ON c.id_matiere = m.id_matiere
+        INNER JOIN abs_justif ON abs_justif.id_absence = a.id_absence
+        INNER JOIN justificatifs j ON abs_justif.id_justificatif = j.id_justificatif
+        WHERE u.role='ETUDIANT' AND a.etat != 'PENDING'
         ORDER BY c.date_debut DESC
     ");
         $stmt->execute();
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         $absences = [];
-        foreach ($results as $result) {
-            $absences[] = new Absences(
-                $result['id_absence'],
-                $result['id_etudiant'],
-                $result['statut'],
-                $result['matiere'],
-                $result['date_debut']
-            );
+        foreach ($results as $r) {
+            $absences[] = [
+                'id_absence'       => $r['id_absence'],
+                'id_etudiant'      => $r['id_etudiant'],
+                'nom'     => $r['nom'],
+                'prenom'  => $r['prenom'],
+                'status'           => $r['status'],
+                'matiere'          => $r['matiere'],
+                'date_debut'       => $r['date_debut'],
+                'motif'            => $r['motif'] ?? null
+            ];
         }
         return $absences;
     }
