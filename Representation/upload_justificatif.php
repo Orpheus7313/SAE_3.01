@@ -6,7 +6,7 @@ session_start();
 require_once __DIR__ . '../../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
-require_once __DIR__ . '/../Model/MailJustificatif.php';
+require_once __DIR__ . '/../Model/Mail.php';
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
@@ -50,13 +50,13 @@ if (!is_dir($uploadDir)) {
     }
 }
 
-$startTimestamp = isset($_POST['start-date']) ? date('Y-m-d H:i:s', strtotime($_POST['start-date'])) : null;
-$endTimestamp = isset($_POST['end-date']) ? date('Y-m-d H:i:s', strtotime($_POST['end-date'])) : null;
-$motif = isset($_POST['motif']) ? trim($_POST['motif']) : null;
-$commentaire = isset($_POST['commentaire']) ? trim($_POST['commentaire']) : null;
+$startTimestamp = filter_input(INPUT_POST, 'start-date', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+$endTimestamp = filter_input(INPUT_POST, 'end-date', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+$motif = filter_input(INPUT_POST, 'motif', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+$commentaire = filter_input(INPUT_POST, 'commentaire', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-$enableBrowserDebug = isset($_POST['debug']) && $_POST['debug'] == '1';
-$enableServerDebug = isset($_POST['debug_server']) && $_POST['debug_server'] == '1';
+$enableBrowserDebug = filter_input(INPUT_POST, 'enable-browser-debug', FILTER_SANITIZE_NUMBER_INT) == 1;
+$enableServerDebug = filter_input(INPUT_POST, 'enable-server-debug', FILTER_SANITIZE_NUMBER_INT) == 1;
 
 // Normaliser $_FILES quand multiple (file-upload[])
 function normalize_files_array($filePost)
@@ -291,16 +291,60 @@ try {
     try {
         $userId = $_SESSION['user_id'] ?? null;
         if ($userId !== null) {
-            if (class_exists('PHPMailer\\PHPMailer\\PHPMailer')) {
-                $mailer = new MailJustificatif ($pdo, (int)$userId);
-                $mailer->send();
+            $stmt = $pdo->prepare('SELECT id FROM users WHERE id = :id');
+            $stmt->execute(['id' => $userId]);
+            $userId = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            $nom = $user['nom'] ?? '';
+            $prenom = $user['prenom'] ?? '';
+
+            $html = '
+            <html>
+            <meta charset="UTF-8">
+            <head>
+            <title>Justificatif d\'absence</title>
+            </head>
+            <body>
+            <h3>Voici un récapitulatif de votre justificatif d\'absence :</h3>
+            <span> <strong> Nom : </strong> ' . htmlspecialchars($this->nom) . ' </span><br>
+            <span> <strong> Prénom : </strong> ' . htmlspecialchars($this->prenom) . ' </span><br>
+            <span> <strong> Date de début : </strong> ' . htmlspecialchars($this->date_debut) . ' </span><br>
+            <span> <strong> Date de fin : </strong> ' . htmlspecialchars($this->date_fin) . ' </span><br>
+            <span> <strong> Motif : </strong> ' . htmlspecialchars($this->motif) . ' </span><br>
+            <span> <strong> Commentaire : </strong> ' . htmlspecialchars($this->commentaire) . ' </span><br>
+            
+            <hr>
+            <div style="text-align:center;color:#888;margin-top:20px;">
+            <span>Université Polytechnique Hauts-de-France</span><br>
+            <span>Cet e-mail a été généré automatiquement par l\'Université Polytechnique Hauts-de-France.</span>
+            <img src="cid:uphflogo" alt="UPHF" style="width:120px;">
+            </div>
+            </body>
+            </html>
+            ';
+
+            $logoPath = __DIR__ . '/../../images/UPHF_logo.png';
+            if (!file_exists($logoPath)) {
+                die("Logo introuvable : " . $logoPath);
+            }
+
+            $mail = (new Mail())
+                ->to('erin.cousin@uphf.fr')
+                ->subject("Enregistrement de l'absence confirmée")
+                ->body($html) ;
+
+            if (file_exists($logoPath)){
+                $mail->attachImage($logoPath, 'uphf_logo');
+            }
+
+            if ($mail->send()) {
+                error_log("Mail justificatif envoyé à $email");
             } else {
-                error_log('PHPMailer non installé ; email non envoyé.');
+                error_log("Erreur lors de l'envoi du mail au $email");
             }
         }
-    } catch (Exception $mailError) {
-        // Ne pas bloquer le processus principal en cas d'erreur mail
-        error_log('Erreur envoi mail justificatif: ' . $mailError->getMessage());
+    } catch (Exception $e) {
+        error_log("Erreur envoi mail justificatif: " . $e->getMessage());
     }
 
     if ($enableServerDebug) {
