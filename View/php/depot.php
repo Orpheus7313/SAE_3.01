@@ -48,18 +48,10 @@
 
         <div class="file-upload-section">
             <input type="file" id="file-upload" name="file-upload[]" style="display: none;" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple>
-            <label for="file-upload" class="file-upload-btn">Ajouter une pièce jointe (formats acceptés : pdf, jpg, jpeg, png, doc, docx)</label>
+            <!-- Remplacé le label par un bouton qui déclenche le selecteur via JS -->
+            <button type="button" class="file-upload-btn">Ajouter une pièce jointe</button>
+            <span class="file-hint">Formats acceptés : pdf, jpg, jpeg, png, doc, docx — Taille max : 5 MB</span>
             <div class="uploaded-files" id="uploaded-files"></div>
-        </div>
-
-
-        <!-- Options de debug: cocher pour voir les données dans la console du navigateur ou en JSON côté serveur -->
-        <div class="form-group" style="margin-top:10px;">
-            <label class="form-label">Options de test :</label>
-            <div>
-                <label style="margin-right:12px;"><input type="checkbox" name="debug" value="1"> Debug navigateur (console)</label>
-                <label><input type="checkbox" name="debug_server" value="1"> Debug serveur (JSON)</label>
-            </div>
         </div>
 
         <div class="form-actions">

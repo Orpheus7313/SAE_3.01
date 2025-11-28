@@ -3,7 +3,8 @@ global $bdd;
 global $pdo;
 session_start();
 
-require_once __DIR__ . '../../Model/Bdd.php';
+// Correction des chemins d'inclusion (chemins relatifs depuis Representation)
+require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/Mail.php';
@@ -287,61 +288,53 @@ try {
         $pdo->commit();
     }
 
-    // Envoie du mail (sécurisé si PHPMailer manquant)
+    // Envoi du mail (sécurisé si PHPMailer manquant)
     try {
-        $userId = $_SESSION['user_id'] ?? null;
-        if ($userId !== null) {
-            $stmt = $pdo->prepare('SELECT id FROM users WHERE id = :id');
-            $stmt->execute(['id' => $userId]);
-            $userId = $stmt->fetch(PDO::FETCH_ASSOC);
+        // Récupération des informations utilisateur depuis la base (nom, prenom, email)
+        $stmt = $pdo->prepare('SELECT nom, prenom, email FROM users WHERE id_user = :id');
+        $stmt->execute(['id' => $userId]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
+        if ($user) {
             $nom = $user['nom'] ?? '';
             $prenom = $user['prenom'] ?? '';
+            $email = $user['email'] ?? null;
 
-            $html = '
-            <html>
-            <meta charset="UTF-8">
-            <head>
-            <title>Justificatif d\'absence</title>
-            </head>
-            <body>
-            <h3>Voici un récapitulatif de votre justificatif d\'absence :</h3>
-            <span> <strong> Nom : </strong> ' . htmlspecialchars($this->nom) . ' </span><br>
-            <span> <strong> Prénom : </strong> ' . htmlspecialchars($this->prenom) . ' </span><br>
-            <span> <strong> Date de début : </strong> ' . htmlspecialchars($this->date_debut) . ' </span><br>
-            <span> <strong> Date de fin : </strong> ' . htmlspecialchars($this->date_fin) . ' </span><br>
-            <span> <strong> Motif : </strong> ' . htmlspecialchars($this->motif) . ' </span><br>
-            <span> <strong> Commentaire : </strong> ' . htmlspecialchars($this->commentaire) . ' </span><br>
-            
-            <hr>
-            <div style="text-align:center;color:#888;margin-top:20px;">
-            <span>Université Polytechnique Hauts-de-France</span><br>
-            <span>Cet e-mail a été généré automatiquement par l\'Université Polytechnique Hauts-de-France.</span>
-            <img src="cid:uphflogo" alt="UPHF" style="width:120px;">
-            </div>
-            </body>
-            </html>
-            ';
+            // Préparer le HTML de mail en évitant l'utilisation de $this-> (contexte procédural)
+            $html = '<html><meta charset="UTF-8"><head><title>Justificatif d\'absence</title></head><body>' .
+                '<h3>Voici un récapitulatif de votre justificatif d\'absence :</h3>' .
+                '<span> <strong> Nom : </strong> ' . htmlspecialchars($nom) . ' </span><br>' .
+                '<span> <strong> Prénom : </strong> ' . htmlspecialchars($prenom) . ' </span><br>' .
+                '<span> <strong> Date de début : </strong> ' . htmlspecialchars($startTimestamp) . ' </span><br>' .
+                '<span> <strong> Date de fin : </strong> ' . htmlspecialchars($endTimestamp) . ' </span><br>' .
+                '<span> <strong> Motif : </strong> ' . htmlspecialchars($motif) . ' </span><br>' .
+                '<span> <strong> Commentaire : </strong> ' . htmlspecialchars($commentaire) . ' </span><br>' .
+                '<hr><div style="text-align:center;color:#888;margin-top:20px;">' .
+                '<span>Université Polytechnique Hauts-de-France</span><br>' .
+                '<span>Cet e-mail a été généré automatiquement par l\'Université Polytechnique Hauts-de-France.</span>' .
+                '</div></body></html>';
 
-            $logoPath = __DIR__ . '/../../images/UPHF_logo.png';
-            if (!file_exists($logoPath)) {
-                die("Logo introuvable : " . $logoPath);
-            }
+            // Chemin vers le logo (depuis Representation, images est à la racine)
+            $logoPath = realpath(__DIR__ . '/../images/UPHF_logo.png');
 
-            $mail = (new Mail())
-                ->to('erin.cousin@uphf.fr')
-                ->subject("Enregistrement de l'absence confirmée")
-                ->body($html) ;
-
-            if (file_exists($logoPath)){
-                $mail->attachImage($logoPath, 'uphf_logo');
-            }
-
-            if ($mail->send()) {
-                error_log("Mail justificatif envoyé à $email");
+            // Préparer l'objet Mail et envoyer seulement si on a une adresse
+            if ($email !== null && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $mailObj = new Mail($pdo);
+                $mailObj->to($email)->subject("Enregistrement de l'absence confirmée")->body($html);
+                if ($logoPath && file_exists($logoPath)) {
+                    $mailObj->attachImage($logoPath, 'uphf_logo');
+                }
+                $sent = $mailObj->send();
+                if ($sent) {
+                    error_log("Mail justificatif envoyé à $email");
+                } else {
+                    error_log("Erreur lors de l'envoi du mail au $email");
+                }
             } else {
-                error_log("Erreur lors de l'envoi du mail au $email");
+                error_log('Aucun email valide trouvé pour l\'utilisateur id=' . $userId);
             }
+        } else {
+            error_log('Utilisateur introuvable pour id=' . $userId . '. Pas d\'envoi de mail.');
         }
     } catch (Exception $e) {
         error_log("Erreur envoi mail justificatif: " . $e->getMessage());

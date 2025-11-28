@@ -184,10 +184,69 @@ label {
     background-color: #c82333;
 }
 
-.form-actions {
+.file-upload-section {
+    margin-top: 1rem;
     display: flex;
+    flex-direction: row; /* aligner bouton + hint sur une ligne sur écrans larges */
     gap: 1rem;
-    margin-top: 2rem;
+    align-items: center; /* centre verticalement le bouton et le hint */
+    flex-wrap: wrap; /* permet de revenir à la ligne si l'espace est insuffisant */
+}
+
+.file-upload-btn {
+    /* Nouveau style : bouton plus visible et moderne */
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.7rem 1.25rem; /* un peu plus espaçé */
+    border-radius: 10px; /* arrondi plus prononcé */
+    background: linear-gradient(135deg, var(--uphf-light-teal) 0%, var(--uphf-teal) 100%);
+    color: var(--uphf-white);
+    font-weight: 700;
+    border: 0; /* suppression bord clair pour look plat */
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.18s ease, opacity 0.12s ease;
+    font-size: 0.96rem;
+    box-shadow: 0 6px 18px rgba(0, 136, 160, 0.14);
+
+    /* Ajouts pour empêcher l'expansion horizontale */
+    align-self: flex-start; /* garantit que le bouton restera à sa taille intrinsèque */
+    width: auto;
+    max-width: 360px; /* limite la largeur si nécessaire */
+}
+
+.file-hint {
+    font-size: 0.95rem;
+    color: #666;
+    margin-top: 0; /* reset */
+}
+
+.uploaded-files {
+    width: 100%; /* s'étend sous la ligne bouton/hint */
+    margin-top: 0.5rem;
+}
+
+.uploaded-files ul {
+    list-style: none;
+    padding-left: 0;
+    margin: 0.4rem 0 0 0;
+}
+
+/* Responsive: sur petits écrans, empiler verticalement */
+@media (max-width: 768px) {
+    .file-upload-section {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .file-upload-btn {
+        width: auto;
+        max-width: 100%;
+    }
+
+    .file-hint {
+        font-size: 0.9rem;
+    }
 }
 
 /* ===== TABLES ===== */
