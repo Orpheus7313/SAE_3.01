@@ -18,7 +18,7 @@ function notifyAndRedirect($message, $type = 'error', $redirectUrl = '../View/ph
     echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Notification</title>';
     echo '<style>.notif{position:fixed;top:20px;right:20px;padding:15px;border-radius:6px;color:#fff;font-family:Arial,Helvetica,sans-serif;z-index:9999} .notif-success{background:#4caf50} .notif-error{background:#f44336}</style>';
     echo '</head><body>';
-    echo '<div class="notif ' . $class . '>' . $safeMsg . '</div>';
+    echo '<div class="notif ' . $class . '">' . $safeMsg . '</div>';
     echo '<script>setTimeout(function(){window.location.href="' . addslashes($redirectUrl) . '";},' . (int)$delayMs . ')</script>';
     echo '</body></html>';
     exit;
@@ -213,7 +213,7 @@ try {
                     if ($detected !== false) {
                         $fileType = $detected;
                     }
-                    finfo_close($finfo);
+                    // finfo_close($finfo);
                 }
             }
             if ($fileType === null) {

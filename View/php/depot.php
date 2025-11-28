@@ -1,4 +1,7 @@
+<?php require_once __DIR__ . '/utils/verify_connexion.php'; ?>
 
+<!DOCTYPE html>
+<html lang="fr">
 <head>
     <link rel="stylesheet" href="/View/css/depotForm.css">
 </head>

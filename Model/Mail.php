@@ -35,22 +35,26 @@ class Mail {
         $this->mail->setFrom('u7456313258@gmail.com', 'NoReply');
     }
 
+    // Pour savoir à qui envoyer
     public function to(string $email): self {
         $this->mail->clearAddresses();
         $this->mail->addAddress($email);
         return $this;
     }
 
+    // Le sujet du mail
     public function subject(string $subject): self {
         $this->mail->Subject = $subject;
         return $this;
     }
 
+    // Le contenu du mail
     public function body(string $html): self {
         $this->mail->Body = $html;
         return $this;
     }
 
+    // Pour insérer une image dans le mail
     public function attachImage(string $path, string $cid): self {
         $this->mail->addEmbeddedImage($path, $cid);
         return $this;
@@ -61,6 +65,7 @@ class Mail {
         return $this;
     }
 
+    // Fonction pour envoyer le mail
     public function send(): bool {
         try {
             $this->mail->send();
@@ -71,6 +76,7 @@ class Mail {
         }
     }
 
+    // Template pour la demande d'informations supplémentaires avec commentaire du RP
     private function templateDemandeSupplementaire($nom, $prenom, $motif, $date_debut, $date_fin, $com_resp)
     {
         return '
@@ -98,6 +104,7 @@ class Mail {
             </html>';
     }
 
+    // Fonction pour envoyer la demande d'informations supplémentaires
     public function envoyerDemandeInfos($idAbsence, $commentaire)
     {
         $justData = new JustificatifData($this->pdo);
