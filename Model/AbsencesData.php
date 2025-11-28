@@ -68,7 +68,7 @@ class AbsencesData
     public function getAbsencesByStudentIdDetailed(int $studentId): array
     {
         $results = [];
-        $sql = "SELECT id_absence, etat AS statut, matieres.nom as matiere, date_debut, date_fin, users.nom AS enseignant, est_controle AS controle, cours_type 
+        $sql = "SELECT id_absence, etat AS statut, matieres.nom as matiere, date_debut, date_fin, users.nom AS enseignant, est_controle AS controle, cours.cours_type
                 FROM absences
                 JOIN cours USING (id_cours)
                 JOIN matieres USING (id_matiere)
@@ -358,24 +358,14 @@ class AbsencesData
     public function getAbsencesPend(): array
     {
         $stmt = $this->conn->prepare("
-        SELECT DISTINCT 
-            a.id_absence,
-            a.id_etudiant,
-            u.nom AS nom,
-            u.prenom AS prenom,
-            a.etat AS status,
-            m.nom AS matiere,
-            c.date_debut,
-            j.motif AS motif
-        FROM absences a
-        INNER JOIN users u ON a.id_etudiant = u.id_user
-        INNER JOIN cours c ON a.id_cours = c.id_cours
-        INNER JOIN matieres m ON c.id_matiere = m.id_matiere
-        INNER JOIN abs_justif aj ON aj.id_absence = a.id_absence
-        INNER JOIN justificatifs j ON aj.id_justificatif = j.id_justificatif
-        WHERE u.role = 'ETUDIANT' 
-          AND a.etat = 'PENDING'
-        ORDER BY c.date_debut DESC;
+        SELECT absences.id_absence, absences.id_etudiant, users.nom, users.prenom, absences.etat AS status, matieres.nom as matiere, cours.date_debut, justificatifs.motif
+FROM absences
+JOIN users ON(id_etudiant=users.id_user)
+JOIN cours ON(absences.id_cours=cours.id_cours)
+JOIN matieres ON(cours.id_matiere=matieres.id_matiere)
+LEFT JOIN abs_justif ON(absences.id_absence=abs_justif.id_absence)
+LEFT JOIN justificatifs ON(abs_justif.id_justificatif=justificatifs.id_justificatif)
+WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
     ");
         $stmt->execute();
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
