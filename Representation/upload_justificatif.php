@@ -11,9 +11,54 @@ require_once __DIR__ . '/../Model/Mail.php';
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
+// Sauvegarde des valeurs du formulaire dans la session pour préremplissage en cas d'erreur
+function saveOldInput()
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    $old = [];
+    $old['start-date'] = $_POST['start-date'] ?? '';
+    $old['end-date'] = $_POST['end-date'] ?? '';
+    $old['motif'] = $_POST['motif'] ?? '';
+    $old['commentaire'] = $_POST['commentaire'] ?? '';
+
+    // Si des fichiers ont été envoyés, conserver seulement leurs noms (ne pas conserver les binaires)
+    $fileNames = [];
+    if (isset($_FILES['file-upload'])) {
+        $filePost = $_FILES['file-upload'];
+        if (!is_array($filePost['name'])) {
+            if (!empty($filePost['name']) && $filePost['error'] !== UPLOAD_ERR_NO_FILE) {
+                $fileNames[] = $filePost['name'];
+            }
+        } else {
+            foreach ($filePost['name'] as $idx => $name) {
+                $error = $filePost['error'][$idx] ?? UPLOAD_ERR_NO_FILE;
+                if ($error !== UPLOAD_ERR_NO_FILE && $name !== '') {
+                    $fileNames[] = $name;
+                }
+            }
+        }
+    }
+    $old['file_names'] = $fileNames;
+
+    $_SESSION['old_input'] = $old;
+}
+
 // helper: affiche une petite notification puis redirige vers la page de dépôt
 function notifyAndRedirect($message, $type = 'error', $redirectUrl = '../View/php/depot.php', $delayMs = 2500)
 {
+    // Pour les erreurs, sauvegarde l'ancien formulaire
+    if ($type !== 'success') {
+        saveOldInput();
+    } else {
+        // si succès, on efface le contenu sauvegardé
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        unset($_SESSION['old_input']);
+    }
+
     $safeMsg = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $class = $type === 'success' ? 'notif-success' : 'notif-error';
     echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Notification</title>';
