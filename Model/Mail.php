@@ -3,13 +3,21 @@
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
+require_once __DIR__ . '/AbsencesData.php';
+require_once __DIR__ . '/JustificatifData.php';
+
 require_once __DIR__ . '/../vendor/autoload.php';
 
 class Mail {
-
+    private PDO $pdo;
     private PHPMailer $mail;
 
-    public function __construct() {
+    public function __construct(?PDO $pdo = null) {
+
+        // On permet à Mail d’avoir accès à la DB
+        if ($pdo !== null) {
+            $this->pdo = $pdo;
+        }
 
         $this->mail = new PHPMailer(true);
 
@@ -61,5 +69,69 @@ class Mail {
             error_log("Erreur mail : " . $this->mail->ErrorInfo);
             return false;
         }
+    }
+
+    private function templateDemandeSupplementaire($nom, $prenom, $motif, $date_debut, $date_fin, $com_resp)
+    {
+        return '
+            <html>
+             <head>
+              <meta charset="UTF-8">
+              <title>Demande d\'informations supplémentaires</title>
+             </head>
+             <body>
+              <h3>Le responsable pédagogique demande plus d\'information à propos de votre absence</h3>
+              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
+              <span><strong>Motif :</strong> ' . htmlspecialchars($motif) . '</span><br>
+              <span><strong>Date de début :</strong> ' . htmlspecialchars($date_debut) . '</span><br>
+              <span><strong>Date de fin :</strong> ' . htmlspecialchars($date_fin) . '</span><br>
+              <span><strong>Commentaire du responsable :</strong> ' . htmlspecialchars($com_resp) . '</span><br>
+
+              <hr>
+              <div style="text-align:center;color:#888;margin-top:20px;">
+                <span>Université Polytechnique Hauts-de-France</span><br>
+                <span>Cet e-mail a été généré automatiquement par l\'UPHF.</span><br>
+                <img src="cid:uphf_logo" alt="UPHF" style="width:120px;">
+              </div>
+             </body>
+            </html>';
+    }
+
+    public function envoyerDemandeInfos($idAbsence, $commentaire)
+    {
+        $justData = new JustificatifData($this->pdo);
+        $justificatif = $justData->getJustificatifsByAbsence($idAbsence)[0] ?? null;
+
+        if (!$justificatif) {
+            return false;
+        }
+
+        $absence = new AbsencesData($this->pdo);
+        $details = $absence->getAbsenceDetailsById($idAbsence) ?? [];
+
+        $nom = $details['nom_etudiant'] ?? $details['nom'] ?? '';
+        $prenom = $details['prenom'] ?? $details['prenom_etudiant'] ?? '';
+        $motif = $justificatif->getMotif() ?? '';
+        $date_debut = $justificatif->getDateDebut() ?? '';
+        $date_fin = $justificatif->getDateFin() ?? '';
+        $commentaire = $commentaire ?? '';
+
+        $html = $this->templateDemandeSupplementaire(
+            $nom, $prenom, $motif, $date_debut, $date_fin, $commentaire
+        );
+
+        $logoPath = __DIR__ . '/../images/UPHF_logo.png';
+
+        $mail = (new Mail())
+            ->to($details['email'] ?? 'erin.cousin@uphf.fr')
+            ->subject("Demande d'informations complémentaires pour votre justificatif")
+            ->body($html);
+
+        if (file_exists($logoPath)) {
+            $mail->attachImage($logoPath, 'uphf_logo');
+        }
+
+        return $mail->send();
     }
 }
