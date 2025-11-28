@@ -44,7 +44,6 @@ if ($filterStudent) {
 }
 
 
-
 // Pagination
 $limits = 10;
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
@@ -54,6 +53,20 @@ $totalPages = max(1, ceil($totalAbsences / $limits));
 $page = max(1, min($page, $totalPages));
 
 $absences = array_slice($absences, $offset, $limits);
+
+// Vérifier l'existence de justificatifs pour les absences affichées
+$justData = new JustificatifData($pdo);
+$hasJustif = [];
+$idsToCheck = [];
+foreach ($absences as $a) {
+    $id = $a['id_absence'] ?? null;
+    if ($id !== null) {
+        $idsToCheck[] = (int)$id;
+    }
+}
+if (!empty($idsToCheck)) {
+    $hasJustif = $justData->hasJustificatifsForAbsences($idsToCheck);
+}
 
 // Fonction pour générer les URLs de pagination avec filtres
 function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null) {

@@ -197,4 +197,32 @@ class JustificatifData
         return $justifDetailed;
     }
 
+    public function hasJustificatifsForAbsences(array $ids): array
+    {
+        $result = [];
+        if (empty($ids)) return $result;
+
+        // normaliser en entiers uniques
+        $ids = array_values(array_unique(array_map('intval', $ids)));
+
+        // construire placeholders
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $sql = "SELECT DISTINCT id_absence FROM abs_justif WHERE id_absence IN ($placeholders)";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($ids);
+
+        $found = $stmt->fetchAll(\PDO::FETCH_COLUMN, 0);
+        $foundMap = [];
+        foreach ($found as $f) {
+            $foundMap[(int)$f] = true;
+        }
+
+        // remplir le résultat pour chaque id demandé
+        foreach ($ids as $id) {
+            $result[(int)$id] = isset($foundMap[(int)$id]);
+        }
+
+        return $result;
+    }
+
 }

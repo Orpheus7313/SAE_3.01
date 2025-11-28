@@ -60,13 +60,21 @@
                 <tr><td colspan="4" style="text-align:center;">Aucune absence trouvée.</td></tr>
             <?php else: ?>
                 <?php foreach ($absences as $absence): ?>
-                    <tr onclick="window.location.href='../../Representation/depot.php?id=<?= htmlspecialchars($absence->id) ?>';" style="cursor:pointer;">
-                        <td><?= date('d/m H:i', strtotime($absence->date_debut)) ?></td>
-                        <td><?= htmlspecialchars($absence->matiere ?? 'Non défini') ?></td>
-                        <td><?= htmlspecialchars($absence->statut) ?></td>
+                    <?php
+                    $absenceId = is_object($absence) ? ($absence->id ?? $absence->getId()) : ($absence['id_absence'] ?? null);
+                    $has = isset($hasJustif) && is_array($hasJustif) && $absenceId !== null ? (!empty($hasJustif[(int)$absenceId]) ? true : false) : false;
+                    ?>
+                    <tr onclick="window.location.href='../../Representation/depot.php?id=<?= htmlspecialchars($absenceId) ?>';" style="cursor:pointer;">
+                        <td><?= date('d/m H:i', strtotime(is_object($absence) ? $absence->date_debut : $absence['date_debut'])) ?></td>
+                        <td><?= htmlspecialchars(is_object($absence) ? $absence->matiere : ($absence['matiere'] ?? 'Non défini')) ?></td>
+                        <td><?= htmlspecialchars(is_object($absence) ? $absence->statut : ($absence['status'] ?? '')) ?></td>
                         <td>
-                            <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($absence->id) ?>"
-                               onclick="event.stopPropagation();">Voir justificatifs</a>
+                            <?php if ($has): ?>
+                                <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($absenceId) ?>"
+                                   onclick="event.stopPropagation();">Voir justificatifs</a>
+                            <?php else: ?>
+                                <span style="color:#666;font-size:0.95rem;">Aucun</span>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

@@ -70,7 +70,7 @@
             <tbody>
             <?php if (empty($absences)): ?>
                 <tr>
-                    <td colspan="4" style="text-align:center; padding:1rem;">Aucune absence trouvée.</td>
+                    <td colspan="6" style="text-align:center; padding:1rem;">Aucune absence trouvée.</td>
                 </tr>
             <?php else: ?>
                 <?php foreach ($absences as $absence): ?>
@@ -78,13 +78,19 @@
 
                     $motif = $absence['motif'] ?? 'Non spécifié';
                     $nomComplet = $absence['prenom'] . ' ' . $absence['nom'];
+                    $aid = $absence['id_absence'] ?? null;
+                    $has = isset($hasJustif) && is_array($hasJustif) && $aid !== null ? (!empty($hasJustif[(int)$aid]) ? true : false) : false;
                     ?>
                     <tr>
                         <td><?=htmlspecialchars($nomComplet) ?></td>
                         <td><?= $absence['date_debut'] ? date('d/m/Y', strtotime($absence['date_debut'])) : 'Non spécifié' ?></td>
                         <td><?= htmlspecialchars($motif) ?></td>
                         <td>
-                            <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($absence['id_absence']) ?>">Voir justificatifs</a>
+                            <?php if ($has): ?>
+                                <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($aid) ?>">Voir justificatifs</a>
+                            <?php else: ?>
+                                <span style="color:#666;">Aucun</span>
+                            <?php endif; ?>
                         </td>
                         <td class="status <?= htmlspecialchars($absence['status']) ?>">
                             <?= htmlspecialchars($absence['status']) ?>
