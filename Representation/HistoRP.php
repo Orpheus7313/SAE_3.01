@@ -15,7 +15,7 @@ $absencesData = new AbsencesData($pdo);
 $userData = new UserData($pdo);
 $allStudents = $userData->getAllStudents();
 
-$absences = $absencesData->getAbsencesForResponsable($_SESSION['user_id']);
+$absences = $absencesData->getAbsencesForResponsable();
 
 // Récupération des filtres depuis l'URL
 $filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET['filter_date'] : null;

@@ -314,7 +314,7 @@ class AbsencesData
         return $absences;
     }
 
-    public function getAbsencesForResponsable(int $responsableId): array
+    public function getAbsencesForResponsable(): array
     {
         $stmt = $this->conn->prepare("
               SELECT 
@@ -354,6 +354,47 @@ class AbsencesData
         return $absences;
     }
 
+
+    public function getAbsencesPend(): array
+    {
+        $stmt = $this->conn->prepare("
+        SELECT DISTINCT 
+            a.id_absence,
+            a.id_etudiant,
+            u.nom AS nom,
+            u.prenom AS prenom,
+            a.etat AS status,
+            m.nom AS matiere,
+            c.date_debut,
+            j.motif AS motif
+        FROM absences a
+        INNER JOIN users u ON a.id_etudiant = u.id_user
+        INNER JOIN cours c ON a.id_cours = c.id_cours
+        INNER JOIN matieres m ON c.id_matiere = m.id_matiere
+        INNER JOIN abs_justif aj ON aj.id_absence = a.id_absence
+        INNER JOIN justificatifs j ON aj.id_justificatif = j.id_justificatif
+        WHERE u.role = 'ETUDIANT' 
+          AND a.etat = 'PENDING'
+        ORDER BY c.date_debut DESC;
+    ");
+        $stmt->execute();
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $absences = [];
+        foreach ($results as $r) {
+            $absences[] = [
+                'id_absence'  => $r['id_absence'],
+                'id_etudiant' => $r['id_etudiant'],
+                'nom'         => $r['nom'],
+                'prenom'      => $r['prenom'],
+                'status'      => $r['status'],
+                'matiere'     => $r['matiere'],
+                'date_debut'  => $r['date_debut'],
+                'motif'       => $r['motif'] ?? null
+            ];
+        }
+        return $absences;
+    }
     public function getAbsenceDetailsById(int $idAbsence): ?array
     {
         $sql = "
