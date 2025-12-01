@@ -1,5 +1,9 @@
 <?php
 
+
+/**
+ * This Class Represent a user in the system.
+ */
 class User
 {
     private int $id;

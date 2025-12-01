@@ -17,14 +17,14 @@ if (!isset($_POST['idAbsence'])) {
 
 $idAbsence = (int)$_POST['idAbsence'];
 
-// Vérifier le rôle
+// check if user is ENSEIGNANT_RESPONSABLE
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE') {
     header('Location: /Representation/HistoRP.php?error=forbidden');
     exit();
 }
 
 $ok = $absencesData->setAbsenceStatus($idAbsence, 'DECLINED');
-
+// Redirect back to the absence details page with status
 $redirect = '/Representation/Details.php?id=' . $idAbsence . '&status=declined' . ($ok ? '' : '&error=update_failed');
 header('Location: ' . $redirect);
 exit();

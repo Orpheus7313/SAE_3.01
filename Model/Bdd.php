@@ -1,7 +1,13 @@
 <?php
 
+/**
+ *Class Bdd - manages the connection to the database and provides methods to interact with it, The Database is implemented as a singleton to avoid multiple connection .
+ */
 class Bdd
 {
+    /**
+     * @var null
+     */
     private static $instance = null;
     private string $host = "node2.liruz.fr";
 
@@ -26,6 +32,10 @@ class Bdd
         }
     }
 
+    /**
+     * Static method to get the singleton instance of the Bdd class.
+     * @return  Bdd::instance
+     */
     public static function getInstance()
     {
         if (Bdd::$instance === null) {
@@ -34,6 +44,10 @@ class Bdd
         return Bdd::$instance;
     }
 
+    /**
+     * Method to get the PDO connection.
+     * @return PDO
+     */
     public function getConnection(): PDO
     {
         return $this->pdo;

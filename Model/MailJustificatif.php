@@ -12,6 +12,9 @@ if (file_exists($autoloadPath)) {
 }
 require_once __DIR__ . '/userData.php';
 
+/**
+ * Class MailJustificatif that manage sending Documentary proof mail with PHPMailer when we create a Documentary proof.
+ */
 class MailJustificatif {
     private $pdo;
     private $userId;

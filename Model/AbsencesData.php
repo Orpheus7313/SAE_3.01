@@ -11,7 +11,7 @@ class AbsencesData
     public function __construct($pdo = null)
     {
         $conn = $pdo;
-
+        //Verifier la connexion PDO globale si aucune n'est fournie
         if ($conn === null) {
             if (isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
                 $conn = $GLOBALS['pdo'];
@@ -34,6 +34,8 @@ class AbsencesData
         $this->conn = $conn;
     }
 
+
+    // Récupérer les absences d'un étudiant par son ID
     public function getAbsencesByStudentId(int $studentId): array
     {
         $stmt = $this->conn->prepare("
@@ -194,7 +196,7 @@ class AbsencesData
     }
 
     // Nouvelle méthode : récupérer les ids d'absences d'un étudiant entre deux timestamps (inclusifs)
-    // startTs ou endTs peuvent être null pour indiquer une borne ouverte
+    // startTs ou endTs peuvent être null pour indiquer une borne ouverte (Erwann)
     public function getAbsenceIdsByStudentBetweenDates(int $studentId, ?string $startTs, ?string $endTs): array
     {
         $sql = "SELECT a.id_absence, c.date_debut
@@ -230,7 +232,7 @@ class AbsencesData
         return $ids;
     }
 
-    // Nouvelle méthode : lier un justificatif à plusieurs absences
+    // lier un justificatif à plusieurs absences (Erwann)
     public function linkJustificatifToMultipleAbsences(int $idJustificatif, array $idAbsences): int
     {
         if (empty($idAbsences)) {
@@ -286,7 +288,7 @@ class AbsencesData
 
         return $inserted;
     }
-
+// Récupérer les absences par statut (Pending/Validate/Refused)
     public function getAbsencesByStatus(string $status): array
     {
         $stmt = $this->conn->prepare("
@@ -313,7 +315,7 @@ class AbsencesData
         }
         return $absences;
     }
-
+    // Récupérer toutes les absences pour le bon fonctionnement des historiques du responsable pédagogique.
     public function getAbsencesForResponsable(): array
     {
         $stmt = $this->conn->prepare("
@@ -355,6 +357,7 @@ class AbsencesData
     }
 
 
+    //Récuperer les absences en attentes pour l'historique des absences en attentes
     public function getAbsencesPend(): array
     {
         $stmt = $this->conn->prepare("
@@ -385,6 +388,8 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
         }
         return $absences;
     }
+
+    //Obtenir les data d'une absence pour la vue détaillées de celle-ci
     public function getAbsenceDetailsById(int $idAbsence): ?array
     {
         $sql = "
@@ -415,7 +420,7 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
         return $result ?: null;
     }
 
-
+    // Mettre à jour le statut d'une absence
     public function setAbsenceStatus(int $idAbsence, string $status): bool
     {
         $sql = "UPDATE absences SET etat = :status WHERE id_absence = :idAbsence";

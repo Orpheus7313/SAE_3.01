@@ -11,7 +11,7 @@ require_once __DIR__ . '/../Model/Mail.php';
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
-// Sauvegarde des valeurs du formulaire dans la session pour préremplissage en cas d'erreur
+// save of old input in session
 function saveOldInput()
 {
     if (session_status() === PHP_SESSION_NONE) {
@@ -23,7 +23,7 @@ function saveOldInput()
     $old['motif'] = $_POST['motif'] ?? '';
     $old['commentaire'] = $_POST['commentaire'] ?? '';
 
-    // Si des fichiers ont été envoyés, conserver seulement leurs noms (ne pas conserver les binaires)
+    // if files were uploaded, save their names
     $fileNames = [];
     if (isset($_FILES['file-upload'])) {
         $filePost = $_FILES['file-upload'];
@@ -45,14 +45,14 @@ function saveOldInput()
     $_SESSION['old_input'] = $old;
 }
 
-// helper: affiche une petite notification puis redirige vers la page de dépôt
+// helper: show notification and redirect
 function notifyAndRedirect($message, $type = 'error', $redirectUrl = '../View/php/depot.php', $delayMs = 2500)
 {
-    // Pour les erreurs, sauvegarde l'ancien formulaire
+    //for errors, save old input
     if ($type !== 'success') {
         saveOldInput();
     } else {
-        // si succès, on efface le contenu sauvegardé
+        // if success, clear old input
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
@@ -70,23 +70,22 @@ function notifyAndRedirect($message, $type = 'error', $redirectUrl = '../View/ph
     exit;
 }
 
-// Racine du dossier uploads
+// root upload directory
 $uploadsRoot = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR;
 if (!is_dir($uploadsRoot)) {
     if (!mkdir($uploadsRoot, 0775, true) && !is_dir($uploadsRoot)) {
-        // Remplacer la sortie textuelle par une notification + redirection
+        // replace text output with notification + redirect
         notifyAndRedirect('Impossible de créer le dossier d\'upload: ' . $uploadsRoot, 'error');
     }
 }
-
-// On n'utilise plus idAbsence provenant du formulaire. On dépose à partir des dates et de l'utilisateur connecté.
+//We dont use idAbsence from the form anymore. We upload based on dates and logged in user.
 $userId = $_SESSION['user_id'] ?? null;
 if ($userId === null) {
     header('Location: ../View/php/depot.php');
     die();
 }
 
-// Créer un sous-dossier par utilisateur pour éviter collisions
+// Create a directory for each user to avoid name collisions
 $safeUser = preg_replace('/[^a-zA-Z0-9_\-]/', '_', (string)$userId);
 $uploadDir = $uploadsRoot . 'user_' . $safeUser . DIRECTORY_SEPARATOR;
 if (!is_dir($uploadDir)) {
@@ -95,7 +94,7 @@ if (!is_dir($uploadDir)) {
         notifyAndRedirect('Impossible de créer le dossier d\'upload pour l\'utilisateur: ' . $uploadDir, 'error');
     }
 }
-
+//retrieve and sanitize inputs to avoid malicious data.
 $startTimestamp = filter_input(INPUT_POST, 'start-date', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 $endTimestamp = filter_input(INPUT_POST, 'end-date', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 $motif = filter_input(INPUT_POST, 'motif', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
@@ -104,32 +103,30 @@ $commentaire = filter_input(INPUT_POST, 'commentaire', FILTER_SANITIZE_FULL_SPEC
 $enableBrowserDebug = filter_input(INPUT_POST, 'enable-browser-debug', FILTER_SANITIZE_NUMBER_INT) == 1;
 $enableServerDebug = filter_input(INPUT_POST, 'enable-server-debug', FILTER_SANITIZE_NUMBER_INT) == 1;
 
-// Normaliser $_FILES quand multiple (file-upload[])
+// normalize the $_FILES array to a consistent format
 function normalize_files_array($filePost)
 {
     $files = [];
-
-    // Cas où le champ est une entrée unique (non-array)
+    //case where field is a single entry (non-array)
     if (!isset($filePost['name'])) {
         return [];
     }
 
     if (!is_array($filePost['name'])) {
-        // entrée unique: vérifier qu'un fichier a bien été fourni
+        //unique input : check that a file was actually provided
         if (empty($filePost['name']) || (isset($filePost['error']) && $filePost['error'] === UPLOAD_ERR_NO_FILE)) {
             return [];
         }
         $files[] = $filePost;
         return $files;
     }
-
-    // Cas multiple: parcourir et ajouter seulement les fichiers valides
+    // case where field is multiple : check each entry and add only valid files
     $count = count($filePost['name']);
     for ($i = 0; $i < $count; $i++) {
         $name = $filePost['name'][$i] ?? '';
         $error = $filePost['error'][$i] ?? UPLOAD_ERR_NO_FILE;
         if ($error === UPLOAD_ERR_NO_FILE) {
-            continue; // pas de fichier sélectionné pour cet index
+            continue; // no file selected for this entry
         }
         if ($name === '' || $name === null) {
             continue;
@@ -145,14 +142,13 @@ function normalize_files_array($filePost)
 
     return $files;
 }
-
-// Récupérer les fichiers si le champ existe (upload optionnel)
+//fetch uploaded files if set
 $files = [];
 if (isset($_FILES['file-upload'])) {
     $files = normalize_files_array($_FILES['file-upload']);
 }
 
-// Limiter le nombre de fichiers (par exemple 3)
+// limit number of files allowed (max 3)
 $maxFiles = 3;
 if (count($files) > $maxFiles) {
     notifyAndRedirect('Trop de fichiers envoyés (max ' . $maxFiles . ').', 'error');
@@ -179,7 +175,7 @@ if ($enableBrowserDebug) {
     exit;
 }
 
-// Paramètres autorisés
+// authorized parameters
 $allowedTypes = [
     'application/pdf',
     'image/jpeg',
@@ -190,40 +186,37 @@ $allowedTypes = [
 $allowedExts = ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx'];
 $maxSize = 2 * 1024 * 1024; // 2 Mo
 
-// Préparer arrays pour tracking
-$movedFiles = []; // chemins complets déjà déplacés
+// Prepare array for tracking moved files and inserted IDs
+$movedFiles = [];
 $insertedIds = [];
 
-// Connexion BDD et transaction
+// DDB operations
 try {
     $data = new JustificatifData($pdo);
     $absences = new AbsencesData($pdo);
 
-    // Récupérer les absences entre dates pour l'utilisateur (peut être vide)
+    // fetch absence IDs between the provided dates for the user
     $idsBetween = $absences->getAbsenceIdsByStudentBetweenDates((int)$userId, $startTimestamp, $endTimestamp);
-
-    // Si aucune absence trouvée entre ces dates, on ne crée pas de justificatif en base
+    // if no absences found between those dates , we didn't  create justificative in database
     if (empty($idsBetween)) {
-        // Ne pas démarrer de transaction, ne pas déplacer de fichiers
         notifyAndRedirect('Aucune absence trouvée entre ces dates; le justificatif n\'a pas été enregistré.', 'error');
     }
 
-    // Démarrer transaction seulement si aucune n'est active
+    // start operation only if none started
     $startedTx = false;
     if ($pdo->inTransaction() === false) {
         $pdo->beginTransaction();
         $startedTx = true;
     }
-
-    // Si des fichiers sont fournis, on crée un justificatif par fichier, sinon un justificatif vide
+    // if files are provided, create one justificatif per file, else create an empty justificatif
     if (!empty($files)) {
         foreach ($files as $file) {
-            // Ignorer les entrées où aucun fichier n'a été sélectionné (sécurité additionnelle)
+            //ignore inputs where no file was selected (extra safety)
             if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
                 continue;
             }
 
-            // Vérifications fichier par fichier
+            // check files per file
             $fileError = $file['error'];
             if ($fileError === UPLOAD_ERR_NO_FILE) {
                 continue;
@@ -250,7 +243,7 @@ try {
                 throw new \Exception('Le fichier temporaire n\'a pas été reçu via HTTP POST.');
             }
 
-            // détection du mime
+
             $fileType = null;
             if (function_exists('finfo_open')) {
                 $finfo = finfo_open(FILEINFO_MIME_TYPE);
@@ -259,7 +252,6 @@ try {
                     if ($detected !== false) {
                         $fileType = $detected;
                     }
-                    // finfo_close($finfo);
                 }
             }
             if ($fileType === null) {
@@ -273,7 +265,7 @@ try {
                 throw new \Exception('Fichier trop volumineux (max 2 Mo).');
             }
 
-            // Déplacer dans le dossier spécifique à l'utilisateur
+            // place file with unique name in the matching user directory
             $attempts = 0;
             do {
                 $newFileName = 'justif_' . bin2hex(random_bytes(8)) . '.' . $fileExt;
@@ -288,13 +280,11 @@ try {
                 throw new \Exception('Erreur lors de l\'upload du fichier. Destination: ' . $destPath);
             }
 
-            // stocker pour cleanup éventuel
+            // track moved file for cleanup in case of error
             $movedFiles[] = $destPath;
-
-            // Stocker chemin relatif en base (par ex. uploads/user_<id>/file.pdf)
+            //track relative path in base for later retrieval
             $relativePath = 'uploads/user_' . $safeUser . '/' . $newFileName;
-
-            // Insérer en base (un enregistrement par fichier). On suppose que insertJustificatif retourne l'id.
+            //insert justificatif in database, we suppose that insertJustificatif returns the inserted id
             $insertedId = $data->insertJustificatif(null, $startTimestamp, $endTimestamp, $motif, $commentaire, $newFileName, $relativePath);
 
             if (empty($insertedId) || !is_numeric($insertedId)) {
@@ -302,8 +292,7 @@ try {
             }
 
             $insertedIds[] = (int)$insertedId;
-
-            // Lier à toutes les absences trouvées entre les dates (si existantes)
+            //link to absences found between those dates(if any)
             if (!empty($idsBetween)) {
                 $linked = $absences->linkJustificatifToMultipleAbsences((int)$insertedId, $idsBetween);
                 if ($linked <= 0) {
@@ -312,14 +301,14 @@ try {
             }
         }
     } else {
-        // Aucun fichier fourni: créer un justificatif vide
+        //no files provided, create an empty justificatif
         $insertedId = $data->insertJustificatif(null, $startTimestamp, $endTimestamp, $motif, $commentaire, '', '');
         if (empty($insertedId) || !is_numeric($insertedId)) {
             throw new \Exception('Insertion du justificatif en base a échoué ou n\'a pas retourné d\'identifiant.');
         }
         $insertedIds[] = (int)$insertedId;
 
-        // Lier aux absences trouvées (si existantes)
+        // link to absences found between those dates(if any))
         if (!empty($idsBetween)) {
             $linked = $absences->linkJustificatifToMultipleAbsences((int)$insertedId, $idsBetween);
             if ($linked <= 0) {
@@ -328,14 +317,14 @@ try {
         }
     }
 
-    // Commit si on a démarré la transaction
+    // commit only if we started the transaction
     if ($startedTx && $pdo->inTransaction()) {
         $pdo->commit();
     }
 
-    // Envoi du mail (sécurisé si PHPMailer manquant)
+    // send confirmation mail to user(with PHPMailer)
     try {
-        // Récupération des informations utilisateur depuis la base (nom, prenom, email)
+        // fetch user info from base (name, firstname, email)
         $stmt = $pdo->prepare('SELECT nom, prenom, email FROM users WHERE id_user = :id');
         $stmt->execute(['id' => $userId]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -344,8 +333,7 @@ try {
             $nom = $user['nom'] ?? '';
             $prenom = $user['prenom'] ?? '';
             $email = $user['email'] ?? null;
-
-            // Préparer le HTML de mail en évitant l'utilisation de $this-> (contexte procédural)
+            //prepare email HTML content avoiding $this-> (procedural context)
             $html = '<html><meta charset="UTF-8"><head><title>Justificatif d\'absence</title></head><body>' .
                 '<h3>Voici un récapitulatif de votre justificatif d\'absence :</h3>' .
                 '<span> <strong> Nom : </strong> ' . htmlspecialchars($nom) . ' </span><br>' .
@@ -358,17 +346,16 @@ try {
                 '<span>Université Polytechnique Hauts-de-France</span><br>' .
                 '<span>Cet e-mail a été généré automatiquement par l\'Université Polytechnique Hauts-de-France.</span>' .
                 '</div></body></html>';
-
-            // Chemin vers le logo (depuis Representation, images est à la racine)
+            //path to logo (from Representation, images is at root)
             $logoPath = realpath(__DIR__ . '/../images/UPHF_logo.png');
-
-            // Préparer l'objet Mail et envoyer seulement si on a une adresse
+            //prepare Mail object and send only if we have an email
             if ($email !== null && filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $mailObj = new Mail($pdo);
                 $mailObj->to($email)->subject("Enregistrement de l'absence confirmée")->body($html);
                 if ($logoPath && file_exists($logoPath)) {
                     $mailObj->attachImage($logoPath, 'uphf_logo');
                 }
+                //error_log("Envoi du mail à $email");
                 $sent = $mailObj->send();
                 if ($sent) {
                     error_log("Mail justificatif envoyé à $email");
@@ -390,16 +377,17 @@ try {
         echo json_encode(['status' => 'success', 'ids' => $insertedIds, 'paths' => $movedFiles], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         exit;
     }
+    //Replace text output with notification + redirect to depot.php
 
-    // Remplacer la sortie textuelle par une notification qui redirige vers la page de dépôt
     notifyAndRedirect('Le justificatif a été enregistré avec succès.', 'success');
     exit;
 } catch (Exception $e) {
-    // rollback DB seulement si on a démarré la transaction
+    //rollback DB only if we started the transaction
+
     if (isset($pdo) && isset($startedTx) && $startedTx && $pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    // supprimer les fichiers déjà déplacés
+    //delete any moved files to avoid orphan files
     if (!empty($movedFiles)) {
         foreach ($movedFiles as $f) {
             if (file_exists($f)) {
@@ -407,7 +395,7 @@ try {
             }
         }
     }
-    // Remplacer l'erreur text/plain par une notification + redirection
+    //replace error text ouput with notification + redirect
     notifyAndRedirect('Erreur: ' . $e->getMessage(), 'error');
     exit;
 }
