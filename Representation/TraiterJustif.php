@@ -1,4 +1,5 @@
 <?php
+// Start the session and include necessary files
 session_start();
 global $pdo;
 
@@ -6,29 +7,24 @@ require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/UserData.php';
-
+// Get database connection
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
-
+// Verify that user is logged in
 include_once __DIR__ . '/../View/php/utils/verify_connexion.php';
-
+// Object instantiation
 $absencesData = new AbsencesData($pdo);
 $absences = $absencesData->getAbsencesPend();
-$justificatifData = new JustificatifData($pdo);
 $userData = new UserData($pdo);
 
 $allStudents = $userData->getAllStudents();
 
-$absences = array_filter($absences, function ($a) {
-    return isset($a['status']) && $a['status'] === 'PENDING';
-});
-
-// Récupération des filtres depuis l'URL
+//fetch filters from URL
 $filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET['filter_date'] : null;
 $filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== '' ? $_GET['filter_statut'] : null;
 $filterStudent = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? $_GET['filter_student'] : null;
 
-// Filtrage côté PHP
+// PHP-side filtering
 if ($filterDate) {
     $absences = array_filter($absences, function ($a) use ($filterDate) {
         if (empty($a['date_debut'])) return false;
@@ -36,13 +32,13 @@ if ($filterDate) {
         return $absenceDate === $filterDate;
     });
 }
-
+// filter by status
 if ($filterStatut) {
     $absences = array_filter($absences, function ($a) use ($filterStatut) {
         return (string)($a['status'] ?? '') === (string)$filterStatut;
     });
 }
-
+//filter by student
 if ($filterStudent) {
     $absences = array_filter($absences, function ($a) use ($filterStudent) {
         return (string)($a['id_etudiant'] ?? '') === (string)$filterStudent;
@@ -60,7 +56,7 @@ $page = max(1, min($page, $totalPages));
 
 $absences = array_slice($absences, $offset, $limits);
 
-// Fonction pour générer les URLs de pagination avec filtres
+// function to build page URL with filters
 function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null)
 {
     $params = ['page' => $page];
@@ -69,6 +65,6 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterSt
     if ($filterStudent) $params['filter_student'] = $filterStudent;
     return '?' . http_build_query($params);
 }
-
+// render the HistoriqueRP view
 require __DIR__ . '/../View/php/historiqueRP.php';
 ?>

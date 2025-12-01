@@ -1,25 +1,26 @@
 <?php
+// start the session and include necessary files
 session_start();
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 include_once __DIR__ . '/../View/php/utils/verify_connexion.php';
 
-// Connexion à la BDD
+// get database connection
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
-// Instanciation de la classe AbsencesData
+// instantiate AbsencesData
 $absencesData = new AbsencesData($pdo);
 
-// Récupérer les absences de l'utilisateur connecté
+// retrieve absences for the logged-in student
 $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 
-// --- Récupération des filtres depuis l'URL ---
+// fetch filters from URL
 $filterDate   = isset($_GET['filter_date']) && $_GET['filter_date'] !== "" ? $_GET['filter_date'] : null;
 $filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== "" ? $_GET['filter_statut'] : null;
 
-// --- Filtrage côté PHP ---
+// PHP-side filtering
 if ($filterDate) {
     $absences = array_filter($absences, fn($a) => !empty($a->date_debut) && date('Y-m-d', strtotime($a->date_debut)) === $filterDate);
 }
@@ -27,7 +28,7 @@ if ($filterStatut) {
     $absences = array_filter($absences, fn($a) => $a->statut === $filterStatut);
 }
 
-// --- Pagination ---
+//Pagination
 $limits = 10;
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
 $totalAbsences = count($absences);
@@ -36,7 +37,7 @@ $page = max(1, min($page, $totalPages));
 $offset = ($page - 1) * $limits;
 $absences = array_slice($absences, $offset, $limits);
 
-// --- Vérifier l'existence de justificatifs pour les absences affichées (évite d'interroger la BDD pour toutes les absences)
+// check for justificatifs for each absence
 $justData = new JustificatifData($pdo);
 $hasJustif = [];
 $idsToCheck = [];
@@ -50,7 +51,7 @@ if (!empty($idsToCheck)) {
     $hasJustif = $justData->hasJustificatifsForAbsences($idsToCheck);
 }
 
-// --- Fonction pour générer les URLs de pagination avec filtres ---
+// function that generate the pagination URLs with filters
 function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
     $params = ['page' => $page];
     if ($filterDate) $params['filter_date'] = $filterDate;
@@ -58,5 +59,5 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
     return '?' . http_build_query($params);
 }
 
-// Appel de la vue
+// render the historique view
 require __DIR__ . '/../View/php/historique.php';

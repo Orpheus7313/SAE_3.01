@@ -4,6 +4,9 @@
 require_once __DIR__ . '/Justificatif.php';
 require_once __DIR__ . '/JustificatifDetailed.php';
 
+/**
+ * Data access class for Justificatif entities and  regroup request.
+ */
 class JustificatifData
 {
     private $conn;
@@ -12,6 +15,7 @@ class JustificatifData
     {
         $this->conn = $pdo;
     }
+
 
     public function getJustificatifById(int $id): ?\Model\Justificatif
     {
@@ -37,7 +41,6 @@ class JustificatifData
 
     public function insertJustificatif($idAbsence, $startTs, $endTs, $motif, $commentaire, $pdfName, $pdfPath)
     {
-        // Support Postgres RETURNING et fallback pour MySQL/SQLite via lastInsertId()
         $driver = $this->conn->getAttribute(\PDO::ATTR_DRIVER_NAME);
 
         if ($driver === 'pgsql') {
@@ -64,7 +67,6 @@ class JustificatifData
 
             return (int)$id;
         } else {
-            // Fallback générique (MySQL, SQLite...) : INSERT sans RETURNING
             $sql = "INSERT INTO justificatifs (date_debut, date_fin, motif, commentaire, nom_fichier, chemin_fichier)"
                  . " VALUES (:start_ts, :end_ts, :motif, :commentaire, :pdf_name, :pdf_path)";
             $stmt = $this->conn->prepare($sql);

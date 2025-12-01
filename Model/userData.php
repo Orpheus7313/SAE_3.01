@@ -2,6 +2,9 @@
 require_once 'User.php';
 global $pdo;
 
+/**
+ * This class handles user data operations such as authentification of users in the database .
+ */
 class UserData
 {
     private $conn;

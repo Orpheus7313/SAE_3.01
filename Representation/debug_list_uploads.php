@@ -18,7 +18,7 @@ $data = new \JustificatifData($pdo);
 
 $justifs = $data->getJustificatifsByAbsence($idAbsence);
 
-// Liste les enregistrements en base
+// list justificatifs from database
 $result = [
     'db' => [],
     'files_on_disk' => [],
@@ -36,7 +36,7 @@ foreach ($justifs as $j) {
     ];
 }
 
-// Liste les fichiers présents dans le dossier uploads/absence_<id>
+// list files that exist in the uploads/absence_<id>  directory
 $uploadsRoot = dirname(__DIR__, 1) . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR; // fix relative
 // Correction: la racine du projet est deux niveaux au dessus de View/php
 $projectRoot = dirname(__DIR__, 2);

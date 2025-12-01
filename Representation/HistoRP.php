@@ -1,4 +1,5 @@
 <?php
+// session start if not already started
 session_start();
 global $pdo;
 
@@ -7,23 +8,25 @@ require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/UserData.php';
-
+// get database connection
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
-
+// object instanciation
 $absencesData = new AbsencesData($pdo);
 $userData = new UserData($pdo);
+// get all students
 $allStudents = $userData->getAllStudents();
-
+//get all absences for the responsable
 $absences = $absencesData->getAbsencesForResponsable();
 
-// Récupération des filtres depuis l'URL
+// get filters from URL
 $filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET['filter_date'] : null;
 $filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== '' ? $_GET['filter_statut'] : null;
 $filterStudent = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? $_GET['filter_student'] : null;
 
 // Filtrage côté PHP
 if ($filterDate) {
+    //array_filter to filter absences by date
     $absences = array_filter($absences, function($a) use ($filterDate) {
         if (empty($a['date_debut'])) return false;
         $absenceDate = date('Y-m-d', strtotime($a['date_debut']));
@@ -106,7 +109,7 @@ usort($displayAll, function($x, $y) {
 $absences = $displayAll;
 // --- FIN DU GROUPAGE ---
 
-// Pagination
+// pagination limits = 10
 $limits = 10;
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
 $offset = ($page - 1) * $limits;
@@ -116,7 +119,7 @@ $page = max(1, min($page, $totalPages));
 
 $absences = array_slice($absences, $offset, $limits);
 
-// Vérifier l'existence de justificatifs pour les absences affichées
+// check for justificatifs for each absence
 $justData = new JustificatifData($pdo);
 $hasJustif = [];
 $idsToCheck = [];
@@ -236,6 +239,6 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterSt
     if ($filterStudent) $params['filter_student'] = $filterStudent;
     return '?' . http_build_query($params);
 }
-
+// include RP historique view
 require __DIR__ . '/../View/php/historiqueRP.php';
 ?>

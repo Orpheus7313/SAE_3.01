@@ -2,6 +2,9 @@
 
 namespace Model;
 
+/**
+ *Represent a justificatif for an absence.
+ */
 class Justificatif
 {
     private int $idJustificatif;

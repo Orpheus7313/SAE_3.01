@@ -8,6 +8,9 @@ require_once __DIR__ . '/JustificatifData.php';
 
 require_once __DIR__ . '/../vendor/autoload.php';
 
+/**
+ * Class Mail that manage sending mail with PHPMailer.
+ */
 class Mail {
     private PDO $pdo;
     private PHPMailer $mail;
