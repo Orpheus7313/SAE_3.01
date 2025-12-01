@@ -1,3 +1,7 @@
+<?php
+require_once __DIR__ . '/utils/status_utils.php';
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -9,6 +13,17 @@
     <script src="/View/js/activePage.js"></script>
 </head>
 <body>
+
+<?php
+// Valeurs par défaut pour éviter warnings si la vue est incluse seule
+$filterStatut = $filterStatut ?? '';
+$allStudents = $allStudents ?? [];
+$filterStudent = $filterStudent ?? '';
+$page = $page ?? 1;
+$totalPages = $totalPages ?? 1;
+$filterDate = $filterDate ?? null;
+$hasJustif = $hasJustif ?? [];
+?>
 
 <?php include_once(__DIR__ . '/components/header.php') ?>
 
@@ -60,7 +75,7 @@
             <thead>
             <tr>
                 <th>Étudiant</th>
-                <th>Date début</th>
+                <th>Date début/fin</th>
                 <th>Motif</th>
                 <th>Justificatif</th>
                 <th>Statut</th>
@@ -77,28 +92,61 @@
                     <?php
 
                     $motif = $absence['motif'] ?? 'Non spécifié';
-                    $nomComplet = $absence['prenom'] . ' ' . $absence['nom'];
+                    // sécuriser prénom/nom (peuvent être absents pour certaines entrées synthétiques)
+                    $prenom = isset($absence['prenom']) ? (string)$absence['prenom'] : '';
+                    $nom = isset($absence['nom']) ? (string)$absence['nom'] : '';
+                    $nomComplet = trim($prenom . ' ' . $nom);
+                    if ($nomComplet === '') $nomComplet = 'Étudiant inconnu';
                     $aid = $absence['id_absence'] ?? null;
-                    $has = isset($hasJustif) && is_array($hasJustif) && $aid !== null ? (!empty($hasJustif[(int)$aid]) ? true : false) : false;
+                    $has = false;
+                    if (isset($hasJustif) && is_array($hasJustif) && $aid !== null) {
+                        $has = !empty($hasJustif[(int)$aid]);
+                    }
+
+                    // Préparer l'affichage de la date : si c'est un groupe (merged), afficher le créneau start - end
+                    if (!empty($absence['merged']) && !empty($absence['date_debut'])) {
+                        $start = $absence['date_debut'];
+                        $end = $absence['date_fin'] ?? $absence['date_debut'];
+                        // Affichage avec date et heure si présents
+                        $formattedStart = date('d/m/Y H:i', strtotime($start));
+                        $formattedEnd = date('d/m/Y H:i', strtotime($end));
+                        $dateDisplay = $formattedStart . ' — ' . $formattedEnd;
+                    } else {
+                        $dateDisplay = !empty($absence['date_debut']) ? date('d/m/Y', strtotime($absence['date_debut'])) : 'Non spécifié';
+                    }
                     ?>
                     <tr>
-                        <td><?=htmlspecialchars($nomComplet) ?></td>
-                        <td><?= $absence['date_debut'] ? date('d/m/Y', strtotime($absence['date_debut'])) : 'Non spécifié' ?></td>
-                        <td><?= htmlspecialchars($motif) ?></td>
+                        <td><?= htmlspecialchars((string)$nomComplet, ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars((string)$dateDisplay, ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars((string)$motif, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
-                            <?php if ($has): ?>
-                                <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($aid) ?>">Voir justificatifs</a>
+                            <?php if ($has || !empty($absence['merged'])): ?>
+                                <?php if (!empty($absence['merged']) && !empty($absence['id_justificatif'])): ?>
+                                    <?php $jid = (string)($absence['id_justificatif'] ?? ''); ?>
+                                    <?php if ($jid !== ''): ?>
+                                        <a class="btn" href="../../Representation/Details.php?justif_id=<?= urlencode($jid) ?>">Voir justificatif</a>
+                                    <?php else: ?>
+                                        <span style="color:#666;">Voir justificatif</span>
+                                    <?php endif; ?>
+                                <?php else: ?>
+                                    <?php $linkId = (string)($aid ?? ''); ?>
+                                    <?php if ($linkId !== ''): ?>
+                                        <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($linkId) ?>">Voir justificatifs</a>
+                                    <?php else: ?>
+                                        <span style="color:#666;">Aucun</span>
+                                    <?php endif; ?>
+                                <?php endif; ?>
                             <?php else: ?>
                                 <span style="color:#666;">Aucun</span>
                             <?php endif; ?>
                         </td>
-                        <td class="status <?= htmlspecialchars($absence['status']) ?>">
-                            <?= htmlspecialchars($absence['status']) ?>
-                            <?php
-                            $controle = ($absence->est_controle ?? false) ? 'Oui' : 'Non';
-                            ?>
-                        <td class="controle <?= $controle ?>">
-                            <?= $controle ?>
+                        <?php $statusStr = (string)($absence['status'] ?? ''); ?>
+                        <td class="status <?= htmlspecialchars($statusStr, ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars(translateStatus($statusStr), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
+                        </td>
+                        <?php $controle = (!empty($absence['est_controle'])) ? 'Oui' : 'Non'; ?>
+                        <td class="controle <?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

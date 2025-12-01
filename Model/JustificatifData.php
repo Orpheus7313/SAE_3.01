@@ -225,4 +225,55 @@ class JustificatifData
         return $result;
     }
 
+    // Nouvelle méthode : récupère pour chaque justificatif lié aux absences fournies
+    // le créneau min/max (start_dt / end_dt) et la liste d'ids d'absence associés.
+    public function getJustificatifsRangesForAbsences(array $absenceIds): array
+    {
+        $result = [];
+        if (empty($absenceIds)) return $result;
+
+        // normaliser
+        $absenceIds = array_values(array_unique(array_map('intval', $absenceIds)));
+
+        $placeholders = implode(',', array_fill(0, count($absenceIds), '?'));
+
+        // Choisir la fonction d'agrégation selon le driver
+        $driver = $this->conn->getAttribute(\PDO::ATTR_DRIVER_NAME);
+        if ($driver === 'pgsql') {
+            $agg = "string_agg(aj.id_absence::text, ',')"; // Postgres
+        } else {
+            $agg = "GROUP_CONCAT(aj.id_absence)"; // MySQL / SQLite
+        }
+
+        // On récupère pour chaque justificatif la liste d'absences associées et le créneau couvert.
+        // IMPORTANT: sous PostgreSQL toutes les colonnes non-agrégées doivent apparaître dans le GROUP BY
+        $sql = "SELECT aj.id_justificatif AS id_justificatif, $agg AS absence_ids, MIN(j.date_debut) AS start_dt, MAX(j.date_fin) AS end_dt, j.nom_fichier, j.chemin_fichier
+                FROM abs_justif aj
+                JOIN justificatifs j USING (id_justificatif)
+                WHERE aj.id_absence IN ($placeholders)
+                GROUP BY aj.id_justificatif, j.nom_fichier, j.chemin_fichier";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($absenceIds);
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        foreach ($rows as $r) {
+            $ids = [];
+            if (!empty($r['absence_ids'])) {
+                $ids = array_map('intval', explode(',', $r['absence_ids']));
+            }
+
+            $result[] = [
+                'id_justificatif' => (int)($r['id_justificatif'] ?? 0),
+                'absence_ids'     => $ids,
+                'start_dt'        => $r['start_dt'] ?? null,
+                'end_dt'          => $r['end_dt'] ?? null,
+                'nom_fichier'     => $r['nom_fichier'] ?? null,
+                'chemin_fichier'  => $r['chemin_fichier'] ?? null,
+            ];
+        }
+
+        return $result;
+    }
+
 }

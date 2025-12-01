@@ -1,3 +1,15 @@
+<?php
+require_once __DIR__ . '/utils/status_utils.php';
+
+// valeurs par défaut pour inclusion isolée
+$filterDate = $filterDate ?? null;
+$filterStatut = $filterStatut ?? '';
+$page = $page ?? 1;
+$totalPages = $totalPages ?? 1;
+$absences = $absences ?? [];
+$hasJustif = $hasJustif ?? [];
+?>
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -25,9 +37,9 @@
             <label for="status-filter">Statut :</label>
             <select id="status-filter" name="filter_statut">
                 <option value="">Tous</option>
-                <option value="PENDING"  <?= $filterStatut === "PENDING" ? "selected" : "" ?>>En attente</option>
-                <option value="VALIDATE" <?= $filterStatut === "VALIDATE" ? "selected" : "" ?>>Justifié</option>
-                <option value="DECLINED" <?= $filterStatut === "DECLINED" ? "selected" : "" ?>>Refusé</option>
+                <option value="PENDING"  <?= (isset($filterStatut) && $filterStatut === "PENDING") ? "selected" : "" ?>>En attente</option>
+                <option value="VALIDATE" <?= (isset($filterStatut) && $filterStatut === "VALIDATE") ? "selected" : "" ?>>Justifié</option>
+                <option value="DECLINED" <?= (isset($filterStatut) && $filterStatut === "DECLINED") ? "selected" : "" ?>>Refusé</option>
             </select>
         </div>
 
@@ -67,7 +79,7 @@
                     <tr onclick="window.location.href='../../Representation/depot.php?id=<?= htmlspecialchars($absenceId) ?>';" style="cursor:pointer;">
                         <td><?= date('d/m H:i', strtotime(is_object($absence) ? $absence->date_debut : $absence['date_debut'])) ?></td>
                         <td><?= htmlspecialchars(is_object($absence) ? $absence->matiere : ($absence['matiere'] ?? 'Non défini')) ?></td>
-                        <td><?= htmlspecialchars(is_object($absence) ? $absence->statut : ($absence['status'] ?? '')) ?></td>
+                        <td><?= htmlspecialchars(translateStatus(is_object($absence) ? $absence->statut : ($absence['status'] ?? ''))) ?></td>
                         <td>
                             <?php if ($has): ?>
                                 <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($absenceId) ?>"
@@ -84,13 +96,13 @@
     </div>
 
     <div class="pagination">
-        <?php if ($page > 1): ?>
+        <?php if (isset($page) && $page > 1): ?>
             <a href="<?= buildPageUrl($page - 1, $filterDate, $filterStatut) ?>" class="pagination-btn">← Précédent</a>
         <?php endif; ?>
 
-        <span class="pagination-info">Page <?= $page ?> / <?= $totalPages ?></span>
+        <span class="pagination-info">Page <?= htmlspecialchars(isset($page) ? $page : 1) ?> / <?= htmlspecialchars(isset($totalPages) ? $totalPages : 1) ?></span>
 
-        <?php if ($page < $totalPages): ?>
+        <?php if (isset($page) && isset($totalPages) && $page < $totalPages): ?>
             <a href="<?= buildPageUrl($page + 1, $filterDate, $filterStatut) ?>" class="pagination-btn">Suivant →</a>
         <?php endif; ?>
     </div>

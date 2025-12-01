@@ -1,3 +1,19 @@
+<?php
+// valeurs par défaut pour inclusion isolée
+$allStudents = $allStudents ?? [];
+$filterStudent = $filterStudent ?? '';
+$filterDate = $filterDate ?? null;
+$page = $page ?? 1;
+$totalPages = $totalPages ?? 1;
+$absences = $absences ?? [];
+$hasJustif = $hasJustif ?? [];
+// objets repli si non fournis
+$justificatifData = $justificatifData ?? null;
+$userData = $userData ?? null;
+
+require_once __DIR__ . '/utils/status_utils.php';
+?>
+
 <head>
     <link rel="stylesheet" href="/View/css/histo.css">
 </head>
@@ -63,9 +79,23 @@
                 <?php foreach ($absences as $absence): ?>
                     <?php
                     $base = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
-                    $justificatif = $justificatifData->getJustificatifsByAbsence($absence->id);
+                    $justificatif = [];
+                    if ($justificatifData !== null) {
+                        try {
+                            $justificatif = $justificatifData->getJustificatifsByAbsence($absence->id);
+                        } catch (\Throwable $e) {
+                            $justificatif = [];
+                        }
+                    }
                     $motif = !empty($justificatif) ? $justificatif[0]->getMotif() : '-';
-                    $student = $userData->getUserById($absence->etudiantId);
+                    $student = null;
+                    if ($userData !== null) {
+                        try {
+                            $student = $userData->getUserById($absence->etudiantId);
+                        } catch (\Throwable $e) {
+                            $student = null;
+                        }
+                    }
                     $nomComplet = $student ? $student->getPrenom() . ' ' . $student->getNom() : 'Étudiant inconnu';
                     ?>
                     <tr>
@@ -77,7 +107,7 @@
                                 justificatifs</a>
                         </td>
                         <td class="status <?= htmlspecialchars($absence->statut) ?>">
-                            <?= htmlspecialchars($absence->statut) ?>
+                            <?= translateStatus(htmlspecialchars($absence->statut)) ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
