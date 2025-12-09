@@ -4,6 +4,6 @@ session_start();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST["btn"] ?? '') === 'logout') {
     $_SESSION = [];
     session_destroy();
-    require(__DIR__.'/../View/php/connexion.php');
+    require(__DIR__.'/login.php');
     exit;
 }

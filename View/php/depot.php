@@ -1,4 +1,4 @@
-<?php require_once __DIR__ . '/utils/verify_connexion.php';
+<?php require_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
 // Récupération des anciennes valeurs (après erreur) si présentes
 $oldInput = $_SESSION['old_input'] ?? null;
 if ($oldInput) {

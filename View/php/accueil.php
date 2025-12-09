@@ -1,5 +1,5 @@
 <?php
-include_once __DIR__ . '/utils/verify_connexion.php';
+include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
 ?>
 
 <body>

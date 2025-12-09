@@ -1,3 +1,4 @@
+<?php require_once __DIR__ . '/../../Representation/utils/status_utils.php'; ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>

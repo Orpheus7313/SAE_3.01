@@ -19,7 +19,9 @@ class JustificatifData
 
     public function getJustificatifById(int $id): ?\Model\Justificatif
     {
-        $stmt = $this->conn->prepare("SELECT * FROM justificatifs WHERE id_justificatif = :id");
+        $stmt = $this->conn->prepare("SELECT * FROM justificatifs as j
+         INNER JOIN abs_justif using (id_justificatif)
+         WHERE id_justificatif = :id");
         $stmt->execute([':id' => $id]);
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
 

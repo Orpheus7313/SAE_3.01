@@ -1,7 +1,7 @@
 <?php
 $role = $_SESSION['role'] ?? null;
 $prenom = $_SESSION['prenom'] ?? null;
-require (__DIR__ . '/../utils/verify_connexion.php');
+require (__DIR__ . '/../../../Representation/utils/verify_connexion.php');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -43,7 +43,7 @@ require (__DIR__ . '/../utils/verify_connexion.php');
                     <?php endif; ?>
                     <?php if ($role === 'SECRETAIRE'): ?>
                         <li><a href="../../../View/php/accueil.php" class="nav-tab">Accueil</a></li>
-                        <li><a href="../../../Representation/HistoRP.php" class="nav-tab">Historique d'absences</a></li>
+                        <li><a href="../../../View/php/depotSec.php" class="nav-tab">Dépôt des absences</a></li>
                     <?php endif; ?>
                 </ul>
             </nav>

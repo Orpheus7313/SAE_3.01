@@ -4,7 +4,7 @@ session_start();
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
 
-include_once __DIR__ . '/../View/php/utils/verify_connexion.php';
+include_once __DIR__ . '/utils/verify_connexion.php';
 //Get database connection
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
