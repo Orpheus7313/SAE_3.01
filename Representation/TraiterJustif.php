@@ -11,7 +11,7 @@ require_once __DIR__ . '/../Model/UserData.php';
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 // Verify that user is logged in
-include_once __DIR__ . '/../View/php/utils/verify_connexion.php';
+include_once __DIR__ . '/utils/verify_connexion.php';
 // Object instantiation
 $absencesData = new AbsencesData($pdo);
 $absences = $absencesData->getAbsencesPend();

@@ -11,7 +11,8 @@ $hasJustif = $hasJustif ?? [];
 $justificatifData = $justificatifData ?? null;
 $userData = $userData ?? null;
 
-require_once __DIR__ . '/utils/status_utils.php';
+require_once __DIR__ . '/../../Representation/utils/status_utils.php';
+
 ?>
 
 <head>

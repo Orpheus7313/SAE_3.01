@@ -1,7 +1,7 @@
 <?php
 $role = $_SESSION['role'] ?? null;
 $prenom = $_SESSION['prenom'] ?? null;
-require (__DIR__ . '/../utils/verify_connexion.php');
+require (__DIR__ . '/../../../Representation/utils/verify_connexion.php');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
