@@ -1,8 +1,7 @@
 <?php require_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
-// Récupération des anciennes valeurs (après erreur) si présentes
+// Retrieving previous values ​​(after error) if present
 $oldInput = $_SESSION['old_input'] ?? null;
 if ($oldInput) {
-    // on ne supprime pas encore la session ici ; on la laissera se vider après affichage
 }
 ?>
 
@@ -54,19 +53,19 @@ if ($oldInput) {
 
         <div class="file-upload-section">
             <input type="file" id="file-upload" name="file-upload[]" style="display: none;" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" multiple>
-            <!-- Remplacé le label par un bouton qui déclenche le selecteur via JS -->
+            <!-- Replaced the label with a button that triggers the selector via JS -->
             <button type="button" class="file-upload-btn">Ajouter une pièce jointe</button>
             <span class="file-hint">Formats acceptés : pdf, jpg, jpeg, png, doc, docx — Taille max : 5 MB</span>
             <div class="uploaded-files" id="uploaded-files">
                 <?php
-                // Si on a des noms de fichiers précédemment sélectionnés, on les affiche
+                // If we have previously selected filenames, we display them
                 if (isset($oldInput['file_names']) && is_array($oldInput['file_names']) && count($oldInput['file_names']) > 0) {
                     echo '<ul>';
                     foreach ($oldInput['file_names'] as $fn) {
                         echo '<li>' . htmlspecialchars($fn, ENT_QUOTES, 'UTF-8') . ' <button type="button" class="remove-file-btn" onclick="removeName(this)">Supprimer</button></li>';
                     }
                     echo '</ul>';
-                    // on ne supprime pas immédiatement old_input ici ; laisser le serveur le nettoyer après succès
+                    // Make the server clean up old_input
                 }
                 ?>
             </div>
@@ -87,20 +86,20 @@ if ($oldInput) {
 <script src="/View/js/Check.js"></script>
 
 <script>
-// Permet de supprimer un nom de fichier affiché (côté client)
+// Allows you to remove a displayed filename (client-side)
 function removeName(btn) {
     var li = btn.parentNode;
     li.parentNode.removeChild(li);
 }
 
-// Après affichage, on peut nettoyer la session côté serveur via une requête asynchrone si nécessaire.
+// After display, the session can be cleaned up on the server side via an asynchronous request if necessary
 </script>
 
 </body>
 </html>
 
 <?php
-// Nettoie l'ancien input une fois affiché pour éviter réaffichage indésirable
+// Clears the old input once it has been displayed to prevent unwanted re-display.
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }

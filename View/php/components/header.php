@@ -55,7 +55,7 @@ require (__DIR__ . '/../../../Representation/utils/verify_connexion.php');
             <?php endif; ?>
 
 
-            <!-- action de déconnexion relative depuis View/php -->
+            <!-- relative logout action from View/php -->
             <form action="../../Representation/logOut.php" method="POST" style="display:inline;">
 
               <button type="submit" class="btn-secondary_log" value="logout" name="btn">Déconnexion</button>

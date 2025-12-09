@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="/View/css/global.css"/>
     <link rel="stylesheet" href="/View/css/justificatif_details.css"/>
 
-    <!-- Styles pour le popup de statut -->
+    <!-- CSS for the popup -->
     <style>
         .status-popup {
             position: fixed;
@@ -63,7 +63,7 @@
     <h1>Détails des justificatifs pour l'absence #<?= htmlspecialchars($idAbsence) ?></h1>
 
     <?php if (isset($_GET['status'])): ?>
-        <!-- Le popup JS gérera l'affichage; on peut garder le message inline pour compatibilité non-JS si désiré -->
+        <!-- The JavaScript popup will handle the display; the message can be kept inline for non-JS compatibility if desired -->
     <?php endif; ?>
 
 
@@ -93,10 +93,10 @@
 
                 <div class="justificatif-actions">
                     <?php
-                    // Nettoyer le chemin renvoyé par le modèle pour l'utiliser comme URL publique.
+                    // Clean up the path returned by the model to use it as a public URL
                     $rawPath = $j->getCheminFichier();
                     $clean = preg_replace('#^\.\./+#', '', $rawPath);
-                    // Construire une URL relative depuis View/php (ajuster si vos fichiers sont ailleurs)
+                    //Construct a relative URL from View/php (adjust if your files are located elsewhere)
                     $publicUrl = '../' . ltrim($clean, '/\\');
                     ?>
                     <a class="btn-download" href="<?= htmlspecialchars($publicUrl, ENT_QUOTES, 'UTF-8') ?>" download>
@@ -106,19 +106,19 @@
 
                 <div class="actions-container">
                     <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE'): ?>
-                        <!--Valider -->
+                        <!--Validate -->
                         <form method="POST" action="../../Representation/valider_absence.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                             <button class="btn-action btn-validate" type="submit">Valider</button>
                         </form>
 
-                        <!--Refuser -->
+                        <!--Deny -->
                         <form method="POST" action="../../Representation/refuser_absence.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                             <button class="btn-action btn-refuse" type="submit">Refuser</button>
                         </form>
 
-                        <!--Demander plus d’informations -->
+                        <!--Ask for more informations -->
                         <form method="POST" action="../../Representation/demander_infos.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                             <button type="button"
@@ -128,7 +128,7 @@
                         </form>
                     <?php endif; ?>
                 </div>
-<!--                //Zone de texte caché et apparaît après clic sur "Demander plus d’informations"-->
+<!--                //Hidden text area appears after clicking on "Request more information"-->
                 <div id="zoneInfos" style="display:none; margin-top:10px;">
 
                     <form method="POST" action="../../Representation/demander_infos.php">

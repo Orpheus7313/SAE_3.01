@@ -8,7 +8,7 @@ require_once '../Model/Bdd.php';
 require_once '../Model/Mail.php';
 //check connexion
 include_once __DIR__ . '/utils/verify_connexion.php';
-//Récupérer la connexion PDO
+//receive PDO connexion
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 //Instanciation of AbsencesData

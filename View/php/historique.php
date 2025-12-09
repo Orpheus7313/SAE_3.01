@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../Representation/utils/status_utils.php';
 
-// valeurs par défaut pour inclusion isolée
+// Default values for isolated inclusion
 $filterDate = $filterDate ?? null;
 $filterStatut = $filterStatut ?? '';
 $page = $page ?? 1;
@@ -43,7 +43,7 @@ $hasJustif = $hasJustif ?? [];
             </select>
         </div>
 
-        <!-- Réinitialiser page à 1 si on applique un filtre -->
+        <!-- Reset filters and put the user on page 1 -->
         <input type="hidden" name="page" value="1">
 
         <div class="filter-control" style="align-self:flex-end;">

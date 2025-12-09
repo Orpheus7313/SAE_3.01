@@ -85,7 +85,7 @@ class JustificatifData
                 throw new \Exception('Erreur insertion justificatif: ' . ($error[2] ?? 'inconnue'));
             }
 
-            // Récupérer l'id via lastInsertId
+            // Retrieve the ID via lastInsertId
             try {
                 $lastId = $this->conn->lastInsertId();
             } catch (\Exception $e) {
@@ -100,7 +100,7 @@ class JustificatifData
         }
     }
 
-    // Récupère tous les justificatifs liés à une absence
+    // Retrieve all supporting documents related to an absence
     public function getJustificatifsByAbsence(int $idAbsence): array
     {
         $stmt = $this->conn->prepare("SELECT * FROM justificatifs join abs_justif using(id_justificatif) WHERE id_absence = :id_absence ORDER BY id_justificatif");
@@ -206,10 +206,10 @@ class JustificatifData
         $result = [];
         if (empty($ids)) return $result;
 
-        // normaliser en entiers uniques
+        // normalize into unique integers
         $ids = array_values(array_unique(array_map('intval', $ids)));
 
-        // construire placeholders
+        // Build placeholders
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
         $sql = "SELECT DISTINCT id_absence FROM abs_justif WHERE id_absence IN ($placeholders)";
         $stmt = $this->conn->prepare($sql);
@@ -221,7 +221,7 @@ class JustificatifData
             $foundMap[(int)$f] = true;
         }
 
-        // remplir le résultat pour chaque id demandé
+        // fill in the result for each requested ID
         foreach ($ids as $id) {
             $result[(int)$id] = isset($foundMap[(int)$id]);
         }
@@ -229,19 +229,19 @@ class JustificatifData
         return $result;
     }
 
-    // Nouvelle méthode : récupère pour chaque justificatif lié aux absences fournies
-    // le créneau min/max (start_dt / end_dt) et la liste d'ids d'absence associés.
+    // New method: retrieves for each supporting document related to the absences provided
+    // the min/max time slot (start_dt / end_dt) and the list of associated absence IDs.
     public function getJustificatifsRangesForAbsences(array $absenceIds): array
     {
         $result = [];
         if (empty($absenceIds)) return $result;
 
-        // normaliser
+        // normalise
         $absenceIds = array_values(array_unique(array_map('intval', $absenceIds)));
 
         $placeholders = implode(',', array_fill(0, count($absenceIds), '?'));
 
-        // Choisir la fonction d'agrégation selon le driver
+        // Choose the aggregation function according to the driver
         $driver = $this->conn->getAttribute(\PDO::ATTR_DRIVER_NAME);
         if ($driver === 'pgsql') {
             $agg = "string_agg(aj.id_absence::text, ',')"; // Postgres
@@ -249,8 +249,8 @@ class JustificatifData
             $agg = "GROUP_CONCAT(aj.id_absence)"; // MySQL / SQLite
         }
 
-        // On récupère pour chaque justificatif la liste d'absences associées et le créneau couvert.
-        // IMPORTANT: sous PostgreSQL toutes les colonnes non-agrégées doivent apparaître dans le GROUP BY
+        // For each supporting document, we retrieve the list of associated absences and the time slot covered.
+        // IMPORTANT: In PostgreSQL, all non-aggregated columns must appear in the GROUP BY .
         $sql = "SELECT aj.id_justificatif AS id_justificatif, $agg AS absence_ids, MIN(j.date_debut) AS start_dt, MAX(j.date_fin) AS end_dt, j.nom_fichier, j.chemin_fichier
                 FROM abs_justif aj
                 JOIN justificatifs j USING (id_justificatif)

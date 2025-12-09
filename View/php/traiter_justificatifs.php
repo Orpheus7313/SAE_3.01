@@ -1,5 +1,5 @@
 <?php
-// valeurs par défaut pour inclusion isolée
+// Default values for isolated inclusion
 $allStudents = $allStudents ?? [];
 $filterStudent = $filterStudent ?? '';
 $filterDate = $filterDate ?? null;
@@ -7,7 +7,7 @@ $page = $page ?? 1;
 $totalPages = $totalPages ?? 1;
 $absences = $absences ?? [];
 $hasJustif = $hasJustif ?? [];
-// objets repli si non fournis
+// Items for resale if not provided
 $justificatifData = $justificatifData ?? null;
 $userData = $userData ?? null;
 
@@ -27,7 +27,7 @@ require_once __DIR__ . '/../../Representation/utils/status_utils.php';
     <h1 class="page-title">Traitement des justificatifs en attente</h1>
 
     <div class="controls">
-        <!-- Formulaire unique GET (pas de JS) -->
+        <!-- Single GET form (no JS) -->
         <form method="GET" class="filters-form" style="display:flex; gap:1rem; flex-wrap:wrap;">
             <div class="filter-control" id="date-filter-container">
                 <label for="date-filter">Date :</label>
@@ -35,7 +35,7 @@ require_once __DIR__ . '/../../Representation/utils/status_utils.php';
                        value="<?= htmlspecialchars($filterDate ?? '') ?>">
             </div>
 
-            <!--Filtre des étudiants     -->
+            <!-- Student's filters -->
             <div class="filter-control" id="student-filter-container">
                 <label for="student-filter">Étudiant :</label>
                 <select id="student-filter" name="filter_student">
@@ -49,9 +49,8 @@ require_once __DIR__ . '/../../Representation/utils/status_utils.php';
                 </select>
             </div>
 
-            <!-- Remettre la pagination à 1 quand on filtre -->
+            <!-- Reset pagination to page 1 when all filters are reset -->
             <input type="hidden" name="page" value="1">
-
             <div class="filter-control" style="align-self:end;">
                 <button type="submit" class="btn">Filtrer</button>
                 <a href="<?= htmlspecialchars(basename($_SERVER['PHP_SELF'])) ?>" class="btn"
