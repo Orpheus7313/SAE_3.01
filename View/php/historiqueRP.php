@@ -15,6 +15,7 @@ require_once __DIR__ . '/../../Representation/utils/status_utils.php';
 <body>
 
 <?php
+// Default valours that make it unnable to warn the person if incluse alone
 // Valeurs par défaut pour éviter warnings si la vue est incluse seule
 $filterStatut = $filterStatut ?? '';
 $allStudents = $allStudents ?? [];
@@ -31,13 +32,13 @@ $hasJustif = $hasJustif ?? [];
     <h1 class="page-title">Historique de décisions</h1>
 
     <div class="controls">
-<!--        Filtre avec les dates -->
+<!--        Filter with dates -->
         <form method="GET" class="filters-form" style="display:flex; gap:1rem; flex-wrap:wrap;">
             <div class="filter-control" id="date-filter-container">
                 <label for="date-filter">Date :</label>
                 <input type="date" id="date-filter" name="filter_date" value="<?= htmlspecialchars($filterDate ?? '') ?>">
             </div>
-<!--Filtres des status d'absences-->
+<!--Filter each absence status -->
             <div class="filter-control" id="status-filter-container">
                 <label for="status-filter">Statut :</label>
                 <select id="status-filter" name="filter_statut">
@@ -48,7 +49,7 @@ $hasJustif = $hasJustif ?? [];
                 </select>
             </div>
             <input type="hidden" name="page" value="1">
-<!--Filtre des étudiants     -->
+<!--Filter for each students in database -->
             <div class="filter-control" id="student-filter-container">
                 <label for="student-filter">Étudiant :</label>
                 <select id="student-filter" name="filter_student">
@@ -61,7 +62,7 @@ $hasJustif = $hasJustif ?? [];
                     <?php endforeach; ?>
                 </select>
             </div>
-<!--Reset des filtres utilisés -->
+<!--Reset all filters -->
             <div class="filter-control" style="align-self:end;">
                 <button type="submit" class="btn">Filtrer</button></div>
             <div class="filter-control" style="align-self:end;">
@@ -92,7 +93,7 @@ $hasJustif = $hasJustif ?? [];
                     <?php
 
                     $motif = $absence['motif'] ?? 'Non spécifié';
-                    // sécuriser prénom/nom (peuvent être absents pour certaines entrées synthétiques)
+                    // Secure every name and first name( they may be absent for some synthetic inputs)
                     $prenom = isset($absence['prenom']) ? (string)$absence['prenom'] : '';
                     $nom = isset($absence['nom']) ? (string)$absence['nom'] : '';
                     $nomComplet = trim($prenom . ' ' . $nom);
@@ -103,11 +104,11 @@ $hasJustif = $hasJustif ?? [];
                         $has = !empty($hasJustif[(int)$aid]);
                     }
 
-                    // Préparer l'affichage de la date : si c'est un groupe (merged), afficher le créneau start - end
+                    // Prepare the date display: if it's a merged group, display the start-end time slot.
                     if (!empty($absence['merged']) && !empty($absence['date_debut'])) {
                         $start = $absence['date_debut'];
                         $end = $absence['date_fin'] ?? $absence['date_debut'];
-                        // Affichage avec date et heure si présents
+                        // Display with dates and time if available
                         $formattedStart = date('d/m/Y H:i', strtotime($start));
                         $formattedEnd = date('d/m/Y H:i', strtotime($end));
                         $dateDisplay = $formattedStart . ' — ' . $formattedEnd;

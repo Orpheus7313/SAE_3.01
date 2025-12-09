@@ -46,7 +46,7 @@ if ($filterStudent) {
     });
 }
 
-// --- GROUPAGE DES ABSENCES PAR JUSTIFICATIF (AVANT PAGINATION) ---
+// --- GROUPING OF ABSENCES BY JUSTIFICATION (BEFORE PAGINATION) ---
 $justData = new JustificatifData($pdo);
 $idsToCheckAll = [];
 foreach ($absences as $a) {
@@ -99,7 +99,7 @@ foreach ($absences as $a) {
     }
 }
 
-// trier puis remplacer la liste d'absences par la version agrégée
+// sort and then replace the absence list with the aggregated version
 usort($displayAll, function($x, $y) {
     $a = strtotime($x['date_debut'] ?? '');
     $b = strtotime($y['date_debut'] ?? '');
@@ -107,7 +107,7 @@ usort($displayAll, function($x, $y) {
 });
 
 $absences = $displayAll;
-// --- FIN DU GROUPAGE ---
+// --- End of grouping ---
 
 // pagination limits = 10
 $limits = 10;
@@ -132,11 +132,11 @@ foreach ($absences as $a) {
 
 $justGroups = [];
 if (!empty($idsToCheck)) {
-    // Récupère pour chaque justificatif associé aux absences affichées : id_justificatif, absence_ids[], start_dt, end_dt
+    // Retrieves for each supporting document associated with the displayed absences: id_justificatif, absence_ids[], start_dt, end_dt
     $justGroups = $justData->getJustificatifsRangesForAbsences($idsToCheck);
 }
 
-// Construire un mapping absence_id => id_justificatif et groupage par justificatif
+// Create a mapping from absence_id to id_justificatif and group by justification.
 $mapAbsToJust = [];
 $groupByJust = [];
 foreach ($justGroups as $g) {
@@ -148,7 +148,7 @@ foreach ($justGroups as $g) {
     $groupByJust[$jid] = $g;
 }
 
-// Construire la liste finale d'affichage : on saute les absences individuelles couvertes par un justificatif
+// Construct the final display list: skip individual absences covered by a justification.
 $display = [];
 $addedJust = [];
 foreach ($absences as $a) {
@@ -156,10 +156,9 @@ foreach ($absences as $a) {
     if ($aid && isset($mapAbsToJust[$aid])) {
         $jid = $mapAbsToJust[$aid];
         if (isset($addedJust[$jid])) {
-            // déjà ajouté le groupe correspondant
             continue;
         }
-        // ajouter une entrée synthétique représentant le groupe justificatif
+        // add a summary entry representing the supporting documentation group
         $g = $groupByJust[$jid];
         $firstAid = $g['absence_ids'][0] ?? $aid;
         $display[] = [
@@ -173,7 +172,7 @@ foreach ($absences as $a) {
             'chemin_fichier' => $g['chemin_fichier'] ?? null,
             'merged' => true,
             'merged_absences' => $g['absence_ids'],
-            // informations utilisateur pour la vue
+            // user information for the view
             'prenom' => $a['prenom'] ?? '',
             'nom' => $a['nom'] ?? '',
             'status' => $a['status'] ?? '',
@@ -181,18 +180,18 @@ foreach ($absences as $a) {
         ];
         $addedJust[$jid] = true;
     } else {
-        // absence non couverte, ajouter telle quelle
+        // Uncovered absence, add as is
         $display[] = $a;
     }
 }
 
-// Construire $hasJustif attendu par la vue
+// Build $hasJustif awaited by the view
 $hasJustif = [];
 foreach ($idsToCheck as $id) {
     $hasJustif[(int)$id] = isset($mapAbsToJust[(int)$id]);
 }
 
-// Optionnel : trier $display par date_debut
+// Optional : order $display with date_debut
 usort($display, function($x, $y) {
     $a = strtotime($x['date_debut'] ?? '');
     $b = strtotime($y['date_debut'] ?? '');
@@ -201,21 +200,21 @@ usort($display, function($x, $y) {
 
 $absences = $display;
 
-// Normaliser les entrées : convertir objets en tableaux et s'assurer des clés attendues
+// Normalize the inputs: convert objects into arrays and ensure the expected keys are used.
 foreach ($absences as $i => $entry) {
     $normalized = [];
     if (is_object($entry)) {
-        // convertir les propriétés publiques en tableau
+        // convert public properties to an array
         $entry = (array)$entry;
     }
     if (is_array($entry)) {
         $normalized = $entry;
     } else {
-        // valeurs inattendues : forcer un tableau minimal
+        // Unexpected values: force a minimal array
         $normalized = [];
     }
 
-    // champs attendus par la vue
+    // Text field awaited by the view
     $normalized['id_absence'] = $normalized['id_absence'] ?? $normalized['id'] ?? null;
     $normalized['id_etudiant'] = $normalized['id_etudiant'] ?? $normalized['id_user'] ?? $normalized['idEtudiant'] ?? null;
     $normalized['prenom'] = $normalized['prenom'] ?? $normalized['prenom_etudiant'] ?? '';
@@ -231,7 +230,7 @@ foreach ($absences as $i => $entry) {
     $absences[$i] = $normalized;
 }
 
-// Fonction pour générer les URLs de pagination avec filtres
+//Function to generate pagination URLs with filters
 function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null) {
     $params = ['page' => $page];
     if ($filterDate) $params['filter_date'] = $filterDate;

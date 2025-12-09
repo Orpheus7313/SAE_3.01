@@ -17,7 +17,7 @@ class Mail {
 
     public function __construct(?PDO $pdo = null) {
 
-        // On permet à Mail d’avoir accès à la DB
+        // We permit the mail to access our database
         if ($pdo !== null) {
             $this->pdo = $pdo;
         }
@@ -38,38 +38,38 @@ class Mail {
         $this->mail->setFrom('u7456313258@gmail.com', 'NoReply');
     }
 
-    // Pour savoir à qui envoyer
+    // Make us able to know who is the receiver
     public function to(string $email): self {
         $this->mail->clearAddresses();
         $this->mail->addAddress($email);
         return $this;
     }
 
-    // Le sujet du mail
+    // Mail's subject
     public function subject(string $subject): self {
         $this->mail->Subject = $subject;
         return $this;
     }
 
-    // Le contenu du mail
+    // Mail's content
     public function body(string $html): self {
         $this->mail->Body = $html;
         return $this;
     }
 
-    // Pour insérer une image dans le mail
+    // To insert an image into the email
     public function attachImage(string $path, string $cid): self {
         $this->mail->addEmbeddedImage($path, $cid);
         return $this;
     }
 
-    // Pour attacher un fichier au mail
+    // To attach a file to the email
     public function attachFile(string $path): self {
         $this->mail->addAttachment($path);
         return $this;
     }
 
-    // Fonction pour envoyer le mail
+    // Fonction to send Email
     public function send(): bool {
         try {
             $this->mail->send();
@@ -80,7 +80,7 @@ class Mail {
         }
     }
 
-    // Template du mail pour le récapitulatif du justificatif avec le recap des dates et motif
+    // Email template for summarizing supporting documents, including dates and reason.
     private function templateRecapitulatif($nom, $prenom, $motif, $date_debut, $date_fin)
     {
         global $commentaire;
@@ -109,26 +109,26 @@ class Mail {
             </html>';
     }
 
-    // Fonction pour envoyer le mail de récapitulatif du justificatif
+    //Function to send the summary email of the supporting document
     public function envoyerRecapitulatif($idAbsence) {
         if (!isset($this->pdo)) {
             throw new Exception("PDO instance is required to send recap email.");
         }
 
-        // Récupérer les données d'absence
+        // Retrieve absence data
         $absence = new AbsencesData($this->pdo);
         $details = $absence->getAbsenceDetailsById($idAbsence) ?? [];
 
-        // Récupérer les données du justificatif
+        // Récupérer justificatif data
         $justData = new JustificatifData($this->pdo);
         $justificatif = $justData->getJustificatifsByAbsence($idAbsence) ?? [];
 
-        // On récupère le premier élément
+        // We receive the first element
         if (is_array($justificatif)) {
             $justificatif = $justificatif[0] ?? null;
         }
 
-        // Si null → pas de justificatif trouvé
+        // If null → argumentative does not exist
         if (!$justificatif) {
             error_log("Aucun justificatif trouvé pour l'absence $idAbsence");
             return false;
@@ -158,7 +158,7 @@ class Mail {
         return $this->send();
     }
 
-    // Template pour la demande d'informations supplémentaires avec commentaire du RP
+    // Template for requesting additional information with PR comments
     private function templateDemandeSupplementaire($nom, $prenom, $motif, $date_debut, $date_fin, $com_resp)
     {
         return '
@@ -186,7 +186,7 @@ class Mail {
             </html>';
     }
 
-    // Fonction pour envoyer la demande d'informations supplémentaires
+    // Function to send the request for additional informationz
     public function envoyerDemandeInfos($idAbsence, $commentaire)
     {
         $justData = new JustificatifData($this->pdo);

@@ -11,7 +11,7 @@ class AbsencesData
     public function __construct($pdo = null)
     {
         $conn = $pdo;
-        //Verifier la connexion PDO globale si aucune n'est fournie
+        // Check the global PDO connection if none is provided
         if ($conn === null) {
             if (isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
                 $conn = $GLOBALS['pdo'];
@@ -35,7 +35,7 @@ class AbsencesData
     }
 
 
-    // Récupérer les absences d'un étudiant par son ID
+    // Retrieve a student's absences by their ID
     public function getAbsencesByStudentId(int $studentId): array
     {
         $stmt = $this->conn->prepare("
@@ -119,7 +119,7 @@ class AbsencesData
         $inserted = 0;
 
         try {
-            // Ne démarrer une transaction que si aucune n'est active
+            // Start a transaction only if none is active.
             $started = false;
             if (!$this->conn->inTransaction()) {
                 $this->conn->beginTransaction();
@@ -182,7 +182,7 @@ class AbsencesData
         return $absences;
     }
 
-    // Nouvelle méthode : récupérer l'id de l'étudiant à partir d'une absence
+    // New method: Retrieve the student ID from an absence
     public function getStudentIdByAbsenceId(int $idAbsence): ?int
     {
         $sql = "SELECT id_etudiant FROM absences WHERE id_absence = :id_absence LIMIT 1";
@@ -195,7 +195,7 @@ class AbsencesData
         return null;
     }
 
-    // Nouvelle méthode : récupérer les ids d'absences d'un étudiant entre deux timestamps (inclusifs)
+    // New method: Retrieve a student's absence IDs between two (inclusive) timestamps.
     // startTs ou endTs peuvent être null pour indiquer une borne ouverte (Erwann)
     public function getAbsenceIdsByStudentBetweenDates(int $studentId, ?string $startTs, ?string $endTs): array
     {
@@ -249,7 +249,7 @@ class AbsencesData
         $inserted = 0;
 
         try {
-            // Ne démarrer une transaction que si aucune n'est active
+            // Start a transaction only if none is active.
             $started = false;
             if (!$this->conn->inTransaction()) {
                 $this->conn->beginTransaction();
@@ -262,7 +262,7 @@ class AbsencesData
                     continue;
                 }
 
-                // vérifier si le lien existe déjà
+                // check if the link already exists
                 $stmtCheck->execute([':id_absence' => $aid, ':id_justificatif' => $idJustificatif]);
                 $res = $stmtCheck->fetch(PDO::FETCH_ASSOC);
                 if ($res && isset($res['cnt']) && (int)$res['cnt'] > 0) {
@@ -315,7 +315,7 @@ class AbsencesData
         }
         return $absences;
     }
-    // Récupérer toutes les absences pour le bon fonctionnement des historiques du responsable pédagogique.
+    // Retrieve all absences for the proper functioning of the academic manager's records.
     public function getAbsencesForResponsable(): array
     {
         $stmt = $this->conn->prepare("
@@ -357,7 +357,7 @@ class AbsencesData
     }
 
 
-    //Récuperer les absences en attentes pour l'historique des absences en attentes
+    //Retrieve pending absences for the pending absence history
     public function getAbsencesPend(): array
     {
         $stmt = $this->conn->prepare("
@@ -389,7 +389,7 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
         return $absences;
     }
 
-    //Obtenir les data d'une absence pour la vue détaillées de celle-ci
+    // Obtain the data for an absence to view its details.
     public function getAbsenceDetailsById(int $idAbsence): ?array
     {
         $sql = "
@@ -420,7 +420,7 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
         return $result ?: null;
     }
 
-    // Mettre à jour le statut d'une absence
+    // Update the status of an absence
     public function setAbsenceStatus(int $idAbsence, string $status): bool
     {
         $sql = "UPDATE absences SET etat = :status WHERE id_absence = :idAbsence";

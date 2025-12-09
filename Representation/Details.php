@@ -50,7 +50,7 @@ if ($justifId !== null && $justifId > 0) {
         }
     }
 } else {
-    // Si aucun id justificatif, on continue avec le fonctionnement par id_absence
+    // if there is no id justificatif, we have to use it with id_absence
     if ($idAbsence > 0) {
         $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
         if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') {
@@ -59,9 +59,9 @@ if ($justifId !== null && $justifId > 0) {
     }
 }
 
-// Si aucun id valable fourni et aucune justificatif, rediriger
+// if again there isn't any id valable redirect the person to another file
 if (($idAbsence <= 0) && empty($justificatifs)) {
-    // Déterminer la page d'historique en fonction du rôle
+    // determine person's status in order to give him wich "rôles" her need for the historique
     $redirect = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') ? '/Representation/HistoRP.php' : '/Representation/HistoAbsence.php';
     header('Location: ' . $redirect . '?error=missing_id');
     exit();

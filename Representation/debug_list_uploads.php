@@ -38,7 +38,6 @@ foreach ($justifs as $j) {
 
 // list files that exist in the uploads/absence_<id>  directory
 $uploadsRoot = dirname(__DIR__, 1) . DIRECTORY_SEPARATOR . '..' . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR; // fix relative
-// Correction: la racine du projet est deux niveaux au dessus de View/php
 $projectRoot = dirname(__DIR__, 2);
 $uploadsRoot = $projectRoot . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR;
 $dir = $uploadsRoot . 'absence_' . $idAbsence . DIRECTORY_SEPARATOR;

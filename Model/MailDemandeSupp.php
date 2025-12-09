@@ -106,11 +106,11 @@ class MailDemandeSupp
             $mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
             $mail->Port = 465; // 465 pour SMTPS ou 587
 
-            // Destinataires
+            // Recipients
             $mail->setFrom('u7456313258@gmail.com', 'NoReply');
             $mail->addAddress($this->to);
 
-            // Contenu du mail
+            // Mail's content
             $mail->CharSet = 'UTF-8';
             $mail->isHTML(true);
             $mail->Subject = $this->subject;
