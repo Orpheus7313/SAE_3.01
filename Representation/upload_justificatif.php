@@ -142,10 +142,27 @@ function normalize_files_array($filePost)
 
     return $files;
 }
+
 //fetch uploaded files if set
 $files = [];
 if (isset($_FILES['file-upload'])) {
     $files = normalize_files_array($_FILES['file-upload']);
+    // Deduplicate server-side by name+size to protect against duplicate inputs
+    $seen = [];
+    $unique = [];
+    foreach ($files as $f) {
+        $key = ($f['name'] ?? '') . '|' . ($f['size'] ?? 0);
+        if (isset($seen[$key])) continue;
+        $seen[$key] = true;
+        $unique[] = $f;
+    }
+    $files = $unique;
+}
+
+// Optional server-side debug logging to inspect received files
+if (isset($enableServerDebug) && $enableServerDebug) {
+    $names = array_map(function($f){ return $f['name'] ?? ''; }, $files);
+    error_log('DEBUG upload_justificatif received files count=' . count($files) . ' names=' . json_encode($names));
 }
 
 // limit number of files allowed (max 3)
@@ -210,8 +227,12 @@ try {
     }
     // if files are provided, create one justificatif per file, else create an empty justificatif
     if (!empty($files)) {
+        // collect file metadata for single insert
+        $fileEntries = [];
+
+        // validate & move each uploaded file, track moved files for cleanup on error
         foreach ($files as $file) {
-            //ignore inputs where no file was selected (extra safety)
+            // ignore inputs where no file was selected (extra safety)
             if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
                 continue;
             }
@@ -234,15 +255,14 @@ try {
                 throw new \Exception($errors[$fileError] ?? 'Erreur inconnue d\'upload (' . $fileError . ')');
             }
 
-            $fileTmpPath = $file['tmp_name'];
-            $fileName = basename($file['name']);
-            $fileSize = $file['size'];
+            $fileTmpPath = $file['tmp_name'] ?? null;
+            $fileName = basename($file['name'] ?? '');
+            $fileSize = $file['size'] ?? 0;
             $fileExt = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
 
-            if (!is_uploaded_file($fileTmpPath)) {
+            if (empty($fileTmpPath) || !is_uploaded_file($fileTmpPath)) {
                 throw new \Exception('Le fichier temporaire n\'a pas été reçu via HTTP POST.');
             }
-
 
             $fileType = null;
             if (function_exists('finfo_open')) {
@@ -282,33 +302,49 @@ try {
 
             // track moved file for cleanup in case of error
             $movedFiles[] = $destPath;
-            //track relative path in base for later retrieval
+            // track relative path for DB
             $relativePath = 'uploads/user_' . $safeUser . '/' . $newFileName;
-            //insert justificatif in database, we suppose that insertJustificatif returns the inserted id
-            $insertedId = $data->insertJustificatif(null, $startTimestamp, $endTimestamp, $motif, $commentaire, $newFileName, $relativePath);
 
-            if (empty($insertedId) || !is_numeric($insertedId)) {
-                throw new \Exception('Insertion du justificatif en base a échoué ou n\'a pas retourné d\'identifiant.');
-            }
+            // add entry describing the file for a single DB insert
+            $fileEntries[] = [
+                'original_name' => $fileName,
+                'stored_name' => $newFileName,
+                'relative_path' => $relativePath,
+                'size' => $fileSize,
+                'mime' => $fileType,
+                'extension' => $fileExt,
+            ];
+        }
 
-            $insertedIds[] = (int)$insertedId;
-            //link to absences found between those dates(if any)
-            if (!empty($idsBetween)) {
-                $linked = $absences->linkJustificatifToMultipleAbsences((int)$insertedId, $idsBetween);
-                if ($linked <= 0) {
-                    error_log('Aucun lien créé pour justificatif ' . $insertedId);
-                }
+        if (empty($fileEntries)) {
+            // no valid files after processing
+            throw new \Exception('Aucun fichier valide trouvé après traitement.');
+        }
+
+        // insert a single justificatif with the array of files
+        $insertedId = $data->insertJustificatif(null, $startTimestamp, $endTimestamp, $motif, $commentaire, $fileEntries);
+
+        if (empty($insertedId) || !is_numeric($insertedId)) {
+            throw new \Exception('Insertion du justificatif en base a échoué ou n\'a pas retourné d\'identifiant.');
+        }
+
+        $insertedIds[] = (int)$insertedId;
+
+        // link to absences found between those dates (if any)
+        if (!empty($idsBetween)) {
+            $linked = $absences->linkJustificatifToMultipleAbsences((int)$insertedId, $idsBetween);
+            if ($linked <= 0) {
+                error_log('Aucun lien créé pour justificatif ' . $insertedId);
             }
         }
     } else {
-        //no files provided, create an empty justificatif
-        $insertedId = $data->insertJustificatif(null, $startTimestamp, $endTimestamp, $motif, $commentaire, '', '');
+        // no files provided, create an empty justificatif (same as before)
+        $insertedId = $data->insertJustificatif(null, $startTimestamp, $endTimestamp, $motif, $commentaire, []);
         if (empty($insertedId) || !is_numeric($insertedId)) {
             throw new \Exception('Insertion du justificatif en base a échoué ou n\'a pas retourné d\'identifiant.');
         }
         $insertedIds[] = (int)$insertedId;
 
-        // link to absences found between those dates(if any))
         if (!empty($idsBetween)) {
             $linked = $absences->linkJustificatifToMultipleAbsences((int)$insertedId, $idsBetween);
             if ($linked <= 0) {

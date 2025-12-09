@@ -39,21 +39,23 @@ class JustificatifData
         );
     }
 
-    public function insertJustificatif($idAbsence, $startTs, $endTs, $motif, $commentaire, $pdfName, $pdfPath)
+    public function insertJustificatif($idAbsence, $startTs, $endTs, $motif, $commentaire, $files)
     {
+        // NOTE: Transaction MUST be managed by the caller. This method does not start/commit/rollback
+        // to avoid nested transaction issues when callers already manage transactions.
+
         $driver = $this->conn->getAttribute(\PDO::ATTR_DRIVER_NAME);
 
         if ($driver === 'pgsql') {
-            $sql = "INSERT INTO justificatifs (date_debut, date_fin, motif, commentaire, nom_fichier, chemin_fichier)"
-                 . " VALUES (:start_ts, :end_ts, :motif, :commentaire, :pdf_name, :pdf_path) RETURNING id_justificatif";
+            $sql = "INSERT INTO justificatifs (date_debut, date_fin, motif, commentaire)
+                    VALUES (:start_ts, :end_ts, :motif, :commentaire)
+                    RETURNING id_justificatif";
             $stmt = $this->conn->prepare($sql);
 
             $stmt->bindValue(':start_ts', $startTs !== null ? $startTs : null, \PDO::PARAM_STR);
             $stmt->bindValue(':end_ts', $endTs !== null ? $endTs : null, \PDO::PARAM_STR);
             $stmt->bindValue(':motif', $motif, \PDO::PARAM_STR);
             $stmt->bindValue(':commentaire', $commentaire, \PDO::PARAM_STR);
-            $stmt->bindValue(':pdf_name', $pdfName, \PDO::PARAM_STR);
-            $stmt->bindValue(':pdf_path', $pdfPath, \PDO::PARAM_STR);
 
             if (!$stmt->execute()) {
                 $error = $stmt->errorInfo();
@@ -64,19 +66,19 @@ class JustificatifData
             if (!$id) {
                 throw new \Exception('Impossible de récupérer l\'identifiant du justificatif inséré.');
             }
+            $this->linkFichiersToJustificatif($files, (int)$id);
 
             return (int)$id;
         } else {
-            $sql = "INSERT INTO justificatifs (date_debut, date_fin, motif, commentaire, nom_fichier, chemin_fichier)"
-                 . " VALUES (:start_ts, :end_ts, :motif, :commentaire, :pdf_name, :pdf_path)";
+            // MySQL / SQLite branch - no RETURNING, use lastInsertId()
+            $sql = "INSERT INTO justificatifs (date_debut, date_fin, motif, commentaire)
+                    VALUES (:start_ts, :end_ts, :motif, :commentaire)";
             $stmt = $this->conn->prepare($sql);
 
             $stmt->bindValue(':start_ts', $startTs !== null ? $startTs : null, \PDO::PARAM_STR);
             $stmt->bindValue(':end_ts', $endTs !== null ? $endTs : null, \PDO::PARAM_STR);
             $stmt->bindValue(':motif', $motif, \PDO::PARAM_STR);
             $stmt->bindValue(':commentaire', $commentaire, \PDO::PARAM_STR);
-            $stmt->bindValue(':pdf_name', $pdfName, \PDO::PARAM_STR);
-            $stmt->bindValue(':pdf_path', $pdfPath, \PDO::PARAM_STR);
 
             if (!$stmt->execute()) {
                 $error = $stmt->errorInfo();
@@ -84,20 +86,15 @@ class JustificatifData
             }
 
             // Récupérer l'id via lastInsertId
-            try {
-                $lastId = $this->conn->lastInsertId();
-            } catch (\Exception $e) {
-                throw new \Exception('Impossible de récupérer l\'identifiant du justificatif inséré: ' . $e->getMessage());
-            }
-
+            $lastId = $this->conn->lastInsertId();
             if (empty($lastId)) {
                 throw new \Exception('Impossible de récupérer l\'identifiant du justificatif inséré (lastInsertId vide).');
             }
+            $this->linkFichiersToJustificatif($files, (int)$lastId);
 
             return (int)$lastId;
         }
     }
-
     // Récupère tous les justificatifs liés à une absence
     public function getJustificatifsByAbsence(int $idAbsence): array
     {
@@ -154,8 +151,6 @@ class JustificatifData
                 cours.date_fin as df,
                 motif,
                 commentaire,
-                nom_fichier,
-                chemin_fichier,
                 u_etu.identifiant as ine,
                 u_etu.nom as nom,
                 u_etu.prenom as prenom,
@@ -276,6 +271,43 @@ class JustificatifData
         }
 
         return $result;
+    }
+
+    private function linkFichiersToJustificatif($files, $lastId)
+    {
+        // If no files provided or not an array, nothing to do
+        if (empty($files) || !is_array($files)) {
+            return;
+        }
+        // Normalize file entries
+        $normalized = [];
+        foreach ($files as $file) {
+            $name = $file['stored_name'] ?? ($file['original_name'] ?? null);
+            $path = $file['relative_path'] ?? ($file['path'] ?? null);
+            if ($name === null || $path === null) {
+                // skip malformed entries but log
+                error_log('linkFichiersToJustificatif: skipping malformed file entry: ' . json_encode($file));
+                continue;
+            }
+            $normalized[] = ['name' => $name, 'path' => $path];
+        }
+
+        if (empty($normalized)) {
+            return;
+        }
+            $sql = "INSERT INTO fichiers (nom, chemin, id_justificatif) VALUES (:pdf_name, :pdf_path, :id_justificatif)";
+            $stmt = $this->conn->prepare($sql);
+
+            foreach ($normalized as $f) {
+                $stmt->bindValue(':pdf_name', $f['name'], \PDO::PARAM_STR);
+                $stmt->bindValue(':pdf_path', $f['path'], \PDO::PARAM_STR);
+                $stmt->bindValue(':id_justificatif', $lastId, \PDO::PARAM_INT);
+
+                if (!$stmt->execute()) {
+                    $err = $stmt->errorInfo();
+                    throw new \Exception('Erreur liaison fichier justificatif (insert with fk): ' . ($err[2] ?? 'inconnue'));
+                }
+            }
     }
 
 }

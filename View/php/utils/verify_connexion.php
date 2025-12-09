@@ -11,7 +11,7 @@ if (isset($_SESSION['LAST_ACTIVITY']) && (time() - $_SESSION['LAST_ACTIVITY'] > 
     $_SESSION = [];
     session_destroy();
     // Redirection vers la page de connexion en signalant un timeout pour affichage d'un popup
-    header('Location: ./View/php/connexion.php?timeout=1');
+    header('Location: /View/php/connexion.php?timeout=1');
     exit;
 }
 $_SESSION['LAST_ACTIVITY'] = time();
