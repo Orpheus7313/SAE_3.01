@@ -223,4 +223,78 @@ class Mail {
 
         return $mail->send();
     }
+
+    // Template mail prévention d'un contrôle lors d'une absence
+    private function templatePreventionControle($nom, $prenom, $absence)
+    {
+        $htmlEvalutation = '';
+
+        if (!empty($absence['evalutations'])) {
+            foreach ($absence['evalutations'] as $eval) {
+                $htmlEvalutation .= '
+                <div style="margin-bottom:12px;padding:10px;border:1px solid #ddd;border-radius:6px;">
+                    <strong>Matière :</strong> ' . htmlspecialchars($eval['matiere']) . '<br>
+                    <strong>Heure :</strong> ' . htmlspecialchars($eval['date_debut']) . ' → ' . htmlspecialchars($eval['date_fin']) . '<br>
+                    <strong>Enseignant :</strong> ' . htmlspecialchars($eval['enseignant']) . '<br>
+                </div>
+                ';
+            }
+        } else {
+            $htmlEvalutation .= '<p> Aucune évaluation prévue pendant cette période d\'absence. </p>';
+        }
+
+        return '
+            <html>
+             <head>
+              <meta charset="UTF-8">
+              <title>Contrôle lors de votre absence</title>
+             </head>
+             <body>
+              <h3>Contrôle lors de votre absence</h3>
+              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
+              <span><strong> Date de l\'absence : </strong>'.htmlspecialchars($absence['absence_date']).'</span><br>
+              
+              <h4>Nous vous informons qu\'un ou plusieurs contrôles sont prévus pendant votre période d\'absence :</h4>
+              ' . $htmlEvalutation . '
+
+              <hr>
+              <div style="text-align:center;color:#888;margin-top:20px;">
+                <span>Université Polytechnique Hauts-de-France</span><br>
+                <span>Cet e-mail a été généré automatiquement par l\'UPHF.</span><br>
+                <img src="cid:uphf_logo" alt="UPHF" style="width:120px;">
+              </div>
+             </body>
+            </html>
+        ';
+    }
+
+    // Fonction pour envoyer la prévention de contrôle
+    public function envoyerPreventionControle($idAbsence, $date_controle, $matiere) {
+        $absence = new AbsencesData($this->pdo);
+
+        $details = $absence->getEvaluationsOnAbsenceDays($idAbsence) ?? [];
+
+        if (empty($details)) {
+            return false;
+        }
+
+        $nom = $details['nom_etudiant'] ?? $details['nom'] ?? '';
+        $prenom = $details['prenom'] ?? $details['prenom_etudiant'] ?? '';
+
+        $html = $this->templatePreventionControle( $nom, $prenom, $absence );
+
+        $logoPath = __DIR__ . '/../images/UPHF_logo.png';
+
+        $mail = (new Mail())
+            ->to($details['email'] ?? 'erin.cousin@uphf.fr')
+            ->subject("Contrôle lors de votre absence")
+            ->body($html);
+
+        if (file_exists($logoPath)) {
+            $mail->attachImage($logoPath, 'uphf_logo');
+        }
+
+        return $mail->send();
+    }
 }
