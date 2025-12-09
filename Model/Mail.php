@@ -63,6 +63,7 @@ class Mail {
         return $this;
     }
 
+    // Pour attacher un fichier au mail
     public function attachFile(string $path): self {
         $this->mail->addAttachment($path);
         return $this;
@@ -77,6 +78,84 @@ class Mail {
             error_log("Erreur mail : " . $this->mail->ErrorInfo);
             return false;
         }
+    }
+
+    // Template du mail pour le récapitulatif du justificatif avec le recap des dates et motif
+    private function templateRecapitulatif($nom, $prenom, $motif, $date_debut, $date_fin)
+    {
+        global $commentaire;
+        return '
+            <html>
+             <head>
+              <meta charset="UTF-8">
+              <title>Récapitulatif de votre justificatif</title>
+             </head>
+             <body>
+              <h3>Récapitulatif de votre justificatif d\'absence</h3>
+              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
+              <span><strong>Motif :</strong> ' . htmlspecialchars($motif) . '</span><br>
+              <span><strong>Date de début :</strong> ' . htmlspecialchars($date_debut) . '</span><br>
+              <span><strong>Date de fin :</strong> ' . htmlspecialchars($date_fin) . '</span><br>
+              <span><strong>Commentaire :</strong> '.htmlspecialchars($commentaire) . '</span><br>
+
+              <hr>
+              <div style="text-align:center;color:#888;margin-top:20px;">
+                <span>Université Polytechnique Hauts-de-France</span><br>
+                <span>Cet e-mail a été généré automatiquement par l\'UPHF.</span><br>
+                <img src="cid:uphf_logo" alt="UPHF" style="width:120px;">
+              </div>
+             </body>
+            </html>';
+    }
+
+    // Fonction pour envoyer le mail de récapitulatif du justificatif
+    public function envoyerRecapitulatif($idAbsence) {
+        if (!isset($this->pdo)) {
+            throw new Exception("PDO instance is required to send recap email.");
+        }
+
+        // Récupérer les données d'absence
+        $absence = new AbsencesData($this->pdo);
+        $details = $absence->getAbsenceDetailsById($idAbsence) ?? [];
+
+        // Récupérer les données du justificatif
+        $justData = new JustificatifData($this->pdo);
+        $justificatif = $justData->getJustificatifsByAbsence($idAbsence) ?? [];
+
+        // On récupère le premier élément
+        if (is_array($justificatif)) {
+            $justificatif = $justificatif[0] ?? null;
+        }
+
+        // Si null → pas de justificatif trouvé
+        if (!$justificatif) {
+            error_log("Aucun justificatif trouvé pour l'absence $idAbsence");
+            return false;
+        }
+
+        $nom = $details['nom_etudiant'] ?? $details['nom'] ?? '';
+        $prenom = $details['prenom'] ?? $details['prenom_etudiant'] ?? '';
+        $motif = $justificatif['motif'] ?? '';
+        $date_debut = $justificatif['date_debut'] ?? '';
+        $date_fin = $justificatif['date_fin'] ?? '';
+        $commentaire = $justificatif['commentaire'] ?? '';
+
+        $html = $this->templateRecapitulatif(
+            $nom, $prenom, $motif, $date_debut, $date_fin, $commentaire
+        );
+
+        $logoPath = __DIR__ . '/../images/UPHF_logo.png';
+
+        $this
+            ->to($details['email'] ?? 'erin.cousin@uphf.fr')
+            ->subject("Recapitulatif de votre justificatif")
+            ->body($html);
+
+        if (file_exists($logoPath)) {
+            $this->attachImage($logoPath, 'uphf_logo');
+        }
+        return $this->send();
     }
 
     // Template pour la demande d'informations supplémentaires avec commentaire du RP
