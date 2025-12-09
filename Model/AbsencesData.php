@@ -428,4 +428,51 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
         return $stmt->execute([':status' => $status, ':idAbsence' => $idAbsence]);
     }
 
+    // Récupérer les évaluations (contrôles) qui ont lieu le même jour que chaque absence d'un étudiant
+    public function getEvaluationsOnAbsenceDays(int $studentId): array
+    {
+        $sql = "SELECT a.id_absence,
+                       c_abs.date_debut AS absence_dt,
+                       e.id_cours AS eval_id_cours,
+                       e.date_debut AS eval_date_debut,
+                       e.date_fin AS eval_date_fin,
+                       m.nom AS matiere,
+                       u.nom AS enseignant_nom,
+                       u.prenom AS enseignant_prenom
+                FROM absences a
+                JOIN cours c_abs ON a.id_cours = c_abs.id_cours
+                JOIN cours e ON DATE(c_abs.date_debut) = DATE(e.date_debut) AND e.est_controle = TRUE
+                LEFT JOIN matieres m ON e.id_matiere = m.id_matiere
+                LEFT JOIN users u ON e.id_enseignant = u.id_user
+                WHERE a.id_etudiant = :studentId
+                ORDER BY c_abs.date_debut, e.date_debut";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':studentId' => $studentId]);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $result = [];
+        foreach ($rows as $r) {
+            $aid = (int)$r['id_absence'];
+            if (!isset($result[$aid])) {
+                $result[$aid] = [
+                    'id_absence'   => $aid,
+                    'absence_date' => $r['absence_dt'],
+                    'evaluations'  => []
+                ];
+            }
+
+            $result[$aid]['evaluations'][] = [
+                'id_cours'   => isset($r['eval_id_cours']) ? (int)$r['eval_id_cours'] : null,
+                'date_debut' => $r['eval_date_debut'] ?? null,
+                'date_fin'   => $r['eval_date_fin'] ?? null,
+                'matiere'    => $r['matiere'] ?? null,
+                'enseignant' => trim((($r['enseignant_nom'] ?? '') . ' ' . ($r['enseignant_prenom'] ?? '')))
+            ];
+        }
+
+        // Retourner les valeurs réindexées (liste d'absences)
+        return array_values($result);
+    }
+
 }
