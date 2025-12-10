@@ -246,11 +246,12 @@ class JustificatifData
 
         // On récupère pour chaque justificatif la liste d'absences associées et le créneau couvert.
         // IMPORTANT: sous PostgreSQL toutes les colonnes non-agrégées doivent apparaître dans le GROUP BY
-        $sql = "SELECT aj.id_justificatif AS id_justificatif, $agg AS absence_ids, MIN(j.date_debut) AS start_dt, MAX(j.date_fin) AS end_dt, j.nom_fichier, j.chemin_fichier
+        $sql = "SELECT aj.id_justificatif AS id_justificatif, $agg AS absence_ids, MIN(j.date_debut) AS start_dt, MAX(j.date_fin) AS end_dt, f.nom, f.chemin
                 FROM abs_justif aj
                 JOIN justificatifs j USING (id_justificatif)
+                JOIN fichiers f ON (f.id_justificatif = j.id_justificatif)
                 WHERE aj.id_absence IN ($placeholders)
-                GROUP BY aj.id_justificatif, j.nom_fichier, j.chemin_fichier";
+                GROUP BY aj.id_justificatif, f.nom, f.chemin";
 
         $stmt = $this->conn->prepare($sql);
         $stmt->execute($absenceIds);
@@ -267,8 +268,8 @@ class JustificatifData
                 'absence_ids'     => $ids,
                 'start_dt'        => $r['start_dt'] ?? null,
                 'end_dt'          => $r['end_dt'] ?? null,
-                'nom_fichier'     => $r['nom_fichier'] ?? null,
-                'chemin_fichier'  => $r['chemin_fichier'] ?? null,
+                'nom_fichier'     => $r['nom'] ?? null,
+                'chemin_fichier'  => $r['chemin'] ?? null,
             ];
         }
 
