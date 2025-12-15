@@ -25,9 +25,12 @@ fileInput.addEventListener('change', function() {
     // Vérifie doublon (nom + taille)
     if (selectedFiles.some(f => f.name === file.name && f.size === file.size)) {
         alert('Ce fichier a déjà été ajouté.');
+        // clear the actual file input so the same file can be re-selected later
+        fileInput.value = '';
         return;
     }
     selectedFiles.push(file);
+    fileInput.value = '';
     updateFileList();
     if (selectedFiles.length >= 3) {
         uploadBtn.classList.add('disabled');
@@ -49,8 +52,9 @@ function updateFileList() {
         removeBtn.type = 'button';
         removeBtn.textContent = 'Supprimer';
         removeBtn.className = 'remove-file-btn';
+        // remove by identity (name + size) to avoid index capture issues
         removeBtn.onclick = function() {
-            selectedFiles.splice(idx, 1);
+            selectedFiles = selectedFiles.filter(f2 => !(f2.name === file.name && f2.size === file.size));
             updateFileList();
         };
         li.appendChild(removeBtn);
@@ -68,6 +72,11 @@ form.addEventListener('submit', function() {
     const oldInput = document.getElementById('dynamic-file-upload');
     if (oldInput) oldInput.remove();
 
+    // Ensure the original hidden input is not submitted (avoid double upload)
+    // We temporarily remove its name so the browser won't include it in the form data.
+    const originalName = fileInput.getAttribute('name');
+    fileInput.removeAttribute('name');
+
     // Si des fichiers ont été sélectionnés, crée un input dynamique contenant ces fichiers
     if (selectedFiles.length > 0) {
         // Crée un DataTransfer pour simuler un input file multiple
@@ -82,6 +91,14 @@ form.addEventListener('submit', function() {
         input.files = dt.files;
         form.appendChild(input);
     }
+
+    if (originalName !== null) {
+        setTimeout(() => {
+            try {
+                fileInput.setAttribute('name', originalName);
+            } catch (e) {}
+        }, 0);
+    }
     // Si aucun fichier sélectionné, on laisse le formulaire se soumettre sans champ file
 });
 
@@ -89,5 +106,6 @@ form.addEventListener('submit', function() {
 function resetForm() {
     form.reset();
     selectedFiles = [];
+    fileInput.value = '';
     updateFileList();
 }

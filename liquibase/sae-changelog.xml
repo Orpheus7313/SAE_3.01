@@ -51,7 +51,15 @@
             <column name="role" type="role_user">
                 <constraints nullable="false"/>
             </column>
+            <column name="email" type="TEXT">
+                <constraints nullable="false" unique="true"/>
+            </column>
         </createTable>
+        <addCheckConstraint
+                tableName="users"
+                constraintName="chk_users_email_format"
+                checkCondition="email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'"
+        />
 
         <!-- ========================= -->
         <!-- Table: matieres -->
@@ -155,8 +163,6 @@
             <column name="date_fin" type="TIMESTAMP"/>
             <column name="motif" type="VARCHAR(200)"/>
             <column name="commentaire" type="TEXT"/>
-            <column name="nom_fichier" type="VARCHAR(100)"/>
-            <column name="chemin_fichier" type="TEXT"/>
             <column name="etat" type="state" defaultValue="PENDING"/>
         </createTable>
 
@@ -188,6 +194,20 @@
                 referencedColumnNames="id_absence"
                 constraintName="fk_absjustif_absence"/>
 
+        <!-- ========================= -->
+        <!-- Table: fichiers -->
+        <!-- ========================= -->
+        <createTable tableName="fichiers">
+            <column name="id" type ="SERIAL">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="nom" type="VARCHAR(200)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="chemin" type="TEXT">
+                <constraints nullable="false" unique="true"/>
+            </column>
+        </createTable>
         <rollback>
             <sql>DROP TYPE IF EXISTS role_user;</sql>
             <sql>DROP TYPE IF EXISTS state</sql>
