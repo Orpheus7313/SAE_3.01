@@ -356,6 +356,105 @@ class AbsencesData
         return $absences;
     }
 
+    //  Retrieve absences for responsable with optional filters and pagination
+    public function getAbsencesForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null, ?int $limit = null, ?int $offset = null): array
+    {
+        $sql = "SELECT DISTINCT a.id_absence, a.id_etudiant, u.nom as nom, u.prenom as prenom, a.etat as status, m.nom as matiere, c.date_debut, j.motif as motif
+                FROM absences a
+                 JOIN users u ON a.id_etudiant = u.id_user
+                 JOIN cours c ON a.id_cours = c.id_cours
+                 JOIN matieres m ON c.id_matiere = m.id_matiere
+                LEFT JOIN abs_justif aj ON aj.id_absence = a.id_absence
+                LEFT JOIN justificatifs j ON aj.id_justificatif = j.id_justificatif
+                WHERE u.role = 'ETUDIANT' AND a.etat != 'PENDING'";
+
+        $params = [];
+
+        if ($filterDate !== null && $filterDate !== '') {
+            $sql .= " AND DATE(c.date_debut) = :filterDate";
+            $params[':filterDate'] = $filterDate;
+        }
+        if ($filterStatut !== null && $filterStatut !== '') {
+            $sql .= " AND a.etat = :filterStatut";
+            $params[':filterStatut'] = $filterStatut;
+        }
+        if ($filterStudent !== null && $filterStudent > 0) {
+            $sql .= " AND a.id_etudiant = :filterStudent";
+            $params[':filterStudent'] = $filterStudent;
+        }
+
+        $sql .= " ORDER BY c.date_debut DESC";
+
+        if ($limit !== null && $offset !== null) {
+            $sql .= " LIMIT :limit OFFSET :offset";
+        }
+
+        $stmt = $this->conn->prepare($sql);
+
+        foreach ($params as $k => $v) {
+            $stmt->bindValue($k, $v);
+        }
+
+        if ($limit !== null && $offset !== null) {
+            $stmt->bindValue(':limit', (int)$limit, PDO::PARAM_INT);
+            $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        }
+
+        $stmt->execute();
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $absences = [];
+        foreach ($results as $r) {
+            $absences[] = [
+                'id_absence'       => $r['id_absence'],
+                'id_etudiant'      => $r['id_etudiant'],
+                'nom'     => $r['nom'],
+                'prenom'  => $r['prenom'],
+                'status'           => $r['status'],
+                'matiere'          => $r['matiere'],
+                'date_debut'       => $r['date_debut'],
+                'motif'            => $r['motif'] ?? null
+            ];
+        }
+
+        return $absences;
+    }
+
+    // New: count total absences matching optional filters for pagination
+    public function countAbsencesForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null): int
+    {
+        $sql = "SELECT COUNT(DISTINCT a.id_absence) as cnt
+                FROM absences a
+                 JOIN users u ON a.id_etudiant = u.id_user
+                 JOIN cours c ON a.id_cours = c.id_cours
+                 JOIN matieres m ON c.id_matiere = m.id_matiere
+                LEFT JOIN abs_justif aj ON aj.id_absence = a.id_absence
+                LEFT JOIN justificatifs j ON aj.id_justificatif = j.id_justificatif
+                WHERE u.role = 'ETUDIANT' AND a.etat != 'PENDING'";
+
+        $params = [];
+
+        if ($filterDate !== null && $filterDate !== '') {
+            $sql .= " AND DATE(c.date_debut) = :filterDate";
+            $params[':filterDate'] = $filterDate;
+        }
+        if ($filterStatut !== null && $filterStatut !== '') {
+            $sql .= " AND a.etat = :filterStatut";
+            $params[':filterStatut'] = $filterStatut;
+        }
+        if ($filterStudent !== null && $filterStudent > 0) {
+            $sql .= " AND a.id_etudiant = :filterStudent";
+            $params[':filterStudent'] = $filterStudent;
+        }
+
+        $stmt = $this->conn->prepare($sql);
+        foreach ($params as $k => $v) {
+            $stmt->bindValue($k, $v);
+        }
+        $stmt->execute();
+        $res = $stmt->fetch(PDO::FETCH_ASSOC);
+        return isset($res['cnt']) ? (int)$res['cnt'] : 0;
+    }
 
     //Retrieve pending absences for the pending absence history
     public function getAbsencesPend(): array
@@ -476,3 +575,4 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
     }
 
 }
+

@@ -20,7 +20,7 @@ if ($oldInput) {
 <main class="main-content">
     <h1 class="page-title">Justificatif d'absence</h1>
 
-    <form id="absence-form" enctype="multipart/form-data" method="post" action="../../Representation/upload_justificatif.php">
+    <form id="absence-form" enctype="multipart/form-data" method="post" action="../../Representation/upload_justificatif.php" accept-charset="UTF-8">
 
 
         <div class="datetime-input">
@@ -37,7 +37,7 @@ if ($oldInput) {
             <label for="motif" class="form-label">Motif :</label>
             <select id="motif" name="motif" class="form-select" required>
                 <option value="">Sélectionner un motif...</option>
-                <option value="raison-medical" <?= (isset($oldInput['motif']) && $oldInput['motif'] === 'raison-medical') ? 'selected' : '' ?>>Raison médicale</option>
+                <option value="raison-medical" <?= htmlspecialchars(isset($oldInput['motif']) && $oldInput['motif'] === 'raison-medical') ? 'selected' : ''?>>Raison médicale</option>
                 <option value="probleme-transport" <?= (isset($oldInput['motif']) && $oldInput['motif'] === 'probleme-transport') ? 'selected' : '' ?>>Problème de transport</option>
                 <option value="convocation-permis" <?= (isset($oldInput['motif']) && $oldInput['motif'] === 'convocation-permis') ? 'selected' : '' ?>>Convocation au permis</option>
                 <option value="probleme-personnel" <?= (isset($oldInput['motif']) && $oldInput['motif'] === 'probleme-personnel') ? 'selected' : '' ?>>Problème personnel</option>

@@ -20,8 +20,9 @@ class JustificatifData
     public function getJustificatifById(int $id): ?\Model\Justificatif
     {
         $stmt = $this->conn->prepare("SELECT * FROM justificatifs as j
-         INNER JOIN abs_justif using (id_justificatif)
-         WHERE id_justificatif = :id");
+          JOIN abs_justif using (id_justificatif)
+        JOIN fichiers as f on f.id_justificatif = j.id_justificatif
+         WHERE j.id_justificatif = :id");
         $stmt->execute([':id' => $id]);
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
 
@@ -36,8 +37,8 @@ class JustificatifData
             $result['date_fin'],
             $result['motif'],
             $result['commentaire'],
-            $result['nom_fichier'],
-            $result['chemin_fichier']
+            $result['nom'],
+            $result['chemin']
         );
     }
 
@@ -100,7 +101,7 @@ class JustificatifData
     // Récupère tous les justificatifs liés à une absence
     public function getJustificatifsByAbsence(int $idAbsence): array
     {
-        $stmt = $this->conn->prepare("SELECT * FROM justificatifs join abs_justif using(id_justificatif) WHERE id_absence = :id_absence ORDER BY id_justificatif");
+        $stmt = $this->conn->prepare("SELECT * FROM justificatifs join abs_justif using(id_justificatif) JOIN fichiers USING (id_justificatif) WHERE id_absence = :id_absence ORDER BY id_justificatif");
         $stmt->execute([':id_absence' => $idAbsence]);
         $results = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
@@ -113,8 +114,8 @@ class JustificatifData
                 $result['date_fin'],
                 $result['motif'],
                 $result['commentaire'],
-                $result['nom_fichier'],
-                $result['chemin_fichier']
+                $result['nom'],
+                $result['chemin']
             );
         }
 
@@ -122,7 +123,9 @@ class JustificatifData
     }
 
     public function getJustificatifsByEtat(String $etat): array {
-        $sql = "SELECT * FROM justificatifs WHERE etat = :etat";
+        $sql = "SELECT * FROM justificatifs 
+         JOIN fichiers ON (fichiers.id_justificatif = justificatifs.id_justificatif)
+         WHERE etat = :etat";
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([':etat' => $etat]);
         $results = $stmt->fetchAll(\PDO::FETCH_ASSOC);
@@ -136,8 +139,8 @@ class JustificatifData
                 $result['date_fin'] ?? '',
                 $result['motif'] ?? '',
                 $result['commentaire'] ?? '',
-                $result['nom_fichier'] ?? '',
-                $result['chemin_fichier'] ?? ''
+                $result['nom'] ?? '',
+                $result['chemin'] ?? ''
             );
         }
 
@@ -165,6 +168,7 @@ class JustificatifData
         JOIN absences USING (id_absence)
         JOIN users AS u_etu ON (id_etudiant = u_etu.id_user)
         JOIN cours USING (id_cours)
+        JOIN fichiers ON (fichiers.id_justificatif = justificatifs.id_justificatif)
         JOIN users AS u_profs ON (id_enseignant = u_profs.id_user)
         JOIN matieres USING (id_matiere)
     WHERE id_etudiant = :id_etudiant AND justificatifs.etat = 'PENDING'";
@@ -175,27 +179,27 @@ class JustificatifData
 
         $justifDetailed = [];
         foreach ($results as $result) {
+            // Note: match constructor signature of Model\JustificatifDetailed
             $justifDetailed[] = new \Model\JustificatifDetailed(
-              $result['id_justificatif'],
-              $result['id_absence'],
-              $result['db'],
-              $result['df'],
-              $result['motif'],
-              $result['commentaire'],
-              $result['nom_fichier'],
-              $result['chemin_fichier'],
-                $result['ine'],
-                $result['nom'],
-                $result['prenom'],
-                $result['nom_matiere'],
-                $result['type'],
-                $result['est_controle'],
-                $result['prof']
+              $result['id_justificatif'],            // idJustificatif
+              $result['id_absence'],                 // idAbsence
+              $result['db'],                         // dateDebut
+              $result['df'],                         // dateFin
+              $result['motif'],                      // motif
+              $result['commentaire'],                // commentaire
+              (int)($result['ine'] ?? 0),            // etuINE
+              $result['nom_etu'] ?? '',              // nomEtu
+              $result['prenom_etu'] ?? '',           // prenomEtu
+              $result['nom_matiere'] ?? '',          // nomCours
+              $result['type'] ?? '',                 // coursType
+              (bool)($result['est_controle'] ?? false), // controle
+              $result['prof'] ?? '',                 // nomEnseignant
+              $result['nom'] ?? null,        // nomFichier (optional)
+              $result['chemin'] ?? null      // cheminFichier (optional)
             );
         }
         return $justifDetailed;
     }
-
     public function hasJustificatifsForAbsences(array $ids): array
     {
         $result = [];

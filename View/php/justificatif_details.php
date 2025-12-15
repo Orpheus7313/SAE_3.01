@@ -1,4 +1,10 @@
+
 <?php require_once __DIR__ . '/../../Representation/utils/status_utils.php'; ?>
+<?php
+if (!isset($target)) {
+    $target = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') ? '/Representation/HistoRP.php' : '/Representation/HistoAbsence.php';
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7,8 +13,7 @@
     <title>Détails justificatifs</title>
     <link rel="stylesheet" href="/View/css/global.css"/>
     <link rel="stylesheet" href="/View/css/justificatif_details.css"/>
-
-    <!-- CSS for the popup -->
+    <script src="/View/js/activePage.js"></script>
     <style>
         .status-popup {
             position: fixed;
@@ -112,15 +117,17 @@
                             <button class="btn-action btn-validate" type="submit">Valider</button>
                         </form>
 
-                        <!--Deny -->
+
                         <form method="POST" action="../../Representation/refuser_absence.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
+
                             <button class="btn-action btn-refuse" type="submit">Refuser</button>
                         </form>
 
-                        <!--Ask for more informations -->
+
                         <form method="POST" action="../../Representation/demander_infos.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
+
                             <button type="button"
                                     class="btn-action btn-info"
                                     onclick="document.getElementById('zoneInfos').style.display='block'">
@@ -133,6 +140,7 @@
 
                     <form method="POST" action="../../Representation/demander_infos.php">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
+                        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(generate_csrf_token()) ?>">
                         <label for="maZoneTexte" class="sr-only">Commentaire de demande d'informations</label>
                         <textarea name="commentaire_infos" id="maZoneTexte" rows="4" cols="50"
                                   placeholder="Demander plus d'informations..."></textarea><br>
@@ -155,26 +163,32 @@
     (function () {
         const params = new URLSearchParams(window.location.search);
         const status = params.get('status');
-        if (!status) return;
+
+        // prefer session flash message if present (server-side)
+        const flash = <?= json_encode($_SESSION['flash_message'] ?? null) ?>;
+
+        if (!status && !flash) return;
 
         const popup = document.getElementById('statusPopup');
         const msgEl = document.getElementById('statusMessage');
         const countdownEl = document.getElementById('countdown');
         const pluralEl = document.getElementById('plural');
 
-        let message;
-        switch (status) {
-            case 'validated':
-                message = "Statut modifié : absence validée avec succès.";
-                break;
-            case 'declined':
-                message = "Statut modifié : absence refusée avec succès.";
-                break;
-            case 'returned':
-                message = "Demande d'informations envoyée.";
-                break;
-            default:
-                message = "Statut modifié.";
+        let message = flash;
+        if (!message) {
+            switch (status) {
+                case 'validated':
+                    message = "Statut modifié : absence validée avec succès.";
+                    break;
+                case 'declined':
+                    message = "Statut modifié : absence refusée avec succès.";
+                    break;
+                case 'returned':
+                    message = "Demande d'informations envoyée.";
+                    break;
+                default:
+                    message = "Statut modifié.";
+            }
         }
 
         msgEl.textContent = message;
@@ -188,8 +202,12 @@
             t -= 1;
             if (t <= 0) {
                 clearInterval(interval);
-                // rediriger vers l'historique (valeur fournie côté serveur dans $target)
-                window.location.href = '<?= htmlspecialchars($target, ENT_QUOTES, 'UTF-8') ?>';
+                // clear server-side flash before redirecting
+                fetch('/Representation/clear_flash.php', {method: 'POST', credentials: 'same-origin'})
+                    .catch(() => {})
+                    .finally(() => {
+                        window.location.href = '<?= htmlspecialchars($target, ENT_QUOTES, 'UTF-8') ?>';
+                    });
             } else {
                 countdownEl.textContent = t;
                 pluralEl.textContent = (t > 1) ? 's' : '';

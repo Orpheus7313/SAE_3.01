@@ -22,31 +22,26 @@ $absences = $absencesData->getAbsencesForResponsable();
 // get filters from URL
 $filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET['filter_date'] : null;
 $filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== '' ? $_GET['filter_statut'] : null;
-$filterStudent = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? $_GET['filter_student'] : null;
+$filterStudent = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? (int)$_GET['filter_student'] : null;
 
-// Filtrage côté PHP
-if ($filterDate) {
-    //array_filter to filter absences by date
-    $absences = array_filter($absences, function($a) use ($filterDate) {
-        if (empty($a['date_debut'])) return false;
-        $absenceDate = date('Y-m-d', strtotime($a['date_debut']));
-        return $absenceDate === $filterDate;
-    });
+// Pagination handled by the model (SQL)
+$limits = 10;
+$page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+$page = max(1, $page);
+$offset = ($page - 1) * $limits;
+
+// Use model methods to get total count and the page of absences
+$totalAbsences = $absencesData->countAbsencesForResponsableFiltered($filterDate, $filterStatut, $filterStudent);
+$totalPages = max(1, (int)ceil($totalAbsences / $limits));
+if ($page > $totalPages) {
+    $page = $totalPages;
+    $offset = ($page - 1) * $limits;
 }
 
-if ($filterStatut) {
-    $absences = array_filter($absences, function($a) use ($filterStatut) {
-        return (string)($a['status'] ?? '') === (string)$filterStatut;
-    });
-}
+// Get the absences for the current page with filters applied
+$absences = $absencesData->getAbsencesForResponsableFiltered($filterDate, $filterStatut, $filterStudent, $limits, $offset);
 
-if ($filterStudent) {
-    $absences = array_filter($absences, function($a) use ($filterStudent) {
-        return (string)($a['id_etudiant'] ?? '') === (string)$filterStudent;
-    });
-}
-
-// --- GROUPING OF ABSENCES BY JUSTIFICATION (BEFORE PAGINATION) ---
+// GROUPING OF ABSENCES BY JUSTIFICATION (BEFORE DISPLAY)
 $justData = new JustificatifData($pdo);
 $idsToCheckAll = [];
 foreach ($absences as $a) {
@@ -107,98 +102,14 @@ usort($displayAll, function($x, $y) {
 });
 
 $absences = $displayAll;
-// --- End of grouping ---
-
-// pagination limits = 10
-$limits = 10;
-$page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
-$offset = ($page - 1) * $limits;
-$totalAbsences = count($absences);
-$totalPages = max(1, ceil($totalAbsences / $limits));
-$page = max(1, min($page, $totalPages));
-
-$absences = array_slice($absences, $offset, $limits);
-
-// check for justificatifs for each absence
-$justData = new JustificatifData($pdo);
 $hasJustif = [];
-$idsToCheck = [];
 foreach ($absences as $a) {
     $id = $a['id_absence'] ?? null;
     if ($id !== null) {
-        $idsToCheck[] = (int)$id;
+        $hasJustif[(int)$id] = isset($mapAbsToJustAll[(int)$id]);
     }
 }
 
-$justGroups = [];
-if (!empty($idsToCheck)) {
-    // Retrieves for each supporting document associated with the displayed absences: id_justificatif, absence_ids[], start_dt, end_dt
-    $justGroups = $justData->getJustificatifsRangesForAbsences($idsToCheck);
-}
-
-// Create a mapping from absence_id to id_justificatif and group by justification.
-$mapAbsToJust = [];
-$groupByJust = [];
-foreach ($justGroups as $g) {
-    $jid = (int)$g['id_justificatif'];
-    $aids = array_map('intval', $g['absence_ids']);
-    foreach ($aids as $aid) {
-        $mapAbsToJust[$aid] = $jid;
-    }
-    $groupByJust[$jid] = $g;
-}
-
-// Construct the final display list: skip individual absences covered by a justification.
-$display = [];
-$addedJust = [];
-foreach ($absences as $a) {
-    $aid = isset($a['id_absence']) ? (int)$a['id_absence'] : null;
-    if ($aid && isset($mapAbsToJust[$aid])) {
-        $jid = $mapAbsToJust[$aid];
-        if (isset($addedJust[$jid])) {
-            continue;
-        }
-        // add a summary entry representing the supporting documentation group
-        $g = $groupByJust[$jid];
-        $firstAid = $g['absence_ids'][0] ?? $aid;
-        $display[] = [
-            'id_absence' => $firstAid,
-            'id_justificatif' => $jid,
-            'date_debut' => $g['start_dt'],
-            'date_fin' => $g['end_dt'],
-            'motif' => $a['motif'] ?? null,
-            'commentaire' => $a['commentaire'] ?? null,
-            'nom_fichier' => $g['nom_fichier'] ?? null,
-            'chemin_fichier' => $g['chemin_fichier'] ?? null,
-            'merged' => true,
-            'merged_absences' => $g['absence_ids'],
-            // user information for the view
-            'prenom' => $a['prenom'] ?? '',
-            'nom' => $a['nom'] ?? '',
-            'status' => $a['status'] ?? '',
-            'est_controle' => $a['est_controle'] ?? false
-        ];
-        $addedJust[$jid] = true;
-    } else {
-        // Uncovered absence, add as is
-        $display[] = $a;
-    }
-}
-
-// Build $hasJustif awaited by the view
-$hasJustif = [];
-foreach ($idsToCheck as $id) {
-    $hasJustif[(int)$id] = isset($mapAbsToJust[(int)$id]);
-}
-
-// Optional : order $display with date_debut
-usort($display, function($x, $y) {
-    $a = strtotime($x['date_debut'] ?? '');
-    $b = strtotime($y['date_debut'] ?? '');
-    return $a <=> $b;
-});
-
-$absences = $display;
 
 // Normalize the inputs: convert objects into arrays and ensure the expected keys are used.
 foreach ($absences as $i => $entry) {
