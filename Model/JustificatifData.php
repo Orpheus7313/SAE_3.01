@@ -280,6 +280,44 @@ class JustificatifData
         return $result;
     }
 
+    /**
+     * Récupère la liste des absences (et infos de cours) liées à un justificatif donné.
+     * Retourne un array de lignes associatives : id_absence, id_cours, date_debut, date_fin, nom_matiere, cours_type, est_controle, enseignant_nom, enseignant_prenom
+     */
+    public function getAbsencesForJustificatif(int $idJustificatif): array
+    {
+        $sql = "SELECT a.id_absence, c.id_cours, c.date_debut, c.date_fin, m.nom AS nom_matiere, c.cours_type, c.est_controle,
+                       u.nom AS enseignant_nom, u.prenom AS enseignant_prenom
+                FROM abs_justif aj
+                JOIN absences a ON aj.id_absence = a.id_absence
+                JOIN cours c ON a.id_cours = c.id_cours
+                LEFT JOIN matieres m ON c.id_matiere = m.id_matiere
+                LEFT JOIN users u ON c.id_enseignant = u.id_user
+                WHERE aj.id_justificatif = :jid
+                ORDER BY c.date_debut ASC";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':jid' => $idJustificatif]);
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        $result = [];
+        foreach ($rows as $r) {
+            $result[] = [
+                'id_absence' => (int)($r['id_absence'] ?? 0),
+                'id_cours' => isset($r['id_cours']) ? (int)$r['id_cours'] : null,
+                'date_debut' => $r['date_debut'] ?? null,
+                'date_fin' => $r['date_fin'] ?? null,
+                'nom_matiere' => $r['nom_matiere'] ?? null,
+                'cours_type' => $r['cours_type'] ?? null,
+                'est_controle' => isset($r['est_controle']) ? (bool)$r['est_controle'] : false,
+                'enseignant_nom' => $r['enseignant_nom'] ?? null,
+                'enseignant_prenom' => $r['enseignant_prenom'] ?? null,
+            ];
+        }
+
+        return $result;
+    }
+
     private function linkFichiersToJustificatif($files, $lastId)
     {
         // If no files provided or not an array, nothing to do

@@ -41,10 +41,36 @@ if ($page > $totalPages) {
 // Get the absences for the current page with filters applied
 $absences = $absencesData->getAbsencesForResponsableFiltered($filterDate, $filterStatut, $filterStudent, $limits, $offset);
 
-// GROUPING OF ABSENCES BY JUSTIFICATION (BEFORE DISPLAY)
+// get all absences for the responsable (these already INNER JOIN abs_justif => only absences with justificatif)
+$allAbsencesWithJustif = $absencesData->getAbsencesForResponsable();
+
+// Apply additional filters (date and student) and keep only VALIDATE or DECLINED
+$filteredAbs = array_filter($allAbsencesWithJustif, function($a) use($filterDate, $filterStudent) {
+    // ensure statut is VALIDATE or DECLINED
+    $status = strtoupper((string)($a['status'] ?? ''));
+    if (!in_array($status, ['VALIDATE', 'DECLINED'])) return false;
+
+    // filter by date if requested
+    if ($filterDate) {
+        $d = isset($a['date_debut']) ? date('Y-m-d', strtotime($a['date_debut'])) : null;
+        if ($d !== $filterDate) return false;
+    }
+
+    // filter by student if requested
+    if ($filterStudent !== null && $filterStudent !== '') {
+        if (((int)($a['id_etudiant'] ?? 0)) !== (int)$filterStudent) return false;
+    }
+
+    return true;
+});
+
+// Re-index
+$filteredAbs = array_values($filteredAbs);
+
+// --- GROUPING OF ABSENCES BY JUSTIFICATION (AGGREGATE BEFORE PAGINATION) ---
 $justData = new JustificatifData($pdo);
 $idsToCheckAll = [];
-foreach ($absences as $a) {
+foreach ($filteredAbs as $a) {
     $id = $a['id_absence'] ?? null;
     if ($id !== null) $idsToCheckAll[] = (int)$id;
 }
@@ -65,7 +91,7 @@ foreach ($justGroupsAll as $g) {
 
 $displayAll = [];
 $addedJustAll = [];
-foreach ($absences as $a) {
+foreach ($filteredAbs as $a) {
     $aid = isset($a['id_absence']) ? (int)$a['id_absence'] : null;
     if ($aid && isset($mapAbsToJustAll[$aid])) {
         $jid = $mapAbsToJustAll[$aid];
@@ -79,8 +105,8 @@ foreach ($absences as $a) {
             'date_fin' => $g['end_dt'],
             'motif' => $a['motif'] ?? null,
             'commentaire' => $a['commentaire'] ?? null,
-            'nom_fichier' => $g['nom_fichier'] ?? null,
-            'chemin_fichier' => $g['chemin_fichier'] ?? null,
+            'nom_fichier' => $g['nom_fichier'] ?? $g['nom'] ?? null,
+            'chemin_fichier' => $g['chemin_fichier'] ?? $g['chemin'] ?? null,
             'merged' => true,
             'merged_absences' => $g['absence_ids'],
             'prenom' => $a['prenom'] ?? '',
@@ -90,7 +116,9 @@ foreach ($absences as $a) {
         ];
         $addedJustAll[$jid] = true;
     } else {
-        $displayAll[] = $a;
+        if ($aid && isset($mapAbsToJustAll[$aid])) {
+            $displayAll[] = $a;
+        }
     }
 }
 
@@ -101,13 +129,20 @@ usort($displayAll, function($x, $y) {
     return $a <=> $b;
 });
 
-$absences = $displayAll;
+$totalAbsences = count($displayAll);
+$totalPages = max(1, (int)ceil($totalAbsences / $limits));
+if ($page > $totalPages) {
+    $page = $totalPages;
+    $offset = ($page - 1) * $limits;
+}
+$displayPage = array_slice($displayAll, $offset, $limits);
+
+$absences = $displayPage;
+
 $hasJustif = [];
-foreach ($absences as $a) {
-    $id = $a['id_absence'] ?? null;
-    if ($id !== null) {
-        $hasJustif[(int)$id] = isset($mapAbsToJustAll[(int)$id]);
-    }
+foreach ($displayAll as $entry) {
+    $id = $entry['id_absence'] ?? null;
+    if ($id !== null) $hasJustif[(int)$id] = isset($mapAbsToJustAll[(int)$id]);
 }
 
 

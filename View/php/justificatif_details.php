@@ -1,6 +1,8 @@
-
+<?php if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); } ?>
 <?php require_once __DIR__ . '/../../Representation/utils/status_utils.php'; ?>
 <?php
+$idAbsence = $idAbsence ?? null;
+$linkedAbsences = $linkedAbsences ?? [];
 if (!isset($target)) {
     $target = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') ? '/Representation/HistoRP.php' : '/Representation/HistoAbsence.php';
 }
@@ -91,10 +93,49 @@ if (!isset($target)) {
                 <p><strong>Commentaire :</strong><br><?= nl2br(htmlspecialchars($j->getCommentaire())) ?><br>
 
                 <h3>Cours manqué</h3>
-                <strong>Matière :</strong> <?= htmlspecialchars($absenceDetails['nom_matiere'] ?? 'Non défini') ?><br>
-                <strong>Type :</strong> <?= htmlspecialchars($absenceDetails['type_cours'] ?? '') ?><br>
-                <strong>Date début :</strong> <?= htmlspecialchars($absenceDetails['date_debut'] ?? '') ?><br>
-                <p><strong>Date fin :</strong> <?= htmlspecialchars($absenceDetails['date_fin'] ?? '') ?></p>
+                <?php if (!empty($linkedAbsences)): ?>
+                    <table class="linked-absences" style="width:100%; border-collapse:collapse; margin-top:0.5rem;">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left; padding:0.5rem; border-bottom:1px solid #ddd;">Date début</th>
+                                <th style="text-align:left; padding:0.5rem; border-bottom:1px solid #ddd;">Date fin</th>
+                                <th style="text-align:left; padding:0.5rem; border-bottom:1px solid #ddd;">Matière</th>
+                                <th style="text-align:left; padding:0.5rem; border-bottom:1px solid #ddd;">Enseignant</th>
+                                <th style="text-align:left; padding:0.5rem; border-bottom:1px solid #ddd;">Type</th>
+                                <th style="text-align:left; padding:0.5rem; border-bottom:1px solid #ddd;">Contrôle</th>
+                                <th style="text-align:left; padding:0.5rem; border-bottom:1px solid #ddd;">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($linkedAbsences as $la): ?>
+                            <?php
+                                $start = !empty($la['date_debut']) ? date('d/m/Y H:i', strtotime($la['date_debut'])) : 'Non spécifié';
+                                $end = !empty($la['date_fin']) ? date('d/m/Y H:i', strtotime($la['date_fin'])) : ($la['date_debut'] ? date('d/m/Y H:i', strtotime($la['date_debut'])) : '');
+                                $matiere = htmlspecialchars((string)($la['nom_matiere'] ?? 'Non défini'), ENT_QUOTES, 'UTF-8');
+                                $enseignant = trim((($la['enseignant_prenom'] ?? '') . ' ' . ($la['enseignant_nom'] ?? '')));
+                                $enseignant = $enseignant !== '' ? htmlspecialchars($enseignant, ENT_QUOTES, 'UTF-8') : 'Non défini';
+                                $type = htmlspecialchars((string)($la['cours_type'] ?? ''), ENT_QUOTES, 'UTF-8');
+                                $controle = (!empty($la['est_controle'])) ? 'Oui' : 'Non';
+                                $aid = (int)($la['id_absence'] ?? 0);
+                            ?>
+                            <tr>
+                                <td style="padding:0.5rem; border-bottom:1px solid #f1f1f1;"><?= $start ?></td>
+                                <td style="padding:0.5rem; border-bottom:1px solid #f1f1f1;"><?= $end ?></td>
+                                <td style="padding:0.5rem; border-bottom:1px solid #f1f1f1;"><?= $matiere ?></td>
+                                <td style="padding:0.5rem; border-bottom:1px solid #f1f1f1;"><?= $enseignant ?></td>
+                                <td style="padding:0.5rem; border-bottom:1px solid #f1f1f1;"><?= $type ?></td>
+                                <td style="padding:0.5rem; border-bottom:1px solid #f1f1f1;"><?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?></td>
+                                <td style="padding:0.5rem; border-bottom:1px solid #f1f1f1;"><a class="btn" href="../../Representation/Details.php?id=<?= urlencode($aid) ?>">Voir absence</a></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                <?php else: ?>
+                    <strong>Matière :</strong> <?= htmlspecialchars($absenceDetails['nom_matiere'] ?? 'Non défini') ?><br>
+                    <strong>Type :</strong> <?= htmlspecialchars($absenceDetails['type_cours'] ?? '') ?><br>
+                    <strong>Date début :</strong> <?= htmlspecialchars($absenceDetails['date_debut'] ?? '') ?><br>
+                    <p><strong>Date fin :</strong> <?= htmlspecialchars($absenceDetails['date_fin'] ?? '') ?></p>
+                <?php endif; ?>
 
                 <div class="justificatif-actions">
                     <?php

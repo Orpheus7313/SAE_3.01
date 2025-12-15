@@ -37,6 +37,7 @@ $justifId = $rawJustifId !== null ? (int)$rawJustifId : null;
 $justData = new JustificatifData($pdo);
 $justificatifs = [];
 $absenceDetails = null;
+$linkedAbsences = []; // liste des absences/cours liés au justificatif (si on affiche un justificatif)
 
 if ($justifId !== null && $justifId > 0) {
     $just = $justData->getJustificatifById($justifId);
@@ -48,6 +49,8 @@ if ($justifId !== null && $justifId > 0) {
         if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') {
             $absenceDetails = $absencesData->getAbsenceDetailsById((int)$idAbsence);
         }
+        // Récupérer la liste des absences / cours associés au justificatif
+        $linkedAbsences = $justData->getAbsencesForJustificatif($justifId);
     }
 } else {
     // if there is no id justificatif, we have to use it with id_absence
