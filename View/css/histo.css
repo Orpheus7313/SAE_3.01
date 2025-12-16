@@ -56,12 +56,13 @@
 }
 
 /* Statuts */
-.status {
+.status{
     font-weight: 600;
     padding: 0.5rem 0.75rem;
     border-radius: 4px;
-    display: inline-block;
     font-size: 0.9rem;
+    text-align: center;
+    min-width: 80px;
 }
 
 .status.PENDING {
@@ -79,9 +80,23 @@
     color: #721c24;
 }
 
+.controle{
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    text-align: center;
+    min-width: 80px;
+}
+
 .controle.Oui {
     background-color: #d4edda;
     color: #155724;
+}
+
+.controle.Non {
+    background-color: #f1bbbf;
+    color: #721c24;
 }
 
 /* Responsive */

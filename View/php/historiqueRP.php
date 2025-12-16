@@ -79,7 +79,7 @@ $hasJustif = $hasJustif ?? [];
                 <th>Date début/fin</th>
                 <th>Motif</th>
                 <th>Justificatif</th>
-                <th>Statut</th>
+                <th>Status</th>
                 <th>Contrôle</th>
             </tr>
             </thead>
@@ -141,10 +141,12 @@ $hasJustif = $hasJustif ?? [];
                                 <span style="color:#666;">Aucun</span>
                             <?php endif; ?>
                         </td>
+
                         <?php $statusStr = (string)($absence['status'] ?? ''); ?>
                         <td class="status <?= htmlspecialchars($statusStr, ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars(translateStatus($statusStr), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
                         </td>
+
                         <?php $controle = (!empty($absence['est_controle'])) ? 'Oui' : 'Non'; ?>
                         <td class="controle <?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?>

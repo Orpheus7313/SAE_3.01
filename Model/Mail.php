@@ -323,16 +323,28 @@ class Mail {
     public function envoyerPreventionControle($idAbsence, $date_controle, $matiere) {
         $absence = new AbsencesData($this->pdo);
 
-        $details = $absence->getEvaluationsOnAbsenceDays($idAbsence) ?? [];
+        if (!isset($this->pdo)) {
+            throw new Exception("PDO instance is required.");
+        }
 
-        if (empty($details)) {
+        $absenceData = new AbsencesData($this->pdo);
+        $details = $absenceData->getEvaluationsOnAbsenceDays($idAbsence) ?? [];
+
+        // No evaluation -> Nothing
+        if (empty($details['evaluations'])) {
             return false;
         }
 
-        $nom = $details['nom_etudiant'] ?? $details['nom'] ?? '';
+        // Only keep lecons with evaluation
+        $details['evaluations'] = array_values(array_filter(
+            $details['evaluations'],
+            fn($eval) => !empty($eval['est_controle']) && $eval['est_controle'] === true
+        ));
+
+        $nom    = $details['nom_etudiant'] ?? $details['nom'] ?? '';
         $prenom = $details['prenom'] ?? $details['prenom_etudiant'] ?? '';
 
-        $html = $this->templatePreventionControle( $nom, $prenom, $absence );
+        $html = $this->templatePreventionControle($nom, $prenom, $details);
 
         $logoPath = __DIR__ . '/../images/UPHF_logo.png';
 
