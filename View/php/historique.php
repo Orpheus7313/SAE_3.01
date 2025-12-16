@@ -64,13 +64,12 @@ $hasJustif = $hasJustif ?? [];
                 <th>Date Début</th>
                 <th>Matière</th>
                 <th>Statut</th>
-                <th>Justificatif</th>
-                <th>Contrôle</th>
+                <th>Documents</th>
             </tr>
             </thead>
             <tbody>
             <?php if (empty($absences)): ?>
-                <tr><td colspan="5" style="text-align:center;">Aucune absence trouvée.</td></tr>
+                <tr><td colspan="4" style="text-align:center;">Aucune absence trouvée.</td></tr>
             <?php else: ?>
                 <?php foreach ($absences as $absence): ?>
                     <?php
@@ -90,16 +89,6 @@ $hasJustif = $hasJustif ?? [];
                             <?php endif; ?>
                         </td>
                     </tr>
-                <tr>
-                    <?php $statusStr = (string)($absence['status'] ?? ''); ?>
-                    <td class="status <?= htmlspecialchars($statusStr, ENT_QUOTES, 'UTF-8') ?>">
-                        <?= htmlspecialchars(translateStatus($statusStr), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
-                    </td>
-                    <?php $controle = (!empty($absence['est_controle'])) ? 'Oui' : 'Non'; ?>
-                    <td class="controle <?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?>">
-                        <?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?>
-                    </td>
-                </tr>
                 <?php endforeach; ?>
             <?php endif; ?>
             </tbody>
