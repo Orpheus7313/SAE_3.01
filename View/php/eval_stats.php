@@ -5,8 +5,6 @@ require_once __DIR__ . '/components/header.php';
 // $countsByMatiere, $rattr, $start, $end, $evalCours, $selectMatiere disponibles
 ?>
 <div class="container">
-    <h1>Statistiques des évaluations</h1>
-
     <form method="GET" action="/Representation/EvalStats.php">
         <label>Début: <input type="date" name="start" value="<?= htmlspecialchars($start ?? '') ?>"></label>
         <label>Fin: <input type="date" name="end" value="<?= htmlspecialchars($end ?? '') ?>"></label>
