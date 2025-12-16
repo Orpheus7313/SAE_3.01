@@ -5,6 +5,7 @@ use Model\Justificatif;
 /**
  * Variante enrichie d'un justificatif, incluant des informations sur l'étudiant
  * (INE, nom, prénom), le cours (nom, type) et l'enseignant.
+ * @package Model
  */
 class JustificatifDetailed extends Justificatif
 {

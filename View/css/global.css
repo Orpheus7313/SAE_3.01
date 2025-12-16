@@ -291,6 +291,55 @@ label {
     min-height: 100px;
 }
 
+/* Formulaire de filtre en entête : carte claire pour le formulaire, alignement et styles d'éléments */
+.container form[method="GET"] {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: center; /* centrer les éléments horizontalement */
+    flex-wrap: wrap;
+    margin: 2rem auto 1.5rem; /* <-- ajouté margin-top pour espacer du header */
+    background: var(--uphf-white);
+    padding: 0.9rem 1rem;
+    border-radius: 8px;
+    border: 1px solid var(--uphf-gray-medium);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    max-width: 900px; /* limiter la largeur pour conserver l'aspect centré */
+}
+
+/* Labels et champs date : disposition en colonne légère */
+.container form label {
+    display: flex;
+    flex-direction: column;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: var(--uphf-black);
+}
+
+.container form input[type="date"] {
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--uphf-gray-medium);
+    border-radius: 6px;
+    background: #fff;
+    min-width: 170px;
+    box-shadow: none;
+}
+
+/* Bouton Filtrer : taille, alignement et cohérence avec .btn */
+.container form button[type="submit"],
+.container form .btn-primary {
+    padding: 0.55rem 1rem;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    box-shadow: 0 2px 6px rgba(0,136,160,0.12);
+    cursor: pointer;
+}
+
+.container form button[type="submit"] {
+    margin-left: 0; /* supprimer le push à droite pour centrer */
+    align-self: center; /* centrer verticalement si les éléments ont hauteurs différentes */
+}
+
 /* ===== BUTTONS ===== */
 .btn {
     display: inline-block;
@@ -511,5 +560,13 @@ footer a:hover {
     td {
         padding: 0.75rem;
         font-size: 0.9rem;
+    }
+}
+
+/* sur petits écrans on remet bouton en bas et pleine largeur relative */
+@media (max-width: 800px) {
+    .container form button[type="submit"] {
+        margin-left: 0;
+        width: 100%;
     }
 }

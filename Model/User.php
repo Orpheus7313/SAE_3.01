@@ -3,6 +3,8 @@
 
 /**
  * Représente un utilisateur dans le système (étudiant, enseignant, responsable...).
+ *
+ * @package Model
  */
 class User
 {

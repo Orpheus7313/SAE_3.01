@@ -1,8 +1,11 @@
 <?php
+namespace Model;
 /**
  * Représente une absence détaillée (hérite des Absences) contenant des informations
  * additionnelles comme la date de fin, l'enseignant, le type de cours et s'il s'agit
  * d'un contrôle.
+ *
+ * @package Model
  */
 class AbsencesDetailed extends Absences
 {
