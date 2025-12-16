@@ -50,7 +50,7 @@ if ($justifId !== null && $justifId > 0) {
             $absenceDetails = $absencesData->getAbsenceDetailsById((int)$idAbsence);
         }
         // Récupérer la liste des absences / cours associés au justificatif
-        $linkedAbsences = $justData->getAbsencesForJustificatif($justifId);
+        $linkedAbsences = $justData->getAbsencesdataForJustificatif($justifId);
     }
 } else {
     // if there is no id justificatif, we have to use it with id_absence
