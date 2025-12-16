@@ -4,10 +4,24 @@ require_once 'AbsencesDetailed.php';
 
 global $pdo;
 
+/**
+ * Accès aux données des absences.
+ *
+ * Méthodes pour récupérer, lister et lier des absences,
+ * en s'appuyant sur une instance PDO passée ou récupérée depuis le singleton Bdd.
+ */
 class AbsencesData
 {
+    /** @var \PDO Connexion PDO utilisée pour les opérations */
     private $conn;
 
+    /**
+     * Constructeur.
+     *
+     * @param \PDO|null $pdo Instance PDO optionnelle. Si non fournie, la classe utilise
+     *                        le singleton Bdd::getInstance().
+     * @throws \InvalidArgumentException Si aucune connexion PDO valide n'a pu être établie.
+     */
     public function __construct($pdo = null)
     {
         $conn = $pdo;
@@ -35,7 +49,12 @@ class AbsencesData
     }
 
 
-    // Retrieve a student's absences by their ID
+    /**
+     * Récupère la liste des absences pour un étudiant.
+     *
+     * @param int $studentId Identifiant de l'étudiant.
+     * @return Absences[] Tableau d'objets Absences.
+     */
     public function getAbsencesByStudentId(int $studentId): array
     {
         $stmt = $this->conn->prepare("
@@ -67,6 +86,12 @@ class AbsencesData
         return $absences;
     }
 
+    /**
+     * Récupère les absences détaillées d'un étudiant (avec info matière, prof, dates).
+     *
+     * @param int $studentId Identifiant de l'étudiant.
+     * @return AbsencesDetailed[] Tableau d'objets AbsencesDetailed.
+     */
     public function getAbsencesByStudentIdDetailed(int $studentId): array
     {
         $results = [];
@@ -98,6 +123,13 @@ class AbsencesData
         return $absenceDetailed;
     }
 
+    /**
+     * Lie un justificatif à une absence.
+     *
+     * @param int $idAbsence
+     * @param int $idJustificatif
+     * @return bool True si l'insertion a réussi.
+     */
     public function linkJustificatifToAbsence(int $idAbsence, int $idJustificatif): bool
     {
         $sql = "INSERT INTO abs_justif (id_absence, id_justificatif) VALUES (:id_absence, :id_justificatif)";
@@ -108,6 +140,13 @@ class AbsencesData
         return $stmt->execute();
     }
 
+    /**
+     * Lie plusieurs justificatifs à une absence.
+     *
+     * @param int $idAbsence
+     * @param int[] $idJustificatifs
+     * @return int Nombre d'insertions réussies.
+     */
     public function linkMultipleJustificatifsToAbsence(int $idAbsence, array $idJustificatifs): int
     {
         if (empty($idJustificatifs)) {
@@ -151,6 +190,13 @@ class AbsencesData
         return $inserted;
     }
 
+    /**
+     * Récupère les absences d'un étudiant filtrées par statut.
+     *
+     * @param int $studentId
+     * @param string $status
+     * @return Absences[]
+     */
     public function getAbsencesByStudentIdAndStatus(int $studentId, string $status): array
     {
         $stmt = $this->conn->prepare("
@@ -182,7 +228,12 @@ class AbsencesData
         return $absences;
     }
 
-    // New method: Retrieve the student ID from an absence
+    /**
+     * Récupère l'identifiant de l'étudiant à partir d'une absence.
+     *
+     * @param int $idAbsence
+     * @return int|null Identifiant étudiant ou null si non trouvé.
+     */
     public function getStudentIdByAbsenceId(int $idAbsence): ?int
     {
         $sql = "SELECT id_etudiant FROM absences WHERE id_absence = :id_absence LIMIT 1";
@@ -195,42 +246,14 @@ class AbsencesData
         return null;
     }
 
-    // New method: Retrieve a student's absence IDs between two (inclusive) timestamps.
-    // startTs ou endTs peuvent être null pour indiquer une borne ouverte (Erwann)
-//    public function getAbsenceIdsByStudentBetweenDates(int $studentId, ?string $startTs, ?string $endTs): array
-//    {
-//        $sql = "SELECT a.id_absence, c.date_debut
-//                FROM absences a
-//                JOIN cours c ON a.id_cours = c.id_cours
-//                WHERE a.id_etudiant = :studentId";
-//
-//        $params = [':studentId' => $studentId];
-//
-//        if ($startTs !== null && $endTs !== null) {
-//            $sql .= " AND c.date_debut BETWEEN :start_ts AND :end_ts";
-//            $params[':start_ts'] = $startTs;
-//            $params[':end_ts'] = $endTs;
-//        } elseif ($startTs !== null) {
-//            $sql .= " AND c.date_debut >= :start_ts";
-//            $params[':start_ts'] = $startTs;
-//        } elseif ($endTs !== null) {
-//            $sql .= " AND c.date_debut <= :end_ts";
-//            $params[':end_ts'] = $endTs;
-//        }
-//
-//        $sql .= " ORDER BY c.date_debut ASC";
-//
-//        $stmt = $this->conn->prepare($sql);
-//        $stmt->execute($params);
-//        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
-//
-//        $ids = [];
-//        foreach ($results as $r) {
-//            $ids[] = (int)$r['id_absence'];
-//        }
-//
-//        return $ids;
-//    }
+    /**
+     * Récupèrent les id des absences d'un étudiant entre deux timestamps.
+     *
+     * @param int $studentId
+     * @param string|null $startTs Timestamp de début (ou null pour borne ouverte)
+     * @param string|null $endTs Timestamp de fin (ou null pour borne ouverte)
+     * @return int[] Tableau d'identifiants d'absence.
+     */
     public function getAbsenceIdsByStudentBetweenDates(int $studentId, ?string $startTs, ?string $endTs): array
     {
         $sql = "SELECT a.id_absence, c.date_debut, c.date_fin
@@ -271,7 +294,13 @@ class AbsencesData
         return $ids;
     }
 
-    // lier un justificatif à plusieurs absences (Erwann)
+    /**
+     * Lie un justificatif à plusieurs absences (évite les doublons).
+     *
+     * @param int $idJustificatif
+     * @param int[] $idAbsences
+     * @return int Nombre d'insertions effectuées.
+     */
     public function linkJustificatifToMultipleAbsences(int $idJustificatif, array $idAbsences): int
     {
         if (empty($idAbsences)) {
@@ -328,7 +357,12 @@ class AbsencesData
         return $inserted;
     }
 
-// Récupérer les absences par statut (Pending/Validate/Refused)
+    /**
+     * Récupère les absences par statut (pour l'affichage du responsable pédagogique).
+     *
+     * @param string $status
+     * @return array Tableau décrivant les absences.
+     */
     public function getAbsencesByStatus(string $status): array
     {
         $stmt = $this->conn->prepare("
@@ -358,7 +392,11 @@ class AbsencesData
         return $absences;
     }
 
-    // Retrieve all absences for the proper functioning of the academic manager's records.
+    /**
+     * Récupère toutes les absences utiles au responsable pédagogique.
+     *
+     * @return array Tableau   contenant les informations nécessaires sur les absences.
+     */
     public function getAbsencesForResponsable(): array
     {
         $stmt = $this->conn->prepare("
@@ -399,7 +437,16 @@ class AbsencesData
         return $absences;
     }
 
-    //  Retrieve absences for responsable with optional filters and pagination
+
+    /**
+     * Récupère toutes les absences utiles au responsable pédagogique.
+     * @param string|null $filterDate
+     * @param string|null $filterStatut
+     * @param int|null $filterStudent
+     * @param int|null $limit
+     * @param int|null $offset
+     * @return array
+     */
     public function getAbsencesForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null, ?int $limit = null, ?int $offset = null): array
     {
         $sql = "SELECT DISTINCT a.id_absence, a.id_etudiant, u.nom as nom, u.prenom as prenom, a.etat as status, m.nom as matiere, c.date_debut, j.motif as motif
@@ -463,7 +510,15 @@ class AbsencesData
         return $absences;
     }
 
-    // New: count total absences matching optional filters for pagination
+
+
+    /**
+     * Compte le nombre d'absences des utilisateurs pour le responsable pédagogique avec des filtres optionnels.
+     * @param string|null $filterDate
+     * @param string|null $filterStatut
+     * @param int|null $filterStudent
+     * @return int
+     */
     public function countAbsencesForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null): int
     {
         $sql = "SELECT COUNT(DISTINCT a.id_absence) as cnt
@@ -499,7 +554,11 @@ class AbsencesData
         return isset($res['cnt']) ? (int)$res['cnt'] : 0;
     }
 
-    //Retrieve pending absences for the pending absence history
+
+    /**
+     * Récupére les absences en attente pour l'historique des absences.
+     * @return array
+     */
     public function getAbsencesPend(): array
     {
         $stmt = $this->conn->prepare("
@@ -531,7 +590,13 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
         return $absences;
     }
 
-    // Obtain the data for an absence to view its details.
+
+
+    /**
+     *Renvoie les détails d'une absence pour l'affichage dans details.php.
+     * @param int $idAbsence
+     * @return array|null
+     */
     public function getAbsenceDetailsById(int $idAbsence): ?array
     {
         $sql = "
@@ -562,7 +627,14 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
         return $result ?: null;
     }
 
-    // Update the status of an absence
+
+
+    /**
+     * Met à jour le statut d'une absence.
+     * @param int $idAbsence
+     * @param string $status
+     * @return bool
+     */
     public function setAbsenceStatus(int $idAbsence, string $status): bool
     {
         $sql = "UPDATE absences SET etat = :status WHERE id_absence = :idAbsence";
@@ -571,6 +643,12 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
     }
 
     // Récupérer les évaluations (contrôles) qui ont lieu le même jour que chaque absence d'un étudiant
+
+    /**
+     * Récupérer les évaluations (contrôles) qui ont lieu le même jour que chaque absence d'un étudiant
+     * @param int $studentId
+     * @return array
+     */
     public function getEvaluationsOnAbsenceDays(int $studentId): array
     {
         $sql = "SELECT a.id_absence,
@@ -613,7 +691,7 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
             ];
         }
 
-        // Retourner les valeurs réindexées (liste d'absences)
+
         return array_values($result);
     }
 

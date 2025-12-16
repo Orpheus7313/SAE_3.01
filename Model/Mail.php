@@ -9,12 +9,22 @@ require_once __DIR__ . '/JustificatifData.php';
 require_once __DIR__ . '/../vendor/autoload.php';
 
 /**
- * Class Mail that manage sending mail with PHPMailer.
+ * Classe Mail - utilitaire pour envoyer des emails via PHPMailer.
+ *
+ * Fournit une API fluide (to/subject/body/attach) et quelques templates internes
+ * pour envoyer différents types de courriels liés aux justificatifs.
  */
 class Mail {
+    /** @var PDO|null Instance PDO */
     private PDO $pdo;
+    /** @var PHPMailer Instance PHPMailer  */
     private PHPMailer $mail;
 
+    /**
+     * Constructeur.
+     *
+     * @param PDO|null $pdo Instance PDO .
+     */
     public function __construct(?PDO $pdo = null) {
 
         // We permit the mail to access our database
@@ -38,38 +48,62 @@ class Mail {
         $this->mail->setFrom('u7456313258@gmail.com', 'NoReply');
     }
 
-    // Make us able to know who is the receiver
+    /**
+     * Définit le destinataire principal.
+     * @param string $email
+     * @return $this
+     */
     public function to(string $email): self {
         $this->mail->clearAddresses();
         $this->mail->addAddress($email);
         return $this;
     }
 
-    // Mail's subject
+    /**
+     * Définit le sujet du mail.
+     * @param string $subject
+     * @return $this
+     */
     public function subject(string $subject): self {
         $this->mail->Subject = $subject;
         return $this;
     }
 
-    // Mail's content
+    /**
+     * Définit le contenu HTML du message.
+     * @param string $html
+     * @return $this
+     */
     public function body(string $html): self {
         $this->mail->Body = $html;
         return $this;
     }
 
-    // To insert an image into the email
+    /**
+     * Ajoute une image embarquée (CID) au mail.
+     * @param string $path Chemin du fichier image
+     * @param string $cid Identifiant CID utilisé dans le HTML
+     * @return $this
+     */
     public function attachImage(string $path, string $cid): self {
         $this->mail->addEmbeddedImage($path, $cid);
         return $this;
     }
 
-    // To attach a file to the email
+    /**
+     * Ajoute une pièce jointe.
+     * @param string $path Chemin du fichier à joindre
+     * @return $this
+     */
     public function attachFile(string $path): self {
         $this->mail->addAttachment($path);
         return $this;
     }
 
-    // Fonction to send Email
+    /**
+     * Envoie le message préparé.
+     * @return bool True si l'envoi s'est bien déroulé.
+     */
     public function send(): bool {
         try {
             $this->mail->send();
@@ -80,7 +114,10 @@ class Mail {
         }
     }
 
-    // Email template for summarizing supporting documents, including dates and reason.
+    /**
+     * Template HTML de récapitulatif utilisé par envoyerRecapitulatif().
+     * @return string HTML
+     */
     private function templateRecapitulatif($nom, $prenom, $motif, $date_debut, $date_fin)
     {
         global $commentaire;
@@ -109,7 +146,13 @@ class Mail {
             </html>';
     }
 
-    //Function to send the summary email of the supporting document
+    /**
+     * Envoie un mail de récapitulatif pour un justificatif lié à une absence.
+     *
+     * @param int $idAbsence Identifiant de l'absence
+     * @return bool True si envoyé, false sinon
+     * @throws Exception Si la PDO nécessaire n'est pas présente
+     */
     public function envoyerRecapitulatif($idAbsence) {
         if (!isset($this->pdo)) {
             throw new Exception("PDO instance is required to send recap email.");
@@ -158,7 +201,9 @@ class Mail {
         return $this->send();
     }
 
-    // Template for requesting additional information with PR comments
+    /**
+     * Template HTML pour demander des informations supplémentaires.
+     */
     private function templateDemandeSupplementaire($nom, $prenom, $motif, $date_debut, $date_fin, $com_resp)
     {
         return '
@@ -186,7 +231,9 @@ class Mail {
             </html>';
     }
 
-    // Function to send the request for additional informationz
+    /**
+     * Envoie la demande d'information supplémentaire.
+     */
     public function envoyerDemandeInfos($idAbsence, $commentaire)
     {
         $justData = new JustificatifData($this->pdo);
@@ -224,7 +271,9 @@ class Mail {
         return $mail->send();
     }
 
-    // Template mail prévention d'un contrôle lors d'une absence
+    /**
+     * Template de prévention de contrôle et envoi associé.
+     */
     private function templatePreventionControle($nom, $prenom, $absence)
     {
         $htmlEvalutation = '';
@@ -269,7 +318,6 @@ class Mail {
         ';
     }
 
-    // Fonction pour envoyer la prévention de contrôle
     public function envoyerPreventionControle($idAbsence, $date_controle, $matiere) {
         $absence = new AbsencesData($this->pdo);
 
