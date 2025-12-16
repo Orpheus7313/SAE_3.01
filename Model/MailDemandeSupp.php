@@ -24,7 +24,7 @@ class MailDemandeSupp
     private $nom;
     /** @var string Prénom de l'étudiant */
     private $prenom;
-    /** @var \Model\Justificatif Justificatif lié */
+    /** @var Justificatif Justificatif lié */
     private $justificatif;
     /** @var string Date début */
     private $date_debut;
@@ -46,11 +46,11 @@ class MailDemandeSupp
      *
      * @param PDO $pdo
      * @param int $userId
-     * @param \Model\Justificatif $justificatif
+     * @param Justificatif $justificatif
      * @param string $commentaire
      * @throws Exception Si la connexion PDO est nulle.
      */
-    public function __construct($pdo, int $userId, \Model\Justificatif $justificatif, string $commentaire)
+    public function __construct($pdo, int $userId, Justificatif $justificatif, string $commentaire)
     {
 
         // debug connexion bdd

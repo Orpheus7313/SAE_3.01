@@ -1,5 +1,4 @@
 <?php
-namespace Model;
 /**
  * Classe Bdd - singleton gérant la connexion PDO à la base de données.
  *

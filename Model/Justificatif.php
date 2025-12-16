@@ -1,6 +1,5 @@
 <?php
 
-namespace Model;
 
 /**
  * Représente un justificatif lié à (au moins) une absence et pouvant contenir
