@@ -20,6 +20,11 @@
     animation: slideUp 0.5s ease-out;
 }
 
+body {
+    margin : 0;
+    padding: 0;
+}
+
 @keyframes slideUp {
     from {
         opacity: 0;

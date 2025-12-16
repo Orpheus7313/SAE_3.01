@@ -51,7 +51,15 @@
             <column name="role" type="role_user">
                 <constraints nullable="false"/>
             </column>
+            <column name="email" type="TEXT">
+                <constraints nullable="false" unique="true"/>
+            </column>
         </createTable>
+        <addCheckConstraint
+                tableName="users"
+                constraintName="chk_users_email_format"
+                checkCondition="email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'"
+        />
 
         <!-- ========================= -->
         <!-- Table: matieres -->
@@ -93,34 +101,6 @@
                 constraintName="fk_cours_enseignant"/>
 
         <!-- ========================= -->
-        <!-- Table: user_cours -->
-        <!-- ========================= -->
-        <createTable tableName="user_cours">
-            <column name="id_user" type="INT">
-                <constraints nullable="false"/>
-            </column>
-            <column name="id_cours" type="INT">
-                <constraints nullable="false"/>
-            </column>
-        </createTable>
-        <addPrimaryKey
-                tableName="user_cours"
-                columnNames="id_user,id_cours"
-                constraintName="pk_user_cours"/>
-        <addForeignKeyConstraint
-                baseTableName="user_cours"
-                baseColumnNames="id_user"
-                referencedTableName="users"
-                referencedColumnNames="id_user"
-                constraintName="fk_usercours_user"/>
-        <addForeignKeyConstraint
-                baseTableName="user_cours"
-                baseColumnNames="id_cours"
-                referencedTableName="cours"
-                referencedColumnNames="id_cours"
-                constraintName="fk_usercours_cours"/>
-
-        <!-- ========================= -->
         <!-- Table: absences -->
         <!-- ========================= -->
         <createTable tableName="absences">
@@ -155,8 +135,6 @@
             <column name="date_fin" type="TIMESTAMP"/>
             <column name="motif" type="VARCHAR(200)"/>
             <column name="commentaire" type="TEXT"/>
-            <column name="nom_fichier" type="VARCHAR(100)"/>
-            <column name="chemin_fichier" type="TEXT"/>
             <column name="etat" type="state" defaultValue="PENDING"/>
         </createTable>
 
@@ -188,6 +166,20 @@
                 referencedColumnNames="id_absence"
                 constraintName="fk_absjustif_absence"/>
 
+        <!-- ========================= -->
+        <!-- Table: fichiers -->
+        <!-- ========================= -->
+        <createTable tableName="fichiers">
+            <column name="id" type ="SERIAL">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="nom" type="VARCHAR(200)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="chemin" type="TEXT">
+                <constraints nullable="false" unique="true"/>
+            </column>
+        </createTable>
         <rollback>
             <sql>DROP TYPE IF EXISTS role_user;</sql>
             <sql>DROP TYPE IF EXISTS state</sql>

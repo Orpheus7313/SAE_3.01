@@ -82,7 +82,7 @@ class AbsencesData
         $results = $stmt->fetchAll();
 
         $absenceDetailed = [];
-        foreach($results as $result) {
+        foreach ($results as $result) {
             $absenceDetailed[] = new AbsencesDetailed(
                 $result['id_absence'],
                 $studentId,
@@ -197,28 +197,67 @@ class AbsencesData
 
     // New method: Retrieve a student's absence IDs between two (inclusive) timestamps.
     // startTs ou endTs peuvent être null pour indiquer une borne ouverte (Erwann)
+//    public function getAbsenceIdsByStudentBetweenDates(int $studentId, ?string $startTs, ?string $endTs): array
+//    {
+//        $sql = "SELECT a.id_absence, c.date_debut
+//                FROM absences a
+//                JOIN cours c ON a.id_cours = c.id_cours
+//                WHERE a.id_etudiant = :studentId";
+//
+//        $params = [':studentId' => $studentId];
+//
+//        if ($startTs !== null && $endTs !== null) {
+//            $sql .= " AND c.date_debut BETWEEN :start_ts AND :end_ts";
+//            $params[':start_ts'] = $startTs;
+//            $params[':end_ts'] = $endTs;
+//        } elseif ($startTs !== null) {
+//            $sql .= " AND c.date_debut >= :start_ts";
+//            $params[':start_ts'] = $startTs;
+//        } elseif ($endTs !== null) {
+//            $sql .= " AND c.date_debut <= :end_ts";
+//            $params[':end_ts'] = $endTs;
+//        }
+//
+//        $sql .= " ORDER BY c.date_debut ASC";
+//
+//        $stmt = $this->conn->prepare($sql);
+//        $stmt->execute($params);
+//        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+//
+//        $ids = [];
+//        foreach ($results as $r) {
+//            $ids[] = (int)$r['id_absence'];
+//        }
+//
+//        return $ids;
+//    }
     public function getAbsenceIdsByStudentBetweenDates(int $studentId, ?string $startTs, ?string $endTs): array
     {
-        $sql = "SELECT a.id_absence, c.date_debut
-                FROM absences a
-                JOIN cours c ON a.id_cours = c.id_cours
-                WHERE a.id_etudiant = :studentId";
+        $sql = "SELECT a.id_absence, c.date_debut, c.date_fin
+    FROM absences a
+    JOIN cours c ON a.id_cours = c.id_cours
+    WHERE a.id_etudiant = :studentId";
 
         $params = [':studentId' => $studentId];
 
         if ($startTs !== null && $endTs !== null) {
-            $sql .= " AND c.date_debut BETWEEN :start_ts AND :end_ts";
+            $sql .= " AND c.date_debut >= :start_ts::timestamp AND c.date_debut <= (:end_ts::timestamp - INTERVAL '30 minutes')";
             $params[':start_ts'] = $startTs;
-            $params[':end_ts'] = $endTs;
-        } elseif ($startTs !== null) {
-            $sql .= " AND c.date_debut >= :start_ts";
-            $params[':start_ts'] = $startTs;
-        } elseif ($endTs !== null) {
-            $sql .= " AND c.date_debut <= :end_ts";
             $params[':end_ts'] = $endTs;
         }
+//        elseif ($startTs !== null) {
+//            $sql .= " AND c.date_debut >= :start_ts";
+//            $params[':start_ts'] = $startTs;
+//        } elseif ($endTs !== null) {
+//            // compute 30-minute window start in PHP to ensure correct comparisons
+//            $windowStart = (new \DateTime($endTs))->modify('-30 minutes')->format('Y-m-d H:i:s');
+//            // require at least 30 minutes (1800 seconds) of overlap between the course and the 30-minute window
+//            $sql .= " AND LEAST(UNIX_TIMESTAMP(c.date_fin), UNIX_TIMESTAMP(:end_ts)) - GREATEST(UNIX_TIMESTAMP(c.date_debut), UNIX_TIMESTAMP(:window_start)) >= 1800";
+//            $params[':end_ts'] = $endTs;
+//            $params[':window_start'] = $windowStart;
+//        }
 
-        $sql .= " ORDER BY c.date_debut ASC";
+        $sql .= " ORDER BY c.date_debut";
 
         $stmt = $this->conn->prepare($sql);
         $stmt->execute($params);
@@ -288,6 +327,7 @@ class AbsencesData
 
         return $inserted;
     }
+
 // Récupérer les absences par statut (Pending/Validate/Refused)
     public function getAbsencesByStatus(string $status): array
     {
@@ -296,6 +336,7 @@ class AbsencesData
             a.id_absence,
             a.id_etudiant,
             a.etat as status,
+            c.id_matiere,
             c.date_debut
         FROM absences a
         LEFT JOIN cours c ON a.id_cours = c.id_cours
@@ -310,11 +351,13 @@ class AbsencesData
                 $result['id_absence'],
                 $result['id_etudiant'],
                 $result['status'],
+                $result['matiere'],
                 $result['date_debut']
             );
         }
         return $absences;
     }
+
     // Retrieve all absences for the proper functioning of the academic manager's records.
     public function getAbsencesForResponsable(): array
     {
@@ -343,19 +386,118 @@ class AbsencesData
         $absences = [];
         foreach ($results as $r) {
             $absences[] = [
-                'id_absence'       => $r['id_absence'],
-                'id_etudiant'      => $r['id_etudiant'],
-                'nom'     => $r['nom'],
-                'prenom'  => $r['prenom'],
-                'status'           => $r['status'],
-                'matiere'          => $r['matiere'],
-                'date_debut'       => $r['date_debut'],
-                'motif'            => $r['motif'] ?? null
+                'id_absence' => $r['id_absence'],
+                'id_etudiant' => $r['id_etudiant'],
+                'nom' => $r['nom'],
+                'prenom' => $r['prenom'],
+                'status' => $r['status'],
+                'matiere' => $r['matiere'],
+                'date_debut' => $r['date_debut'],
+                'motif' => $r['motif'] ?? null
             ];
         }
         return $absences;
     }
 
+    //  Retrieve absences for responsable with optional filters and pagination
+    public function getAbsencesForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null, ?int $limit = null, ?int $offset = null): array
+    {
+        $sql = "SELECT DISTINCT a.id_absence, a.id_etudiant, u.nom as nom, u.prenom as prenom, a.etat as status, m.nom as matiere, c.date_debut, j.motif as motif
+                FROM absences a
+                 JOIN users u ON a.id_etudiant = u.id_user
+                 JOIN cours c ON a.id_cours = c.id_cours
+                 JOIN matieres m ON c.id_matiere = m.id_matiere
+                LEFT JOIN abs_justif aj ON aj.id_absence = a.id_absence
+                LEFT JOIN justificatifs j ON aj.id_justificatif = j.id_justificatif
+                WHERE u.role = 'ETUDIANT' AND a.etat != 'PENDING'";
+
+        $params = [];
+
+        if ($filterDate !== null && $filterDate !== '') {
+            $sql .= " AND DATE(c.date_debut) = :filterDate";
+            $params[':filterDate'] = $filterDate;
+        }
+        if ($filterStatut !== null && $filterStatut !== '') {
+            $sql .= " AND a.etat = :filterStatut";
+            $params[':filterStatut'] = $filterStatut;
+        }
+        if ($filterStudent !== null && $filterStudent > 0) {
+            $sql .= " AND a.id_etudiant = :filterStudent";
+            $params[':filterStudent'] = $filterStudent;
+        }
+
+        $sql .= " ORDER BY c.date_debut DESC";
+
+        if ($limit !== null && $offset !== null) {
+            $sql .= " LIMIT :limit OFFSET :offset";
+        }
+
+        $stmt = $this->conn->prepare($sql);
+
+        foreach ($params as $k => $v) {
+            $stmt->bindValue($k, $v);
+        }
+
+        if ($limit !== null && $offset !== null) {
+            $stmt->bindValue(':limit', (int)$limit, PDO::PARAM_INT);
+            $stmt->bindValue(':offset', (int)$offset, PDO::PARAM_INT);
+        }
+
+        $stmt->execute();
+        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $absences = [];
+        foreach ($results as $r) {
+            $absences[] = [
+                'id_absence' => $r['id_absence'],
+                'id_etudiant' => $r['id_etudiant'],
+                'nom' => $r['nom'],
+                'prenom' => $r['prenom'],
+                'status' => $r['status'],
+                'matiere' => $r['matiere'],
+                'date_debut' => $r['date_debut'],
+                'motif' => $r['motif'] ?? null
+            ];
+        }
+
+        return $absences;
+    }
+
+    // New: count total absences matching optional filters for pagination
+    public function countAbsencesForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null): int
+    {
+        $sql = "SELECT COUNT(DISTINCT a.id_absence) as cnt
+                FROM absences a
+                 JOIN users u ON a.id_etudiant = u.id_user
+                 JOIN cours c ON a.id_cours = c.id_cours
+                 JOIN matieres m ON c.id_matiere = m.id_matiere
+                LEFT JOIN abs_justif aj ON aj.id_absence = a.id_absence
+                LEFT JOIN justificatifs j ON aj.id_justificatif = j.id_justificatif
+                WHERE u.role = 'ETUDIANT' AND a.etat != 'PENDING'";
+
+        $params = [];
+
+        if ($filterDate !== null && $filterDate !== '') {
+            $sql .= " AND DATE(c.date_debut) = :filterDate";
+            $params[':filterDate'] = $filterDate;
+        }
+        if ($filterStatut !== null && $filterStatut !== '') {
+            $sql .= " AND a.etat = :filterStatut";
+            $params[':filterStatut'] = $filterStatut;
+        }
+        if ($filterStudent !== null && $filterStudent > 0) {
+            $sql .= " AND a.id_etudiant = :filterStudent";
+            $params[':filterStudent'] = $filterStudent;
+        }
+
+        $stmt = $this->conn->prepare($sql);
+        foreach ($params as $k => $v) {
+            $stmt->bindValue($k, $v);
+        }
+        $stmt->execute();
+        $res = $stmt->fetch(PDO::FETCH_ASSOC);
+        return isset($res['cnt']) ? (int)$res['cnt'] : 0;
+    }
 
     //Retrieve pending absences for the pending absence history
     public function getAbsencesPend(): array
@@ -376,14 +518,14 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
         $absences = [];
         foreach ($results as $r) {
             $absences[] = [
-                'id_absence'  => $r['id_absence'],
+                'id_absence' => $r['id_absence'],
                 'id_etudiant' => $r['id_etudiant'],
-                'nom'         => $r['nom'],
-                'prenom'      => $r['prenom'],
-                'status'      => $r['status'],
-                'matiere'     => $r['matiere'],
-                'date_debut'  => $r['date_debut'],
-                'motif'       => $r['motif'] ?? null
+                'nom' => $r['nom'],
+                'prenom' => $r['prenom'],
+                'status' => $r['status'],
+                'matiere' => $r['matiere'],
+                'date_debut' => $r['date_debut'],
+                'motif' => $r['motif'] ?? null
             ];
         }
         return $absences;
@@ -456,17 +598,17 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
             $aid = (int)$r['id_absence'];
             if (!isset($result[$aid])) {
                 $result[$aid] = [
-                    'id_absence'   => $aid,
+                    'id_absence' => $aid,
                     'absence_date' => $r['absence_dt'],
-                    'evaluations'  => []
+                    'evaluations' => []
                 ];
             }
 
             $result[$aid]['evaluations'][] = [
-                'id_cours'   => isset($r['eval_id_cours']) ? (int)$r['eval_id_cours'] : null,
+                'id_cours' => isset($r['eval_id_cours']) ? (int)$r['eval_id_cours'] : null,
                 'date_debut' => $r['eval_date_debut'] ?? null,
-                'date_fin'   => $r['eval_date_fin'] ?? null,
-                'matiere'    => $r['matiere'] ?? null,
+                'date_fin' => $r['eval_date_fin'] ?? null,
+                'matiere' => $r['matiere'] ?? null,
                 'enseignant' => trim((($r['enseignant_nom'] ?? '') . ' ' . ($r['enseignant_prenom'] ?? '')))
             ];
         }
@@ -476,3 +618,4 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
     }
 
 }
+

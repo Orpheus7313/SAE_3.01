@@ -208,14 +208,12 @@ class Bdd
 
     public function createJustificatif($date_debut, $date_fin, $motif, $commentaire, $nom_fichier = null, $chemin_fichier = null, $etat = 'VALIDATE')
     {
-        $sql = "INSERT INTO justificatifs (date_debut, date_fin, motif, commentaire, nom_fichier, chemin_fichier, etat) VALUES (:date_debut, :date_fin, :motif, :commentaire, :nom_fichier, :chemin_fichier, :etat) RETURNING id_justificatif";
+        $sql = "INSERT INTO justificatifs (date_debut, date_fin, motif, commentaire, etat) VALUES (:date_debut, :date_fin, :motif, :commentaire, :etat) RETURNING id_justificatif";
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':date_debut', $date_debut);
         $stmt->bindParam(':date_fin', $date_fin);
         $stmt->bindParam(':motif', $motif);
         $stmt->bindParam(':commentaire', $commentaire);
-        $stmt->bindParam(':nom_fichier', $nom_fichier);
-        $stmt->bindParam(':chemin_fichier', $chemin_fichier);
         $stmt->bindParam(':etat', $etat);
         $stmt->execute();
         //Justificatif is created and it's id is returned
@@ -350,8 +348,11 @@ class Bdd
                         $this->createUser($profs, $profs, $profs, password_hash($profs, PASSWORD_DEFAULT), "ENSEIGNANT");
                         array_push($enseignants, [$profs, $profs]);
                     } else {
-                        $this->createUser('null', null, null, 'null', "ENSEIGNANT");
-                        array_push($enseignants, [$this->selectIdWhereIdentifiant('null'), 'null']);
+                        $profnull = $this->selectIdWhereIdentifiant('null');
+                        if (!in_array($profnull, array_column($enseignants, 1))) {
+                            $this->createUser('null', null, null, 'null', "ENSEIGNANT");
+                            array_push($enseignants, [$this->selectIdWhereIdentifiant('null'), 'null']);
+                        }
                     }
                 }
 
@@ -392,9 +393,7 @@ class Bdd
         } else {
             echo "Impossible d'ouvrir le fichier CSV.";
         }
-
     }
-
 }
 
 ?>
