@@ -13,6 +13,8 @@ require_once __DIR__ . '/../vendor/autoload.php';
  *
  * Fournit une API fluide (to/subject/body/attach) et quelques templates internes
  * pour envoyer différents types de courriels liés aux justificatifs.
+ *
+ * @package Model
  */
 class Mail {
     /** @var PDO|null Instance PDO */

@@ -15,6 +15,8 @@ require_once __DIR__ . '/userData.php';
 /**
  * Classe MailJustificatif - envoie un récapitulatif par e-mail lors de la création
  * d'un justificatif (utilise PHPMailer si installé).
+ *
+ * @package Model
  */
 class MailJustificatif {
     /** @var PDO Connexion PDO */

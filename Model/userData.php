@@ -4,6 +4,8 @@ global $pdo;
 
 /**
  * Gestion des opérations sur les utilisateurs (récupération, authentification, listes).
+ *
+ * @package Model
  */
 class UserData
 {

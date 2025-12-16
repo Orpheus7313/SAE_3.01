@@ -11,6 +11,8 @@ require_once __DIR__ . '/AbsencesData.php';
 /**
  * Classe pour envoyer une demande d'informations supplémentaires
  * (par e-mail) à l'étudiant au sujet d'un justificatif.
+ *
+ * @package Model
  */
 class MailDemandeSupp
 {

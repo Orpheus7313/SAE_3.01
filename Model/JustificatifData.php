@@ -11,6 +11,7 @@ require_once __DIR__ . '/JustificatifDetailed.php';
  * ainsi que pour obtenir des informations concernant les justificatifs liés
  * à des absences. Cette classe attend une instance de PDO configurée et la réutilise
  * pour exécuter les requêtes.
+ * @package Model
  */
 class JustificatifData
 {

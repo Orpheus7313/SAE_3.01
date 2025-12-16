@@ -5,6 +5,7 @@ namespace Model;
 /**
  * Représente un justificatif lié à (au moins) une absence et pouvant contenir
  * des fichiers (nom/chemin).
+ * @package Model
  */
 class Justificatif
 {

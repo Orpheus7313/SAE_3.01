@@ -9,6 +9,8 @@ global $pdo;
  *
  * Méthodes pour récupérer, lister et lier des absences,
  * en s'appuyant sur une instance PDO passée ou récupérée depuis le singleton Bdd.
+ *
+ * @package Model
  */
 class AbsencesData
 {
@@ -696,4 +698,3 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
     }
 
 }
-

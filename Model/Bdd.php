@@ -1,10 +1,12 @@
 <?php
-
+namespace Model;
 /**
  * Classe Bdd - singleton gérant la connexion PDO à la base de données.
  *
  * Fournit des méthodes pour récupérer des identifiants et
  * insérer des enregistrements lors d'imports (CSV).
+ *
+ * @package Model
  */
 class Bdd
 {

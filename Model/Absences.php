@@ -4,6 +4,8 @@
  *
  * Contient les informations basiques utilisées dans les vues et les transferts
  * de données (id, étudiant, statut, matière et début de la séance).
+ *
+ * @package Model
  */
 class Absences
 {
