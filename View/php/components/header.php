@@ -30,7 +30,7 @@ require (__DIR__ . '/../../../Representation/utils/verify_connexion.php');
                         <li><a href="../../../View/php/accueil.php" class="nav-tab">Accueil</a></li>
                         <li><a href="../../../Representation/TraiterJustif.php" class="nav-tab">Traitements justificatifs</a></li>
                         <li><a href="../../../Representation/HistoRP.php" class="nav-tab">Historique de décisions</a></li>
-                        <li><a href="../../../View/php/parametrages.php" class="nav-tab">Paramétrages</a></li>
+                        <li><a href="../../../Representation/EvalStats.php" class="nav-tab">Statistiques évaluations</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'ETUDIANT'): ?>
                         <li><a href="../../../View/php/accueil.php" class="nav-tab">Accueil</a></li>
@@ -56,7 +56,7 @@ require (__DIR__ . '/../../../Representation/utils/verify_connexion.php');
             <?php endif; ?>
 
 
-            <!-- relative logout action from View/php -->
+            <!-- action de déconnexion relative depuis View/php -->
             <form action="../../Representation/logOut.php" method="POST" style="display:inline;">
 
               <button type="submit" class="btn-secondary_log" value="logout" name="btn">Déconnexion</button>

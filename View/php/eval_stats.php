@@ -1,0 +1,65 @@
+<?php
+// View/php/eval_stats.php
+require_once __DIR__ . '/components/header.php';
+
+// $countsByMatiere, $rattr, $start, $end, $evalCours, $selectMatiere disponibles
+?>
+<div class="container">
+    <form method="GET" action="/Representation/EvalStats.php">
+        <label>Début: <input type="date" name="start" value="<?= htmlspecialchars($start ?? '') ?>"></label>
+        <label>Fin: <input type="date" name="end" value="<?= htmlspecialchars($end ?? '') ?>"></label>
+        <button type="submit" class="btn-primary">Filtrer</button>
+    </form>
+
+    <section>
+        <h2>Compte par ressource (matière)</h2>
+        <?php if (empty($countsByMatiere)): ?>
+            <p>Aucune évaluation trouvée pour la période sélectionnée.</p>
+        <?php else: ?>
+            <table class="table">
+                <thead><tr><th>Matière</th><th>Nombre d'évaluations</th><th>Actions</th></tr></thead>
+                <tbody>
+                <?php foreach ($countsByMatiere as $id_m => $data): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($data['matiere']) ?></td>
+                        <td><?= (int)$data['count'] ?></td>
+                        <td>
+                            <a href="/Representation/EvalStats.php?start=<?= urlencode($start ?? '') ?>&end=<?= urlencode($end ?? '') ?>&matiere=<?= $id_m ?>" class="btn-secondary">Voir cours</a>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
+    </section>
+
+    <section>
+        <h2>Rattrapages</h2>
+        <p>Total d'évaluations: <?= (int)($rattr['total_eval'] ?? 0) ?></p>
+        <p>Évaluations avec au moins un absent (à rattraper): <?= (int)($rattr['eval_with_absents'] ?? 0) ?></p>
+    </section>
+
+    <?php if (!empty($evalCours)): ?>
+        <section>
+            <h3>Cours évalués pour la matière sélectionnée</h3>
+            <table class="table">
+                <thead><tr><th>Date début</th><th>Date fin</th><th>Actions</th></tr></thead>
+                <tbody>
+                <?php foreach ($evalCours as $c): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($c['date_debut']) ?></td>
+                        <td><?= htmlspecialchars($c['date_fin']) ?></td>
+                        <td>
+                            <a href="/Representation/EvalStudents.php?id_cours=<?= (int)$c['id_cours'] ?>" class="btn-primary">Liste absents</a>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </section>
+    <?php endif; ?>
+
+</div>
+
+<?php require __DIR__ . '/components/footer.php';
+
