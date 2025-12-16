@@ -24,6 +24,12 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE')
 }
 
 $ok = $absencesData->setAbsenceStatus($idAbsence, 'DECLINED');
+// set popup
+if ($ok) {
+    $_SESSION['flash_message'] = 'Le refus a été effectué.';
+} else {
+    $_SESSION['flash_message'] = 'Echec lors du refus.';
+}
 // Redirect back to the absence details page with status
 $redirect = '/Representation/Details.php?id=' . $idAbsence . '&status=declined' . ($ok ? '' : '&error=update_failed');
 header('Location: ' . $redirect);

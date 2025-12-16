@@ -33,7 +33,7 @@ $hasJustif = $hasJustif ?? [];
 
     <div class="controls">
 <!--        Filter with dates -->
-        <form method="GET" class="filters-form" style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <form method="GET" class="filters-form" style="display:flex; gap:1rem; flex-wrap:wrap;" accept-charset="UTF-8">
             <div class="filter-control" id="date-filter-container">
                 <label for="date-filter">Date :</label>
                 <input type="date" id="date-filter" name="filter_date" value="<?= htmlspecialchars($filterDate ?? '') ?>">

@@ -1,5 +1,5 @@
 <?php
-include_once __DIR__ . '/../../../Representation/utils/verify_connexion.php';
+include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
 ?>
     <!DOCTYPE html>
     <html lang="fr">
@@ -19,7 +19,7 @@ include_once __DIR__ . '/../../../Representation/utils/verify_connexion.php';
     <main class="main-content">
         <h1 class="page-title">Déposer les fichiers de VT</h1>
 
-        <form method="POST" action="upload_vt.php" enctype="multipart/form-data">
+        <form method="POST" action="/Representation/upload_vt.php" enctype="multipart/form-data">
 
         <div class="file-upload-sec">
             <input type="file" id="file-upload-sec" name="file-upload-sec[]" style="display:none;" accept=".csv" multiple>
