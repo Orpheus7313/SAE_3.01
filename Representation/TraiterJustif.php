@@ -136,5 +136,5 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterSt
     return '?' . http_build_query($params);
 }
 // render the HistoriqueRP view
-require __DIR__ . '/../View/php/historiqueRP.php';
+require __DIR__ . '/../View/php/traiter_justificatifs.php';
 ?>
