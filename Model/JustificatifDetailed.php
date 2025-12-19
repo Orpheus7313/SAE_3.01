@@ -1,17 +1,47 @@
 <?php
-namespace Model;
-use Model\Justificatif;
 
+/**
+ * Variante enrichie d'un justificatif, incluant des informations sur l'étudiant
+ * (INE, nom, prénom), le cours (nom, type) et l'enseignant.
+ *
+ * @package Model
+ */
 class JustificatifDetailed extends Justificatif
 {
+    /** @var int INE de l'étudiant */
     private $etuINE;
+    /** @var string Nom de l'étudiant */
     private $nomEtu;
+    /** @var string Prénom de l'étudiant */
     private $prenomEtu;
+    /** @var string Nom du cours */
     private $nomCours;
+    /** @var string Type du cours */
     private $coursType;
+    /** @var bool Indique si le cours est un contrôle */
     private $controle;
+    /** @var string Nom de l'enseignant */
     private $nomEnseignant;
 
+    /**
+     * Constructeur.
+     *
+     * @param int $idJustificatif
+     * @param int $idAbsence
+     * @param string $dateDebut
+     * @param string $dateFin
+     * @param string $motif
+     * @param string $commentaire
+     * @param int $etuINE
+     * @param string $nomEtu
+     * @param string $prenomEtu
+     * @param string $nomCours
+     * @param string $coursType
+     * @param bool $controle
+     * @param string $nomEnseignant
+     * @param string|null $nomFichier
+     * @param string|null $cheminFichier
+     */
     public function __construct(
         int     $idJustificatif,
         int     $idAbsence,
@@ -40,36 +70,43 @@ class JustificatifDetailed extends Justificatif
         $this->nomEnseignant = $nomEnseignant;
     }
 
+    /** @return string */
     public function getPrenomEtu(): string
     {
         return $this->prenomEtu;
     }
 
+    /** @return string */
     public function getNomEtu(): string
     {
         return $this->nomEtu;
     }
 
+    /** @return string */
     public function getNomEnseignant(): string
     {
         return $this->nomEnseignant;
     }
 
+    /** @return string */
     public function getNomCours(): string
     {
         return $this->nomCours;
     }
 
+    /** @return int */
     public function getEtuINE(): int
     {
         return $this->etuINE;
     }
 
+    /** @return string */
     public function getCoursType(): string
     {
         return $this->coursType;
     }
 
+    /** @return bool */
     public function isControle(): bool
     {
         return $this->controle;

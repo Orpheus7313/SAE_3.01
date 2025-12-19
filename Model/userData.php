@@ -3,17 +3,30 @@ require_once 'User.php';
 global $pdo;
 
 /**
- * This class handles user data operations such as authentification of users in the database .
+ * Gestion des opérations sur les utilisateurs (récupération, authentification, listes).
+ *
+ * @package Model
  */
 class UserData
 {
+    /** @var \PDO Connexion PDO */
     private $conn;
 
+    /**
+     * Constructeur.
+     * @param \PDO $pdo
+     */
     public function __construct($pdo)
     {
         $this->conn = $pdo;
     }
 
+    /**
+     * Récupère un utilisateur par son identifiant.
+     *
+     * @param int $id
+     * @return User|null
+     */
     public function getUserById(int $id): ?User
     {
         $stmt = $this->conn->prepare("SELECT * FROM users WHERE id_user = :id");
@@ -33,6 +46,13 @@ class UserData
         );
     }
 
+    /**
+     * Tente d'authentifier un utilisateur par identifiant et mot de passe.
+     *
+     * @param string $identifiant
+     * @param string $password
+     * @return User|null L'objet User si authentifié, null sinon.
+     */
     public function loginUser(string $identifiant, string $password): ?User
     {
         $stmt = $this->conn->prepare("SELECT * FROM users WHERE identifiant = :identifiant");
@@ -51,6 +71,10 @@ class UserData
         return null;
     }
 
+    /**
+     * Récupère la liste de tous les étudiants.
+     * @return array
+     */
     public function getAllStudents(): array
     {
         $query = $this->conn->prepare("

@@ -1,22 +1,34 @@
 <?php
-
 /**
- *Class Bdd - manages the connection to the database and provides methods to interact with it, The Database is implemented as a singleton to avoid multiple connection .
+ * Classe Bdd - singleton gérant la connexion PDO à la base de données.
+ *
+ * Fournit des méthodes pour récupérer des identifiants et
+ * insérer des enregistrements lors d'imports (CSV).
+ *
+ * @package Model
  */
 class Bdd
 {
-    /**
-     * @var null
-     */
+    /** @var null|Bdd Instance singleton */
     private static $instance = null;
+
+    /** @var string Hôte de la base */
     private string $host = "node2.liruz.fr";
 
+    /** @var int Port de connexion */
     private int $port = 5436;
+    /** @var string Nom de la base */
     private string $dbname = "sae";
+    /** @var string Nom d'utilisateur */
     private string $username = "sae";
+    /** @var string Mot de passe (stocké en clair ici, envisager variable d'environnement) */
     private string $password = "p8BX6WniH2@@@n6U&!5";
+    /** @var PDO Instance PDO */
     private PDO $pdo;
 
+    /**
+     * Constructeur protégé : établit la connexion PDO.
+     */
     public function __construct()
     {
         if (Bdd::$instance !== null) {
@@ -33,8 +45,9 @@ class Bdd
     }
 
     /**
-     * Static method to get the singleton instance of the Bdd class.
-     * @return  Bdd::instance
+     * Retourne l'instance singleton de Bdd.
+     *
+     * @return Bdd
      */
     public static function getInstance()
     {
@@ -45,7 +58,8 @@ class Bdd
     }
 
     /**
-     * Method to get the PDO connection.
+     * Retourne la connexion PDO.
+     *
      * @return PDO
      */
     public function getConnection(): PDO

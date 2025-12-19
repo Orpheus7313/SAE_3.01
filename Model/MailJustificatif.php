@@ -13,21 +13,41 @@ if (file_exists($autoloadPath)) {
 require_once __DIR__ . '/userData.php';
 
 /**
- * Class MailJustificatif that manage sending Documentary proof mail with PHPMailer when we create a Documentary proof.
+ * Classe MailJustificatif - envoie un récapitulatif par e-mail lors de la création
+ * d'un justificatif (utilise PHPMailer si installé).
+ *
+ * @package Model
  */
 class MailJustificatif {
+    /** @var PDO Connexion PDO */
     private $pdo;
+    /** @var int Identifiant de l'utilisateur */
     private $userId;
+    /** @var string Nom */
     private $nom;
+    /** @var string Prénom */
     private $prenom;
+    /** @var string Date de début formatée */
     private $date_debut;
+    /** @var string Date de fin formatée */
     private $date_fin;
+    /** @var string Motif */
     private $motif;
+    /** @var string Commentaire */
     private $commentaire;
+    /** @var string Destinataire */
     private $to;
+    /** @var string Sujet */
     private $subject;
+    /** @var array En-têtes */
     private $headers;
 
+    /**
+     * Constructeur.
+     * @param PDO $pdo
+     * @param int $userId
+     * @throws \Exception Si PDO invalide.
+     */
     public function __construct($pdo, int $userId) {
 
         // debug connexion bdd
@@ -70,6 +90,10 @@ class MailJustificatif {
         ];
     }
 
+    /**
+     * Formate le message HTML envoyé.
+     * @return string
+     */
     private function formatMessage() {
         return '
          <html>
@@ -98,6 +122,10 @@ class MailJustificatif {
         ';
     }
 
+    /**
+     * Envoie le mail via PHPMailer si disponible.
+     * @return bool
+     */
     public function send(): bool
     {
         // If PHPMailer is not installed, log in and do not attempt to send.

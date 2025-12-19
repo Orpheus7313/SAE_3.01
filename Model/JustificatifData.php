@@ -1,5 +1,5 @@
 <?php
-// File: Model/JustificatifData.php
+
 
 require_once __DIR__ . '/Justificatif.php';
 require_once __DIR__ . '/JustificatifDetailed.php';
@@ -35,9 +35,9 @@ class JustificatifData
      * Récupère un justificatif par son identifiant.
      *
      * @param int $id Identifiant du justificatif.
-     * @return \Model\Justificatif|null L'objet Justificatif ou null s'il n'existe pas.
+     * @return Justificatif|null L'objet Justificatif ou null s'il n'existe pas.
      */
-    public function getJustificatifById(int $id): ?\Model\Justificatif
+    public function getJustificatifById(int $id): ?Justificatif
     {
         $stmt = $this->conn->prepare("SELECT * FROM justificatifs as j
           JOIN abs_justif using (id_justificatif)
@@ -50,7 +50,7 @@ class JustificatifData
             return null;
         }
 
-        return new \Model\Justificatif(
+        return new Justificatif(
             $result['id_justificatif'],
             $result['id_absence'],
             $result['date_debut'],
@@ -133,7 +133,7 @@ class JustificatifData
      * Récupère tous les justificatifs liés à une absence donnée.
      *
      * @param int $idAbsence Identifiant de l'absence.
-     * @return \Model\Justificatif[] Tableau d'objets Justificatif (vide si aucun résultat).
+     * @return Justificatif[] Tableau d'objets Justificatif (vide si aucun résultat).
      */
     public function getJustificatifsByAbsence(int $idAbsence): array
     {
@@ -143,7 +143,7 @@ class JustificatifData
 
         $list = [];
         foreach ($results as $result) {
-            $list[] = new \Model\Justificatif(
+            $list[] = new Justificatif(
                 $result['id_justificatif'],
                 $result['id_absence'],
                 $result['date_debut'],
@@ -162,7 +162,7 @@ class JustificatifData
      * Récupère les justificatifs dont l'état correspond à la valeur fournie.
      *
      * @param string $etat État recherché (ex: 'PENDING', 'ACCEPTED', 'REFUSED').
-     * @return \Model\Justificatif[] Tableau d'objets Justificatif.
+     * @return Justificatif[] Tableau d'objets Justificatif.
      */
     public function getJustificatifsByEtat(String $etat): array {
         $sql = "SELECT * FROM justificatifs 
@@ -174,7 +174,7 @@ class JustificatifData
 
         $justificatifs = [];
         foreach ($results as $result) {
-            $justificatifs[] = new \Model\Justificatif(
+            $justificatifs[] = new Justificatif(
                 (int)($result['id_justificatif'] ?? 0),
                 (int)($result['id_absence'] ?? 0),
                 $result['date_debut'] ?? '',
@@ -193,7 +193,7 @@ class JustificatifData
      * Récupère les justificatifs en détail (pour affichage côté étudiant) et en état PENDING.
      *
      * @param int $studentId Identifiant de l'étudiant.
-     * @return \Model\JustificatifDetailed[] Tableau d'objets JustificatifDetailed (vide si aucun résultat).
+     * @return JustificatifDetailed[] Tableau d'objets JustificatifDetailed (vide si aucun résultat).
      */
     public function getJustificatifsPENDINGByStudentIdDetailed(int $studentId): array
     {
@@ -227,7 +227,7 @@ class JustificatifData
 
         $justifDetailed = [];
         foreach ($results as $result) {
-            $justifDetailed[] = new \Model\JustificatifDetailed(
+            $justifDetailed[] = new JustificatifDetailed(
               $result['id_justificatif'],            // idJustificatif
               $result['id_absence'],                 // idAbsence
               $result['db'],                         // dateDebut

@@ -8,22 +8,49 @@ require_once __DIR__ . '/userData.php';
 require_once __DIR__ . '/Justificatif.php';
 require_once __DIR__ . '/AbsencesData.php';
 
+/**
+ * Classe pour envoyer une demande d'informations supplémentaires
+ * (par e-mail) à l'étudiant au sujet d'un justificatif.
+ *
+ * @package Model
+ */
 class MailDemandeSupp
 {
+    /** @var PDO Connexion PDO */
     private $pdo;
+    /** @var int Identifiant de l'utilisateur destinataire */
     private $userId;
+    /** @var string Nom de l'étudiant */
     private $nom;
+    /** @var string Prénom de l'étudiant */
     private $prenom;
+    /** @var Justificatif Justificatif lié */
     private $justificatif;
+    /** @var string Date début */
     private $date_debut;
+    /** @var string Date fin */
     private $date_fin;
+    /** @var string Motif */
     private $motif;
+    /** @var string Commentaire du responsable */
     private $com_resp;
+    /** @var string Destinataire */
     private $to;
+    /** @var string Sujet */
     private $subject;
+    /** @var array En-têtes */
     private $headers;
 
-    public function __construct($pdo, int $userId, \Model\Justificatif $justificatif, string $commentaire)
+    /**
+     * Constructeur.
+     *
+     * @param PDO $pdo
+     * @param int $userId
+     * @param Justificatif $justificatif
+     * @param string $commentaire
+     * @throws Exception Si la connexion PDO est nulle.
+     */
+    public function __construct($pdo, int $userId, Justificatif $justificatif, string $commentaire)
     {
 
         // debug connexion bdd
@@ -62,6 +89,10 @@ class MailDemandeSupp
         ];
     }
 
+    /**
+     * Format HTML du message à envoyer.
+     * @return string
+     */
     private function formatMessage()
     {
         return '
@@ -91,6 +122,10 @@ class MailDemandeSupp
         ';
     }
 
+    /**
+     * Envoie l'e-mail via PHPMailer.
+     * @return bool True si envoyé, false sinon.
+     */
     public function send(): bool
     {
         // Configuration de PHP Mailer
@@ -127,6 +162,3 @@ class MailDemandeSupp
         }
     }
 }
-
-
-
