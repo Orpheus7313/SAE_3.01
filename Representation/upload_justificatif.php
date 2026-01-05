@@ -46,7 +46,7 @@ function saveOldInput()
 }
 
 // helper: show notification and redirect
-function notifyAndRedirect($message, $type = 'error', $redirectUrl = '../View/php/depot.php', $delayMs = 2500)
+function notifyAndRedirect($message, $type = 'error', $redirectUrl = '../View/php/depot.php', $delayMs = 8000, $isHtml = false)
 {
     //for errors, save old input
     if ($type !== 'success') {
@@ -59,12 +59,20 @@ function notifyAndRedirect($message, $type = 'error', $redirectUrl = '../View/ph
         unset($_SESSION['old_input']);
     }
 
-    $safeMsg = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     $class = $type === 'success' ? 'notif-success' : 'notif-error';
     echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Notification</title>';
-    echo '<style>.notif{position:fixed;top:20px;right:20px;padding:15px;border-radius:6px;color:#fff;font-family:Arial,Helvetica,sans-serif;z-index:9999} .notif-success{background:#4caf50} .notif-error{background:#f44336}</style>';
+    echo '<style>.notif{position:fixed;top:20px;right:20px;padding:15px;border-radius:6px;color:#fff;font-family:Arial,Helvetica,sans-serif;z-index:9999;max-width:520px;word-wrap:break-word} .notif-success{background:#4caf50} .notif-error{background:#f44336} .notif ul{margin:8px 0 0 18px;padding:0} .notif li{margin:6px 0;color:#fff}</style>';
     echo '</head><body>';
-    echo '<div class="notif ' . $class . '">' . $safeMsg . '</div>';
+
+    if ($isHtml) {
+        // message already contains safe HTML fragments (we assume caller escaped parts)
+        echo '<div class="notif ' . $class . '">' . $message . '</div>';
+    } else {
+        // échappe d'abord le message pour éviter toute injection, puis convertit les sauts de ligne en <br>
+        $safeMsg = htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        echo '<div class="notif ' . $class . '">' . nl2br($safeMsg) . '</div>';
+    }
+
     echo '<script>setTimeout(function(){window.location.href="' . addslashes($redirectUrl) . '";},' . (int)$delayMs . ')</script>';
     echo '</body></html>';
     exit;
@@ -99,6 +107,39 @@ $startTimestamp = filter_input(INPUT_POST, 'start-date', FILTER_SANITIZE_FULL_SP
 $endTimestamp = filter_input(INPUT_POST, 'end-date', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 $motif = filter_input(INPUT_POST, 'motif', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 $commentaire = filter_input(INPUT_POST, 'commentaire', FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+
+// Normalize datetime-local inputs (browser sends e.g. 2024-02-21T10:49)
+function normalize_datetime_local_input(?string $raw): ?string
+{
+    if ($raw === null || trim($raw) === '') return null;
+    // replace T with space
+    $s = str_replace('T', ' ', trim($raw));
+
+    // Try parsing with and without seconds
+    $formats = ['Y-m-d H:i', 'Y-m-d H:i:s'];
+    foreach ($formats as $fmt) {
+        $dt = DateTime::createFromFormat($fmt, $s);
+        if ($dt !== false) {
+            return $dt->format('Y-m-d H:i:s');
+        }
+    }
+
+    // Last resort: attempt generic strtotime
+    $ts = strtotime($s);
+    if ($ts !== false) {
+        return date('Y-m-d H:i:s', $ts);
+    }
+
+    return null;
+}
+
+$startTimestamp = normalize_datetime_local_input($startTimestamp);
+$endTimestamp = normalize_datetime_local_input($endTimestamp);
+
+// If date parsing failed, notify user and keep old inputs
+if ($startTimestamp === null || $endTimestamp === null) {
+    notifyAndRedirect('Format de date invalide ou incomplet. Veuillez vérifier les dates et heures.', 'error');
+}
 
 $enableBrowserDebug = filter_input(INPUT_POST, 'enable-browser-debug', FILTER_SANITIZE_NUMBER_INT) == 1;
 $enableServerDebug = filter_input(INPUT_POST, 'enable-server-debug', FILTER_SANITIZE_NUMBER_INT) == 1;
@@ -186,7 +227,9 @@ if ($enableBrowserDebug) {
 
     header('Content-Type: text/html; charset=utf-8');
     echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"></head><body>';
-    echo '<script>console.log(' . $debugPayload . ')</script>';
+    // Produce a safely escaped JS string that will be parsed in the browser
+    $safeJsString = json_encode($debugPayload, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+    echo '<script>try{console.log(JSON.parse(' . $safeJsString . '));}catch(e){console.error("debug parse error", e); console.log(' . $safeJsString . ');} </script>';
     echo '<pre>Les données ont été loggées dans la console du navigateur.</pre>';
     echo '</body></html>';
     exit;
@@ -214,6 +257,7 @@ try {
 
     // fetch absence IDs between the provided dates for the user
     $idsBetween = $absences->getAbsenceIdsByStudentBetweenDates((int)$userId, $startTimestamp, $endTimestamp);
+    error_log('upload_justificatif: userId=' . $userId . ' start=' . $startTimestamp . ' end=' . $endTimestamp . ' idsBetween_count=' . count($idsBetween) . ' ids=' . json_encode($idsBetween));
     // if no absences found between those dates , we didn't  create justificative in database
     if (empty($idsBetween)) {
         notifyAndRedirect('Aucune absence trouvée entre ces dates; le justificatif n\'a pas été enregistré.', 'error');
@@ -336,6 +380,22 @@ try {
             if ($linked <= 0) {
                 error_log('Aucun lien créé pour justificatif ' . $insertedId);
             }
+
+            // fetch evaluations for these absences to notify the student
+            $evalsByAbs = $absences->getEvaluationsForAbsenceIds($idsBetween);
+            error_log('upload_justificatif: evaluations via absences result=' . json_encode($evalsByAbs));
+
+            // Fallback: if none found via absences, try to find evaluations occurring in the provided date range
+            if (empty($evalsByAbs)) {
+                error_log('Aucun contrôle trouvé lié aux absences (ids: ' . implode(',', $idsBetween) . '). Tentative par plage de dates.');
+                $fb = $absences->getEvaluationsInDateRange($startTimestamp, $endTimestamp);
+                error_log('upload_justificatif: fallback evaluations by date range=' . json_encode($fb));
+                if (!empty($fb)) {
+                    $evalsByAbs = ['_fallback' => ['absence_ids' => [], 'evaluations' => $fb]];
+                }
+            }
+        } else {
+            $evalsByAbs = [];
         }
     } else {
         // no files provided, create an empty justificatif (same as before)
@@ -351,11 +411,37 @@ try {
                 error_log('Aucun lien créé pour justificatif ' . $insertedId);
             }
         }
+        // also attempt to fetch evaluations (fallback) when no files branch
+        if (!empty($idsBetween)) {
+            $evalsByAbs = $absences->getEvaluationsForAbsenceIds($idsBetween);
+            error_log('upload_justificatif: evaluations via absences (no-files branch) result=' . json_encode($evalsByAbs));
+            if (empty($evalsByAbs)) {
+                error_log('Aucun contrôle trouvé lié aux absences (ids: ' . implode(',', $idsBetween) . ') après insertion sans fichier. Tentative par plage de dates.');
+                $fb = $absences->getEvaluationsInDateRange($startTimestamp, $endTimestamp);
+                error_log('upload_justificatif: fallback evaluations by date range (no-files)=' . json_encode($fb));
+                if (!empty($fb)) {
+                    $evalsByAbs = ['_fallback' => ['absence_ids' => [], 'evaluations' => $fb]];
+                }
+            }
+        } else {
+            $evalsByAbs = [];
+        }
     }
 
     // commit only if we started the transaction
     if ($startedTx && $pdo->inTransaction()) {
         $pdo->commit();
+    }
+
+    // Merge evaluations found by date-range fallback as an extra source so we don't miss any contrôles
+    if (!isset($evalsByAbs) || !is_array($evalsByAbs)) {
+        $evalsByAbs = [];
+    }
+    $rangeEvals = $absences->getEvaluationsInDateRange($startTimestamp, $endTimestamp);
+    error_log('upload_justificatif: merged rangeEvals=' . json_encode($rangeEvals));
+    if (!empty($rangeEvals)) {
+        // add under a special key if not already present
+        $evalsByAbs['_range'] = ['absence_ids' => [], 'evaluations' => $rangeEvals];
     }
 
     // send confirmation mail to user(with PHPMailer)
@@ -399,6 +485,7 @@ try {
                     error_log("Erreur lors de l'envoi du mail au $email");
                 }
             } else {
+
                 error_log('Aucun email valide trouvé pour l\'utilisateur id=' . $userId);
             }
         } else {
@@ -410,12 +497,44 @@ try {
 
     if ($enableServerDebug) {
         header('Content-Type: application/json; charset=utf-8');
-        echo json_encode(['status' => 'success', 'ids' => $insertedIds, 'paths' => $movedFiles], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        echo json_encode(['status' => 'success', 'ids' => $insertedIds, 'paths' => $movedFiles, 'evaluations' => $evalsByAbs], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
         exit;
     }
     //Replace text output with notification + redirect to depot.php
 
-    notifyAndRedirect('Le justificatif a été enregistré avec succès.', 'success');
+    // build notification message including evaluations found
+    $notifMsg = 'Le justificatif a été enregistré avec succès.';
+    if (!empty($evalsByAbs)) {
+        $notifMsg .= ' Attention : des évaluations ont lieu pendant vos absences : ';
+        $flatten = [];
+        $seen = [];
+        foreach ($evalsByAbs as $aid => $entry) {
+            if (!isset($entry['evaluations']) || !is_array($entry['evaluations'])) continue;
+            foreach ($entry['evaluations'] as $ev) {
+                $matiere = trim((string)($ev['matiere'] ?? 'Cours'));
+                $date = isset($ev['date_debut']) && $ev['date_debut'] ? date('d/m/Y', strtotime($ev['date_debut'])) : 'Date inconnue';
+                $label = $matiere . ' — ' . $date; // matière — date
+                if (!isset($seen[$label])) {
+                    $seen[$label] = true;
+                    $flatten[] = $label;
+                }
+            }
+        }
+        if (!empty($flatten)) {
+            // build an escaped HTML list so each évaluation apparaisse sur sa propre ligne
+            $items = array_map(function($label){ return '<li>' . htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</li>'; }, $flatten);
+            $notifHtml = 'Le justificatif a été enregistré avec succès.' . '<br><strong>Attention : des évaluations ont lieu pendant vos absences :</strong><br><ul>' . implode('', $items) . '</ul>';
+            // use the HTML-mode notify which will not escape the already-escaped fragments
+            notifyAndRedirect($notifHtml, 'success', '../View/php/depot.php', 8000, true);
+            exit;
+        } else {
+            // fallback small message if format unexpected
+            $notifMsg .= ' (détails disponibles dans votre historique).';
+        }
+    }
+
+    // if we reach here, send a regular escaped notification (no evaluations list was available)
+    notifyAndRedirect($notifMsg, 'success', '../View/php/depot.php', 8000, false);
     exit;
 } catch (Exception $e) {
     //rollback DB only if we started the transaction

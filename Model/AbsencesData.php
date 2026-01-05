@@ -262,22 +262,23 @@ class AbsencesData
 
         $params = [':studentId' => $studentId];
 
-        if ($startTs !== null && $endTs !== null) {
-            $sql .= " AND c.date_debut >= :start_ts::timestamp AND c.date_debut <= (:end_ts::timestamp - INTERVAL '30 minutes')";
-            $params[':start_ts'] = $startTs;
+        // Use interval overlap: we consider an absence matches if its course interval [date_debut, date_fin]
+        // overlaps with the provided interval [startTs, endTs]. This is more robust than checking only date_debut.
+        if ($startTs !== null && $startTs !== '') {
+            if ($endTs !== null && $endTs !== '') {
+                $sql .= " AND NOT (c.date_fin < :start_ts OR c.date_debut > :end_ts)";
+                $params[':start_ts'] = $startTs;
+                $params[':end_ts'] = $endTs;
+            } else {
+                // Only start provided: match absences that end after or at start
+                $sql .= " AND c.date_fin >= :start_ts";
+                $params[':start_ts'] = $startTs;
+            }
+        } elseif ($endTs !== null && $endTs !== '') {
+            // Only end provided: match absences that start before or at end
+            $sql .= " AND c.date_debut <= :end_ts";
             $params[':end_ts'] = $endTs;
         }
-//        elseif ($startTs !== null) {
-//            $sql .= " AND c.date_debut >= :start_ts";
-//            $params[':start_ts'] = $startTs;
-//        } elseif ($endTs !== null) {
-//            // compute 30-minute window start in PHP to ensure correct comparisons
-//            $windowStart = (new \DateTime($endTs))->modify('-30 minutes')->format('Y-m-d H:i:s');
-//            // require at least 30 minutes (1800 seconds) of overlap between the course and the 30-minute window
-//            $sql .= " AND LEAST(UNIX_TIMESTAMP(c.date_fin), UNIX_TIMESTAMP(:end_ts)) - GREATEST(UNIX_TIMESTAMP(c.date_debut), UNIX_TIMESTAMP(:window_start)) >= 1800";
-//            $params[':end_ts'] = $endTs;
-//            $params[':window_start'] = $windowStart;
-//        }
 
         $sql .= " ORDER BY c.date_debut";
 
@@ -694,5 +695,125 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
         return array_values($result);
     }
 
-}
+    /**
+     * Récupère les évaluations (contrôles) pour une liste d'IDs d'absence.
+     * Retourne un tableau associatif indexé par id_absence avec les évaluations trouvées.
+     *
+     * @param int[] $absenceIds
+     * @return array
+     */
+    public function getEvaluationsForAbsenceIds(array $absenceIds): array
+    {
+        if (empty($absenceIds)) {
+            return [];
+        }
 
+        // build placeholders for the IN clause
+        $placeholders = implode(',', array_fill(0, count($absenceIds), '?'));
+
+        // We consider an evaluation relevant if:
+        // - it is marked as controle (est_controle = TRUE)
+        // AND
+        // - it occurs the same calendar day as the absence course OR
+        // - its time interval overlaps with the absence course interval.
+        $sql = "SELECT a.id_absence,
+                       c_abs.date_debut AS absence_dt,
+                       e.id_cours AS eval_id_cours,
+                       e.date_debut AS eval_date_debut,
+                       e.date_fin AS eval_date_fin,
+                       m.nom AS matiere,
+                       u.nom AS enseignant_nom,
+                       u.prenom AS enseignant_prenom
+                FROM absences a
+                JOIN cours c_abs ON a.id_cours = c_abs.id_cours
+                JOIN cours e ON e.est_controle = TRUE
+                LEFT JOIN matieres m ON e.id_matiere = m.id_matiere
+                LEFT JOIN users u ON e.id_enseignant = u.id_user
+                WHERE a.id_absence IN (" . $placeholders . ")
+                  AND (
+                        DATE(c_abs.date_debut) = DATE(e.date_debut)
+                        OR (e.date_debut <= c_abs.date_fin AND e.date_fin >= c_abs.date_debut)
+                        OR (c_abs.date_debut BETWEEN e.date_debut AND e.date_fin)
+                      )
+                ORDER BY c_abs.date_debut, e.date_debut";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute(array_values($absenceIds));
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $result = [];
+        foreach ($rows as $r) {
+            $aid = (int)$r['id_absence'];
+            if (!isset($result[$aid])) {
+                $result[$aid] = [
+                    'id_absence' => $aid,
+                    'absence_date' => $r['absence_dt'],
+                    'evaluations' => []
+                ];
+            }
+
+            $result[$aid]['evaluations'][] = [
+                'id_cours' => isset($r['eval_id_cours']) ? (int)$r['eval_id_cours'] : null,
+                'date_debut' => $r['eval_date_debut'] ?? null,
+                'date_fin' => $r['eval_date_fin'] ?? null,
+                'matiere' => $r['matiere'] ?? null,
+                'enseignant' => trim((($r['enseignant_nom'] ?? '') . ' ' . ($r['enseignant_prenom'] ?? '')))
+            ];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Récupère les évaluations qui ont lieu dans l'intervalle donné (inclus) — fallback lorsque
+     * aucune évaluation n'est retrouvée via les absences liées.
+     *
+     * @param string|null $startTs
+     * @param string|null $endTs
+     * @return array Tableau d'évaluations: each => ['date_debut'=>..., 'date_fin'=>..., 'matiere'=>..., 'enseignant'=>...]
+     */
+    public function getEvaluationsInDateRange(?string $startTs, ?string $endTs): array
+    {
+        $sql = "SELECT e.id_cours, e.date_debut, e.date_fin, m.nom AS matiere, u.nom AS enseignant_nom, u.prenom AS enseignant_prenom
+                FROM cours e
+                LEFT JOIN matieres m ON e.id_matiere = m.id_matiere
+                LEFT JOIN users u ON e.id_enseignant = u.id_user
+                WHERE e.est_controle = TRUE";
+        $params = [];
+
+        // If both bounds provided: look for any evaluation that overlaps the interval [startTs, endTs]
+        if ($startTs !== null && $startTs !== '' && $endTs !== null && $endTs !== '') {
+            $sql .= " AND NOT (e.date_fin < :start OR e.date_debut > :end)";
+            $params[':start'] = $startTs;
+            $params[':end'] = $endTs;
+        } elseif ($startTs !== null && $startTs !== '') {
+            // only start provided: evaluations that end after start
+            $sql .= " AND e.date_fin >= :start";
+            $params[':start'] = $startTs;
+        } elseif ($endTs !== null && $endTs !== '') {
+            // only end provided: evaluations that start before end
+            $sql .= " AND e.date_debut <= :end";
+            $params[':end'] = $endTs;
+        }
+
+        $sql .= " ORDER BY e.date_debut";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $out = [];
+        foreach ($rows as $r) {
+            $out[] = [
+                'id_cours' => isset($r['id_cours']) ? (int)$r['id_cours'] : null,
+                'date_debut' => $r['date_debut'] ?? null,
+                'date_fin' => $r['date_fin'] ?? null,
+                'matiere' => $r['matiere'] ?? null,
+                'enseignant' => trim((($r['enseignant_nom'] ?? '') . ' ' . ($r['enseignant_prenom'] ?? '')))
+            ];
+        }
+
+        return $out;
+    }
+
+}
