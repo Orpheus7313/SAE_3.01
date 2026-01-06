@@ -137,56 +137,79 @@ class JustificatifData
      */
     public function getJustificatifsByAbsence(int $idAbsence): array
     {
-        $stmt = $this->conn->prepare("SELECT * FROM justificatifs join abs_justif using(id_justificatif) JOIN fichiers USING (id_justificatif) WHERE id_absence = :id_absence ORDER BY id_justificatif");
+        $stmt = $this->conn->prepare("SELECT * FROM justificatifs j
+            JOIN abs_justif aj USING(id_justificatif)
+            LEFT JOIN fichiers f USING (id_justificatif)
+            WHERE aj.id_absence = :id_absence
+            ORDER BY j.id_justificatif");
         $stmt->execute([':id_absence' => $idAbsence]);
         $results = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
-        $list = [];
+        $map = [];
         foreach ($results as $result) {
-            $list[] = new Justificatif(
-                $result['id_justificatif'],
-                $result['id_absence'],
-                $result['date_debut'],
-                $result['date_fin'],
-                $result['motif'],
-                $result['commentaire'],
-                $result['nom'],
-                $result['chemin']
-            );
+            $jid = (int)($result['id_justificatif'] ?? 0);
+            if ($jid <= 0) continue;
+            if (!isset($map[$jid])) {
+                // Build Justificatif using available fields; if fichier absent, pass nulls
+                $map[$jid] = new Justificatif(
+                    $jid,
+                    (int)($result['id_absence'] ?? 0),
+                    $result['date_debut'] ?? '',
+                    $result['date_fin'] ?? '',
+                    $result['motif'] ?? '',
+                    $result['commentaire'] ?? '',
+                    $result['nom'] ?? null,
+                    $result['chemin'] ?? null
+                );
+            } else {
+                // already have an instance for this justificatif; skip additional file rows
+                continue;
+            }
         }
 
-        return $list;
+        // Return the values (Justificatif objects) reindexed as array
+        return array_values($map);
     }
 
     /**
      * Récupère les justificatifs dont l'état correspond à la valeur fournie.
      *
-     * @param string $etat État recherché (ex: 'PENDING', 'ACCEPTED', 'REFUSED').
+     * @param string $etat État recherché (ex: 'PENDING', 'VALIDATE', 'DECLINED').
      * @return Justificatif[] Tableau d'objets Justificatif.
      */
     public function getJustificatifsByEtat(String $etat): array {
-        $sql = "SELECT * FROM justificatifs 
-         JOIN fichiers ON (fichiers.id_justificatif = justificatifs.id_justificatif)
-         WHERE etat = :etat";
+        // On joint abs_justif et fichiers mais on peut avoir plusieurs lignes par justificatif.
+        // Nous allons dédupliquer en PHP pour ne renvoyer qu'une instance par id_justificatif.
+        $sql = "SELECT j.*, aj.id_absence AS id_absence, f.nom AS nom_fichier, f.chemin AS chemin_fichier
+                FROM justificatifs j
+                LEFT JOIN abs_justif aj USING (id_justificatif)
+                LEFT JOIN fichiers f USING (id_justificatif)
+                WHERE j.etat = :etat
+                ORDER BY j.id_justificatif";
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([':etat' => $etat]);
-        $results = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
-        $justificatifs = [];
-        foreach ($results as $result) {
-            $justificatifs[] = new Justificatif(
-                (int)($result['id_justificatif'] ?? 0),
-                (int)($result['id_absence'] ?? 0),
-                $result['date_debut'] ?? '',
-                $result['date_fin'] ?? '',
-                $result['motif'] ?? '',
-                $result['commentaire'] ?? '',
-                $result['nom'] ?? '',
-                $result['chemin'] ?? ''
-            );
+        $map = [];
+        foreach ($rows as $row) {
+            $jid = (int)($row['id_justificatif'] ?? 0);
+            if ($jid <= 0) continue;
+            if (!isset($map[$jid])) {
+                $map[$jid] = new Justificatif(
+                    $jid,
+                    (int)($row['id_absence'] ?? 0),
+                    $row['date_debut'] ?? '',
+                    $row['date_fin'] ?? '',
+                    $row['motif'] ?? '',
+                    $row['commentaire'] ?? '',
+                    $row['nom_fichier'] ?? $row['nom'] ?? '',
+                    $row['chemin_fichier'] ?? $row['chemin'] ?? ''
+                );
+            }
+            // sinon on a déjà l'instance, on ignore les lignes supplémentaires (autres fichiers/absences)
         }
 
-        return $justificatifs;
+        return array_values($map);
     }
 
     /**
@@ -242,7 +265,8 @@ class JustificatifData
               (bool)($result['est_controle'] ?? false), // controle
               $result['prof'] ?? '',                 // nomEnseignant
               $result['nom'] ?? null,        // nomFichier
-              $result['chemin'] ?? null      // cheminFichier
+              $result['chemin'] ?? null,     // cheminFichier
+              $result['etat'] ?? null        // etat
             );
         }
         return $justifDetailed;
@@ -365,12 +389,14 @@ class JustificatifData
     public function getAbsencesdataForJustificatif(int $idJustificatif): array
     {
         $sql = "SELECT a.id_absence, c.id_cours, c.date_debut, c.date_fin, m.nom AS nom_matiere, c.type, c.est_controle,
-                       u.nom AS enseignant_nom, u.prenom AS enseignant_prenom
+                       u.nom AS enseignant_nom, u.prenom AS enseignant_prenom,
+                       u_etu.id_user AS id_etudiant, u_etu.nom AS nom, u_etu.prenom AS prenom
                 FROM abs_justif aj
                 JOIN absences a ON aj.id_absence = a.id_absence
                 JOIN cours c ON a.id_cours = c.id_cours
                 LEFT JOIN matieres m ON c.id_matiere = m.id_matiere
                 LEFT JOIN users u ON c.id_enseignant = u.id_user
+                LEFT JOIN users u_etu ON a.id_etudiant = u_etu.id_user
                 WHERE aj.id_justificatif = :jid
                 ORDER BY c.date_debut ASC";
 
@@ -390,6 +416,10 @@ class JustificatifData
                 'est_controle' => isset($r['est_controle']) ? (bool)$r['est_controle'] : false,
                 'enseignant_nom' => $r['enseignant_nom'] ?? null,
                 'enseignant_prenom' => $r['enseignant_prenom'] ?? null,
+                // student info (now provided)
+                'id_etudiant' => isset($r['id_etudiant']) ? (int)$r['id_etudiant'] : null,
+                'prenom' => $r['prenom'] ?? null,
+                'nom' => $r['nom'] ?? null,
             ];
         }
 
@@ -397,48 +427,67 @@ class JustificatifData
     }
 
     /**
-     * Lie un ensemble de fichiers à un justificatif (insertion en base dans la table `fichiers`).
-     *
-     * @param array|null $files Tableau de fichiers.
-     * @param int $lastId Identifiant du justificatif auquel lier les fichiers.
-     * @return void
-     * @throws \Exception Si une insertion de fichier échoue.
+     * Met à jour l'état d'un justificatif.
+     * @param int $idJustificatif
+     * @param string $etat
+     * @return bool
      */
-    private function linkFichiersToJustificatif($files, $lastId)
+    public function setEtatJustificatif(int $idJustificatif, string $etat): bool
     {
-        // If no files provided or not an array, nothing to do
-        if (empty($files) || !is_array($files)) {
-            return;
-        }
-        // Normalize file entries
-        $normalized = [];
-        foreach ($files as $file) {
-            $name = $file['stored_name'] ?? ($file['original_name'] ?? null);
-            $path = $file['relative_path'] ?? ($file['path'] ?? null);
-            if ($name === null || $path === null) {
-                // skip malformed entries but log
-                error_log('linkFichiersToJustificatif: skipping malformed file entry: ' . json_encode($file));
-                continue;
-            }
-            $normalized[] = ['name' => $name, 'path' => $path];
-        }
+        $stmt = $this->conn->prepare('UPDATE justificatifs SET etat = :etat WHERE id_justificatif = :jid');
+        return $stmt->execute([':etat' => $etat, ':jid' => $idJustificatif]);
+    }
 
-        if (empty($normalized)) {
-            return;
+    /**
+     * Met à jour l'état de toutes les absences liées à un justificatif.
+     * Retourne le nombre d'absences mises à jour.
+     * @param int $idJustificatif
+     * @param string $etat
+     * @return int
+     */
+    public function setEtatAbsencesForJustificatif(int $idJustificatif, string $etat): int
+    {
+        // Récupérer les absences liées
+        $stmt = $this->conn->prepare('SELECT id_absence FROM abs_justif WHERE id_justificatif = :jid');
+        $stmt->execute([':jid' => $idJustificatif]);
+        $rows = $stmt->fetchAll(\PDO::FETCH_COLUMN, 0);
+
+        if (empty($rows)) return 0;
+
+        $update = $this->conn->prepare('UPDATE absences SET etat = :etat WHERE id_absence = :aid');
+        $count = 0;
+        foreach ($rows as $aid) {
+            if ($update->execute([':etat' => $etat, ':aid' => (int)$aid])) $count++;
         }
-            $sql = "INSERT INTO fichiers (nom, chemin, id_justificatif) VALUES (:pdf_name, :pdf_path, :id_justificatif)";
-            $stmt = $this->conn->prepare($sql);
+        return $count;
+    }
 
-            foreach ($normalized as $f) {
-                $stmt->bindValue(':pdf_name', $f['name'], \PDO::PARAM_STR);
-                $stmt->bindValue(':pdf_path', $f['path'], \PDO::PARAM_STR);
-                $stmt->bindValue(':id_justificatif', $lastId, \PDO::PARAM_INT);
+    /**
+     * Récupère les étudiants liés à un justificatif.
+     *
+     * @param int $idJustificatif Identifiant du justificatif.
+     * @return array Tableau d'étudiants (id, prenom, nom).
+     */
+    public function getStudentsForJustificatif(int $idJustificatif): array
+    {
+        $sql = "SELECT DISTINCT u_etu.id_user AS id_etudiant, u_etu.prenom AS prenom, u_etu.nom AS nom
+                FROM abs_justif aj
+                JOIN absences a ON aj.id_absence = a.id_absence
+                JOIN users u_etu ON a.id_etudiant = u_etu.id_user
+                WHERE aj.id_justificatif = :jid";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':jid' => $idJustificatif]);
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
-                if (!$stmt->execute()) {
-                    $err = $stmt->errorInfo();
-                    throw new \Exception('Erreur liaison fichier justificatif (insert with fk): ' . ($err[2] ?? 'inconnue'));
-                }
-            }
+        $students = [];
+        foreach ($rows as $r) {
+            $students[] = [
+                'id' => isset($r['id_etudiant']) ? (int)$r['id_etudiant'] : null,
+                'prenom' => $r['prenom'] ?? null,
+                'nom' => $r['nom'] ?? null,
+            ];
+        }
+        return $students;
     }
 
 }

@@ -24,6 +24,8 @@ class Justificatif
     private string $nomFichier;
     /** @var string Chemin relatif/absolu du fichier (optionnel) */
     private string $cheminFichier;
+    /** @var string|null État du justificatif (PENDING, VALIDATE, DECLINED, RETURNED) */
+    private ?string $etat;
 
     /**
      * Constructeur.
@@ -36,6 +38,7 @@ class Justificatif
      * @param string $commentaire
      * @param string|null $nomFichier
      * @param string|null $cheminFichier
+     * @param string|null $etat
      */
     public function __construct(
         int    $idJustificatif,
@@ -46,6 +49,7 @@ class Justificatif
         string $commentaire,
         ?string $nomFichier = null,
         ?string $cheminFichier = null
+        , ?string $etat = null
     )
     {
         $this->idJustificatif = $idJustificatif;
@@ -56,6 +60,13 @@ class Justificatif
         $this->commentaire = $commentaire;
         $this->nomFichier = $nomFichier ?? '';
         $this->cheminFichier = $cheminFichier ?? '';
+        $this->etat = $etat ?? null;
+    }
+
+    /** @return string|null */
+    public function getEtat(): ?string
+    {
+        return $this->etat;
     }
 
     /** @return int */

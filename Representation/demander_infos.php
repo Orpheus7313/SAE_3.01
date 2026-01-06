@@ -3,6 +3,7 @@
 session_start();
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
+require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/Mail.php';
 // check if user is logged in
 include_once __DIR__ . '/../View/php/utils/verify_connexion.php';
@@ -32,6 +33,20 @@ $ok = $absencesData->setAbsenceStatus($idAbsence, 'RETURNED');
 $MailInfoSupp = new Mail($pdo);
 $success = $MailInfoSupp->envoyerDemandeInfos($idAbsence, $commentaire);
 
+// Update justificatif state(s)
+$justData = new JustificatifData($pdo);
+$postedJustifId = isset($_POST['justif_id']) ? (int)$_POST['justif_id'] : null;
+if ($postedJustifId) {
+    $justData->setEtatJustificatif($postedJustifId, 'RETURNED');
+} else {
+    // update all justificatifs linked to this absence
+    $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
+    foreach ($justificatifs as $jj) {
+        $jid = $jj->getIdJustificatif();
+        $justData->setEtatJustificatif($jid, 'RETURNED');
+    }
+}
+
 // flash message based on the operation result
 if ($ok && $success) {
     $_SESSION['flash_message'] = "La demande d'informations supplémentaires a été envoyée avec succès.";
@@ -39,7 +54,8 @@ if ($ok && $success) {
     $_SESSION['flash_message'] ="Echec lors de la demande d'informations supplémentaires.";
 }
 
-$redirect = '/Representation/Details.php?id=' . $idAbsence . '&status=returned' . ($ok ? '' : '&error=update_failed');
-header('Location: ' . $redirect);
-exit();
+// Persist current absence id for Details view
+$_SESSION['current_absence_id'] = $idAbsence;
 
+header('Location: /Representation/Details.php');
+exit();

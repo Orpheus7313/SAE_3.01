@@ -125,14 +125,22 @@ $hasJustif = $hasJustif ?? [];
                                 <?php if (!empty($absence['merged']) && !empty($absence['id_justificatif'])): ?>
                                     <?php $jid = (string)($absence['id_justificatif'] ?? ''); ?>
                                     <?php if ($jid !== ''): ?>
-                                        <a class="btn" href="../../Representation/Details.php?justif_id=<?= urlencode($jid) ?>">Voir justificatif</a>
+                                        <form method="POST" action="../../Representation/Details.php" style="display:inline; margin:0;">
+                                            <input type="hidden" name="justif_id" value="<?= htmlspecialchars($jid, ENT_QUOTES, 'UTF-8') ?>">
+                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                                            <button type="submit" class="btn">Voir justificatif</button>
+                                        </form>
                                     <?php else: ?>
                                         <span style="color:#666;">Voir justificatif</span>
                                     <?php endif; ?>
                                 <?php else: ?>
                                     <?php $linkId = (string)($aid ?? ''); ?>
                                     <?php if ($linkId !== ''): ?>
-                                        <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($linkId) ?>">Voir justificatifs</a>
+                                        <form method="POST" action="../../Representation/Details.php" style="display:inline; margin:0;">
+                                            <input type="hidden" name="id" value="<?= htmlspecialchars($linkId, ENT_QUOTES, 'UTF-8') ?>">
+                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                                            <button type="submit" class="btn">Voir justificatifs</button>
+                                        </form>
                                     <?php else: ?>
                                         <span style="color:#666;">Aucun</span>
                                     <?php endif; ?>

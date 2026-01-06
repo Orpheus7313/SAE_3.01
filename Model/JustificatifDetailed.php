@@ -41,6 +41,7 @@ class JustificatifDetailed extends Justificatif
      * @param string $nomEnseignant
      * @param string|null $nomFichier
      * @param string|null $cheminFichier
+     * @param string|null $etat
      */
     public function __construct(
         int     $idJustificatif,
@@ -57,10 +58,11 @@ class JustificatifDetailed extends Justificatif
         bool    $controle,
         string  $nomEnseignant,
         ?string $nomFichier = null,
-        ?string $cheminFichier = null
+        ?string $cheminFichier = null,
+        ?string $etat = null
     )
     {
-        parent::__construct($idJustificatif, $idAbsence, $dateDebut, $dateFin, $motif, $commentaire, $nomFichier, $cheminFichier);
+        parent::__construct($idJustificatif, $idAbsence, $dateDebut, $dateFin, $motif, $commentaire, $nomFichier, $cheminFichier, $etat);
         $this->etuINE = $etuINE;
         $this->nomEtu = $nomEtu;
         $this->prenomEtu = $prenomEtu;

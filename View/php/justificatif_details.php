@@ -77,8 +77,23 @@ if (!isset($target)) {
     <?php if (empty($justificatifs)): ?>
         <p class="no-justificatif">Aucun justificatif trouvé pour cette absence.</p>
     <?php else: ?>
+        <?php $seenJustifs = []; // track already rendered justificatif ids to avoid duplicates ?>
         <?php foreach ($justificatifs as $j): ?>
-            <section class="absence-details">
+            <?php
+                // resolve justificatif id for object or array
+                $currentJid = null;
+                if (is_object($j) && method_exists($j, 'getIdJustificatif')) {
+                    $currentJid = (int)$j->getIdJustificatif();
+                } elseif (is_array($j)) {
+                    $currentJid = (int)($j['id_justificatif'] ?? $j['id'] ?? 0);
+                }
+                if ($currentJid && in_array($currentJid, $seenJustifs, true)) {
+                    // skip duplicate occurrence
+                    continue;
+                }
+                if ($currentJid) $seenJustifs[] = $currentJid;
+            ?>
+             <section class="absence-details">
                 <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE' && !empty($absenceDetails)): ?>
                     <h2>Informations sur l’étudiant</h2>
                     <strong>Nom :</strong> <?= htmlspecialchars($absenceDetails['nom_etudiant']) ?><br>
@@ -103,7 +118,6 @@ if (!isset($target)) {
                                 <th style="text-align:left; padding:0.5rem; border-bottom:1px solid #ddd;">Enseignant</th>
                                 <th style="text-align:left; padding:0.5rem; border-bottom:1px solid #ddd;">Type</th>
                                 <th style="text-align:left; padding:0.5rem; border-bottom:1px solid #ddd;">Contrôle</th>
-                                <th style="text-align:left; padding:0.5rem; border-bottom:1px solid #ddd;">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -114,7 +128,10 @@ if (!isset($target)) {
                                 $matiere = htmlspecialchars((string)($la['nom_matiere'] ?? 'Non défini'), ENT_QUOTES, 'UTF-8');
                                 $enseignant = trim((($la['enseignant_prenom'] ?? '') . ' ' . ($la['enseignant_nom'] ?? '')));
                                 $enseignant = $enseignant !== '' ? htmlspecialchars($enseignant, ENT_QUOTES, 'UTF-8') : 'Non défini';
-                                $type = htmlspecialchars((string)($la['cours_type'] ?? ''), ENT_QUOTES, 'UTF-8');
+                                // Récupération robuste du champ type : prendre la première clé disponible
+                                $typeRaw = $la['type'] ?? $la['type'] ?? $la['type'] ?? $la['typeCours'] ?? '';
+                                // Normaliser et échapper pour l'affichage
+                                $type = htmlspecialchars((string)$typeRaw, ENT_QUOTES, 'UTF-8');
                                 $controle = (!empty($la['est_controle'])) ? 'Oui' : 'Non';
                                 $aid = (int)($la['id_absence'] ?? 0);
                             ?>
@@ -125,7 +142,6 @@ if (!isset($target)) {
                                 <td style="padding:0.5rem; border-bottom:1px solid #f1f1f1;"><?= $enseignant ?></td>
                                 <td style="padding:0.5rem; border-bottom:1px solid #f1f1f1;"><?= $type ?></td>
                                 <td style="padding:0.5rem; border-bottom:1px solid #f1f1f1;"><?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?></td>
-                                <td style="padding:0.5rem; border-bottom:1px solid #f1f1f1;"><a class="btn" href="../../Representation/Details.php?id=<?= urlencode($aid) ?>">Voir absence</a></td>
                             </tr>
                         <?php endforeach; ?>
                         </tbody>
@@ -155,12 +171,14 @@ if (!isset($target)) {
                         <!--Validate -->
                         <form method="POST" action="../../Representation/valider_absence.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
+                            <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
                             <button class="btn-action btn-validate" type="submit">Valider</button>
                         </form>
 
 
                         <form method="POST" action="../../Representation/refuser_absence.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
+                            <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
 
                             <button class="btn-action btn-refuse" type="submit">Refuser</button>
                         </form>
@@ -168,6 +186,7 @@ if (!isset($target)) {
 
                         <form method="POST" action="../../Representation/demander_infos.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
+                            <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
 
                             <button type="button"
                                     class="btn-action btn-info"
@@ -181,7 +200,8 @@ if (!isset($target)) {
 
                     <form method="POST" action="../../Representation/demander_infos.php">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
-                        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars(generate_csrf_token()) ?>">
+                        <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
+                        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
                         <label for="maZoneTexte" class="sr-only">Commentaire de demande d'informations</label>
                         <textarea name="commentaire_infos" id="maZoneTexte" rows="4" cols="50"
                                   placeholder="Demander plus d'informations..."></textarea><br>
@@ -191,48 +211,39 @@ if (!isset($target)) {
 
             </section>
             <hr>
-        <?php endforeach; ?>
-    <?php endif; ?>
+         <?php endforeach; ?>
+     <?php endif; ?>
 
     <p><a href="<?= $target ?>" class="btn-return">Retour</a></p>
 </main>
 
 <script src="../js/DemanderInfos.js"></script>
 
+<?php
+// Capture et supprimer la flash côté serveur pour ne pas la réafficher sur un rechargement
+$flash = null;
+if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['flash_message'])) {
+    $flash = $_SESSION['flash_message'];
+    unset($_SESSION['flash_message']);
+}
+?>
+
 <script>
     // Popup + redirection après changement de statut
     (function () {
-        const params = new URLSearchParams(window.location.search);
-        const status = params.get('status');
-
         // prefer session flash message if present (server-side)
-        const flash = <?= json_encode($_SESSION['flash_message'] ?? null) ?>;
+        const flash = <?= json_encode($flash ?? null) ?>;
 
-        if (!status && !flash) return;
+        // Show popup only when there is a server-side flash message. Relying on GET params (status)
+        // causes the popup to reappear when the URL still contains ?status=... from a previous action.
+        if (!flash) return;
 
         const popup = document.getElementById('statusPopup');
         const msgEl = document.getElementById('statusMessage');
         const countdownEl = document.getElementById('countdown');
         const pluralEl = document.getElementById('plural');
 
-        let message = flash;
-        if (!message) {
-            switch (status) {
-                case 'validated':
-                    message = "Statut modifié : absence validée avec succès.";
-                    break;
-                case 'declined':
-                    message = "Statut modifié : absence refusée avec succès.";
-                    break;
-                case 'returned':
-                    message = "Demande d'informations envoyée.";
-                    break;
-                default:
-                    message = "Statut modifié.";
-            }
-        }
-
-        msgEl.textContent = message;
+        msgEl.textContent = flash;
         popup.style.display = 'flex';
         popup.setAttribute('aria-hidden', 'false');
 
@@ -255,6 +266,24 @@ if (!isset($target)) {
             }
         }, 1000);
     })();
+</script>
+
+<!-- Nettoie l'URL côté client : supprime id et justif_id de la barre d'adresse sans recharger la page -->
+<script>
+(function(){
+    try {
+        var url = new URL(window.location.href);
+        var changed = false;
+        if (url.searchParams.has('id')) { url.searchParams.delete('id'); changed = true; }
+        if (url.searchParams.has('justif_id')) { url.searchParams.delete('justif_id'); changed = true; }
+        if (changed) {
+            var newUrl = url.pathname + (url.search ? ('?' + url.searchParams.toString()) : '');
+            window.history.replaceState(null, '', newUrl);
+        }
+    } catch (e) {
+        // ignore
+    }
+})();
 </script>
 
 <?php include_once(__DIR__ . '/components/footer.php') ?>

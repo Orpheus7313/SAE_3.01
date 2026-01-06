@@ -81,84 +81,69 @@ $absences = $absences ?? [];
                 <th>Motif</th>
                 <th>Justificatif</th>
                 <th>Statut</th>
-                <th>Contrôle</th>
+                <!-- colonne Actions supprimée -->
             </tr>
             </thead>
             <tbody>
             <?php if (empty($absences)): ?>
                 <tr>
-                    <td colspan="6" style="text-align:center; padding:1rem;">Aucune absence trouvée.</td>
+                    <td colspan="5" style="text-align:center; padding:1rem;">Aucun justificatif trouvé.</td>
                 </tr>
             <?php else: ?>
-                <?php foreach ($absences as $absence): ?>
+                <?php foreach ($absences as $justif): ?>
                     <?php
-
-                    $motif = $absence['motif'] ?? 'Non spécifié';
-                    // Secure every name and first name( they may be absent for some synthetic inputs)
-                    $prenom = isset($absence['prenom']) ? (string)$absence['prenom'] : '';
-                    $nom = isset($absence['nom']) ? (string)$absence['nom'] : '';
-                    $nomComplet = trim($prenom . ' ' . $nom);
-                    if ($nomComplet === '') $nomComplet = 'Étudiant inconnu';
-                    $aid = $absence['id_absence'] ?? null;
-
-                    // Check if this absence belongs to a justificatif group
-                    $justifId = $absence['id_justificatif'] ?? null; // prefer id over filename
-                    $has = false;
-                    if (isset($hasJustif) && is_array($hasJustif) && $aid !== null) {
-                        $has = !empty($hasJustif[(int)$aid]);
+                    // Each $justif is an aggregated justificatif (controller provides fields)
+                    $jid = $justif['id_justificatif'] ?? $justif['id'] ?? null;
+                    $students = $justif['students'] ?? [];
+                    $studentNames = [];
+                    foreach ($students as $s) {
+                        $p = trim((string)($s['prenom'] ?? $s['prenom_etudiant'] ?? ''));
+                        $n = trim((string)($s['nom'] ?? $s['nom_etudiant'] ?? ''));
+                        $nm = trim($p . ' ' . $n);
+                        if ($nm === '') $nm = 'Étudiant inconnu';
+                        $studentNames[] = $nm;
                     }
+                    $studentList = implode(', ', array_unique($studentNames));
 
-                    // Prepare the date display: if it's a merged group, display the start-end time slot.
-                    if (!empty($absence['merged']) && !empty($absence['date_debut'])) {
-                        $start = $absence['date_debut'];
-                        $end = $absence['date_fin'] ?? $absence['date_debut'];
-                        // Display with dates and time if available
+                    $start = $justif['date_debut'] ?? null;
+                    $end = $justif['date_fin'] ?? null;
+                    if (!empty($start)) {
                         $formattedStart = date('d/m/Y H:i', strtotime($start));
-                        $formattedEnd = date('d/m/Y H:i', strtotime($end));
+                        $formattedEnd = !empty($end) ? date('d/m/Y H:i', strtotime($end)) : $formattedStart;
                         $dateDisplay = $formattedStart . ' — ' . $formattedEnd;
                     } else {
-                        $dateDisplay = !empty($absence['date_debut']) ? date('d/m/Y', strtotime($absence['date_debut'])) : 'Non spécifié';
+                        $dateDisplay = 'Non spécifié';
                     }
+
+                    $motif = $justif['motif'] ?? 'Non spécifié';
+                    $nomFichier = $justif['nom_fichier'] ?? $justif['nom'] ?? null;
+                    $cheminFichier = $justif['chemin_fichier'] ?? $justif['chemin'] ?? null;
+                    $statusStr = $justif['etat'] ?? ($justif['status'] ?? 'PENDING');
+                    $nbAbs = is_array($justif['absence_ids'] ?? null) ? count($justif['absence_ids']) : 0;
                     ?>
                     <tr>
-                        <td><?= htmlspecialchars((string)$nomComplet, ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars($studentList, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string)$dateDisplay, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string)$motif, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
-                            <?php
-                            // Show a button for the justificatif. When a justificatif id exists, link by id (even if no file attached).
-                            if (!empty($justifId)) {
-                                $jid = (string)$justifId;
-                                // Indicate if there's no file but still show the button
-                                $hasFile = !empty($absence['nom_fichier']);
-                                $fileNote = $hasFile ? '' : ' <span style="color:#888; font-size:0.9em;">(pas de fichier)</span>';
-                                ?>
-                                <a class="btn" href="../../Representation/Details.php?justif_id=<?= urlencode($jid) ?>">Voir justificatif</a><?= $fileNote ?>
-                                <?php
-                            } else {
-                                // No justificatif id: still allow viewing the absence details
-                                $linkId = (string)($aid ?? '');
-                                if ($linkId !== '') {
-                                    ?>
-                                    <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($linkId) ?>">Voir détails</a>
-                                    <?php
-                                } else {
-                                    ?>
-                                    <span style="color:#666;">Aucun</span>
-                                    <?php
-                                }
-                            }
-                            ?>
+                            <?php if ($jid !== null): ?>
+                                <?php $token = $tokenMap[$jid] ?? null; ?>
+                                <?php if ($token !== null): ?>
+                                    <a class="btn" href="../../Representation/Details.php?token=<?= urlencode((string)$token) ?>">Voir justificatif</a>
+                                <?php else: ?>
+                                    <a class="btn" href="../../Representation/Details.php?justif_id=<?= urlencode((string)$jid) ?>">Voir justificatif</a>
+                                <?php endif; ?>
+                                <?php if (empty($nomFichier)): ?>
+                                    <span style="color:#888; font-size:0.9em;">(pas de fichier)</span>
+                                <?php endif; ?>
+                            <?php else: ?>
+                                <span style="color:#666;">Aucun</span>
+                            <?php endif; ?>
                         </td>
-                        <?php $statusStr = (string)($absence['status'] ?? ''); ?>
-                        <td class="status <?= htmlspecialchars($statusStr, ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars(translateStatus($statusStr), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
+                        <td class="status <?= htmlspecialchars((string)$statusStr, ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars(translateStatus((string)$statusStr), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
                         </td>
-                        <?php $controle = (!empty($absence['est_controle'])) ? 'Oui' : 'Non'; ?>
-                        <td class="controle <?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?>
-                            <!-- Bouton 'Voir / Traiter' supprimé volontairement -->
-                        </td>
+                        <!-- colonne Actions supprimée -->
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>

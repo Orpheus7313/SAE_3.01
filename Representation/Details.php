@@ -3,6 +3,7 @@ session_start();
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
+require_once __DIR__ . '/utils/token_utils.php';
 
 include_once __DIR__ . '/utils/verify_connexion.php';
 
@@ -10,6 +11,22 @@ $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
 $absencesData = new AbsencesData($pdo);
+
+// If a GET request contains 'id', persist it in session and redirect to same page without the 'id' parameter.
+// This removes the id from the browser address bar while keeping the selected absence in session.
+if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['id'])) {
+    $idFromGet = (int)$_GET['id'];
+    if ($idFromGet > 0) {
+        $_SESSION['current_absence_id'] = $idFromGet;
+        // rebuild query string without 'id'
+        $params = $_GET;
+        unset($params['id']);
+        $qs = http_build_query($params);
+        $redirect = '/Representation/Details.php' . ($qs ? ('?' . $qs) : '');
+        header('Location: ' . $redirect, true, 303);
+        exit();
+    }
+}
 
 $rawId = null;
 $rawJustifId = null;
@@ -23,8 +40,22 @@ if (isset($_GET['id'])) {
     $rawId = $_POST['id_absence'];
 }
 
+// Use session fallback if no id provided
+if (empty($rawId) && isset($_SESSION['current_absence_id']) && (int)$_SESSION['current_absence_id'] > 0) {
+    $rawId = $_SESSION['current_absence_id'];
+}
+
 // Support for justif_id to show a specific justificatif directly
-if (isset($_GET['justif_id'])) {
+if (isset($_GET['token'])) {
+    $token = $_GET['token'];
+    $resolved = validate_justif_token($token);
+    if ($resolved !== false) {
+        $rawJustifId = $resolved;
+    } else {
+        // invalid token: optional fallback to numeric justif_id
+        if (isset($_GET['justif_id'])) $rawJustifId = $_GET['justif_id'];
+    }
+} elseif (isset($_GET['justif_id'])) {
     $rawJustifId = $_GET['justif_id'];
 } elseif (isset($_POST['justif_id'])) {
     $rawJustifId = $_POST['justif_id'];

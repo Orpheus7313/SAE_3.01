@@ -7,6 +7,7 @@ require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/UserData.php';
+require_once __DIR__ . '/utils/token_utils.php';
 // Get database connection
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
@@ -14,119 +15,199 @@ $pdo = $bdd->getConnection();
 include_once __DIR__ . '/utils/verify_connexion.php';
 // Object instantiation
 $absencesData = new AbsencesData($pdo);
-$absences = $absencesData->getAbsencesPend();
 $userData = new UserData($pdo);
-
-$allStudents = $userData->getAllStudents();
-
-//fetch filters from URL
-$filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET['filter_date'] : null;
-$filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== '' ? $_GET['filter_statut'] : null;
-$filterStudent = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? $_GET['filter_student'] : null;
-
-// PHP-side filtering
-if ($filterDate) {
-    $absences = array_filter($absences, function ($a) use ($filterDate) {
-        if (empty($a['date_debut'])) return false;
-        $absenceDate = date('Y-m-d', strtotime($a['date_debut']));
-        return $absenceDate === $filterDate;
-    });
-}
-// filter by status
-if ($filterStatut) {
-    $absences = array_filter($absences, function ($a) use ($filterStatut) {
-        return (string)($a['status'] ?? '') === (string)$filterStatut;
-    });
-}
-//filter by student
-if ($filterStudent) {
-    $absences = array_filter($absences, function ($a) use ($filterStudent) {
-        return (string)($a['id_etudiant'] ?? '') === (string)$filterStudent;
-    });
-}
-
-// --- Attach justificatifs info by delegating grouping to JustificatifData (before pagination) ---
 $justData = new JustificatifData($pdo);
-// collect IDs to check
-$idsToCheckAll = [];
-foreach ($absences as $a) {
-    $id = isset($a['id_absence']) ? (int)$a['id_absence'] : (isset($a['id']) ? (int)$a['id'] : null);
-    if ($id !== null) $idsToCheckAll[] = $id;
-}
 
-$justGroupsAll = [];
-if (!empty($idsToCheckAll)) {
-    $justGroupsAll = $justData->getJustificatifsRangesForAbsences($idsToCheckAll);
-}
+// POST handling: process actions valider/refuser/demander_infos
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && isset($_POST['jid'])) {
+    // only RP can perform actions
+    if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE') {
+        header('HTTP/1.1 403 Forbidden');
+        exit('Forbidden');
+    }
 
-$mapAbsToJustAll = [];
-$groupByJustAll = [];
-foreach ($justGroupsAll as $g) {
-    $jid = (int)$g['id_justificatif'];
-    $aids = array_map('intval', $g['absence_ids']);
-    foreach ($aids as $aid) $mapAbsToJustAll[$aid] = $jid;
-    $groupByJustAll[$jid] = $g;
-}
+    $action = $_POST['action'];
+    $jid = (int)$_POST['jid'];
+    // Map action to etat
+    $map = [
+        'valider' => 'VALIDATE',
+        'refuser' => 'DECLINED',
+        'demander_infos' => 'RETURNED'
+    ];
+    if (!isset($map[$action])) {
+        header('Location: ' . $_SERVER['REQUEST_URI']);
+        exit();
+    }
+    $newEtat = $map[$action];
 
-$displayAll = [];
-$addedJustAll = [];
-foreach ($absences as $a) {
-    $aid = isset($a['id_absence']) ? (int)$a['id_absence'] : (isset($a['id']) ? (int)$a['id'] : null);
-    if ($aid && isset($mapAbsToJustAll[$aid])) {
-        $jid = $mapAbsToJustAll[$aid];
-        if (isset($addedJustAll[$jid])) continue;
-        $g = $groupByJustAll[$jid];
-        $firstAid = $g['absence_ids'][0] ?? $aid;
-        $displayAll[] = [
-            'id_absence' => $firstAid,
-            'id_justificatif' => $jid,
-            'date_debut' => $g['start_dt'] ?? null,
-            'date_fin' => $g['end_dt'] ?? null,
-            'motif' => $a['motif'] ?? null,
-            'commentaire' => $a['commentaire'] ?? null,
-            'nom_fichier' => $g['nom_fichier'] ?? $g['nom'] ?? null,
-            'chemin_fichier' => $g['chemin_fichier'] ?? $g['chemin'] ?? null,
-            'merged' => true,
-            'merged_absences' => $g['absence_ids'] ?? [],
-            'prenom' => $a['prenom'] ?? '',
-            'nom' => $a['nom'] ?? '',
-            'status' => $a['status'] ?? '',
-            'est_controle' => $a['est_controle'] ?? false,
-        ];
-        $addedJustAll[$jid] = true;
-    } else {
-        $displayAll[] = $a;
+    try {
+        // Use model methods and wrap in transaction for atomic update
+        if (!$pdo->inTransaction()) $pdo->beginTransaction();
+
+        $updatedJust = $justData->setEtatJustificatif($jid, $newEtat);
+        $updatedAbsCount = $justData->setEtatAbsencesForJustificatif($jid, $newEtat);
+
+        if ($pdo->inTransaction()) $pdo->commit();
+
+        // After processing, redirect back to the same page to avoid form re-submission
+        header('Location: ' . $_SERVER['PHP_SELF'] . '?success=1');
+        exit();
+
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        // Log and redirect with error
+        error_log('TraiterJustif action error: ' . $e->getMessage());
+        header('Location: ' . $_SERVER['PHP_SELF'] . '?error=1');
+        exit();
     }
 }
 
-// sort aggregated display by date_debut
-usort($displayAll, function($x, $y) {
-    $a = strtotime($x['date_debut'] ?? '');
-    $b = strtotime($y['date_debut'] ?? '');
-    return $a <=> $b;
-});
+// get all students (for filter dropdown)
+$allStudents = $userData->getAllStudents();
 
-$absences = $displayAll;
-
-// build hasJustif map for the view
-$hasJustif = [];
-foreach ($absences as $entry) {
-    $id = $entry['id_absence'] ?? null;
-    if ($id !== null) $hasJustif[(int)$id] = isset($mapAbsToJustAll[(int)$id]);
-}
+// fetch filters from URL (kept for compatibility)
+$filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET['filter_date'] : null;
+$filterStudent = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? (int)$_GET['filter_student'] : null;
 
 // Pagination
 $limits = 10;
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+$page = max(1, $page);
 $offset = ($page - 1) * $limits;
-$totalAbsences = count($absences);
-$totalPages = max(1, ceil($totalAbsences / $limits));
-$page = max(1, min($page, $totalPages));
 
-$absences = array_slice($absences, $offset, $limits);
+// Retrieve justificatifs in PENDING state
+try {
+    // Note: JustificatifData::getJustificatifsByEtat may return duplicates per file; we'll normalize
+    $rawJustifs = $justData->getJustificatifsByEtat('PENDING');
+} catch (Throwable $e) {
+    $rawJustifs = [];
+    $errorMsg = $e->getMessage();
+}
 
+// Normalize unique justificatif ids preserving first entry
+$seen = [];
+$justIds = [];
+foreach ($rawJustifs as $r) {
+    if (is_object($r)) {
+        $jid = method_exists($r, 'getIdJustificatif') ? $r->getIdJustificatif() : ($r->id ?? null);
+    } else {
+        $jid = $r['id_justificatif'] ?? $r['id'] ?? null;
+    }
+    if ($jid !== null && !isset($seen[(int)$jid])) {
+        $seen[(int)$jid] = true;
+        $justIds[] = (int)$jid;
+    }
+}
 
-// function to build page URL with filters
+$justificatifs = [];
+$tokenMap = [];
+foreach ($justIds as $jid) {
+    // generate token
+    $token = generate_justif_token($jid);
+    $tokenMap[$jid] = $token;
+
+    // get absences and course info for this justificatif
+    $absList = $justData->getAbsencesdataForJustificatif($jid);
+
+    // gather student names (unique), absence ids, and min/max dates
+    $absenceIds = [];
+    $students = [];
+    $dates = [];
+    $nomFichier = null;
+    $cheminFichier = null;
+    $motif = null;
+    $commentaire = null;
+
+    foreach ($absList as $a) {
+        $absenceIds[] = (int)($a['id_absence'] ?? 0);
+        if (!empty($a['id_cours'])) $dates[] = $a['date_debut'] ?? null;
+        $prenom = $a['prenom'] ?? $a['prenom_etudiant'] ?? '';
+        $nom = $a['nom'] ?? $a['nom_etudiant'] ?? '';
+        $studId = $a['id_etudiant'] ?? null;
+        $key = ($studId !== null) ? (int)$studId : ($prenom . ' ' . $nom);
+        if (!isset($students[$key])) {
+            $students[$key] = ['id' => $studId, 'prenom' => $prenom, 'nom' => $nom];
+        }
+    }
+
+    // If no students were collected from absences (edge case), try a direct model call
+    if (empty($students)) {
+        $students = [];
+        $stuRows = $justData->getStudentsForJustificatif($jid);
+        foreach ($stuRows as $s) {
+            $students[($s['id'] ?? $s['prenom'] . ' ' . $s['nom'])] = $s;
+        }
+    }
+
+    // Attempt to retrieve justificatif row to get motif/commentaire/nom fichier
+    // Use getJustificatifById if present
+    $justRow = $justData->getJustificatifById((int)$jid);
+    if ($justRow !== null) {
+        if (is_object($justRow)) {
+            // Justificatif object getters
+            if (method_exists($justRow, 'getMotif')) $motif = $justRow->getMotif();
+            if (method_exists($justRow, 'getCommentaire')) $commentaire = $justRow->getCommentaire();
+            if (method_exists($justRow, 'getNomFichier')) $nomFichier = $justRow->getNomFichier();
+            if (method_exists($justRow, 'getCheminFichier')) $cheminFichier = $justRow->getCheminFichier();
+        } elseif (is_array($justRow)) {
+            $motif = $justRow['motif'] ?? null;
+            $commentaire = $justRow['commentaire'] ?? null;
+            $nomFichier = $justRow['nom'] ?? $justRow['nom_fichier'] ?? null;
+            $cheminFichier = $justRow['chemin'] ?? $justRow['chemin_fichier'] ?? null;
+        }
+    }
+
+    // Derive start/end from dates if available
+    $start = null; $end = null;
+    if (!empty($dates)) {
+        $ts = array_filter(array_map(function($d){ return $d ? strtotime($d) : null; }, $dates));
+        if (!empty($ts)) {
+            $start = date('Y-m-d H:i:s', min($ts));
+            $end = date('Y-m-d H:i:s', max($ts));
+        }
+    }
+
+    $justificatifs[] = [
+        'id_justificatif' => $jid,
+        'absence_ids' => array_values(array_unique($absenceIds)),
+        'students' => array_values($students),
+        'date_debut' => $start,
+        'date_fin' => $end,
+        'motif' => $motif,
+        'commentaire' => $commentaire,
+        'nom_fichier' => $nomFichier,
+        'chemin_fichier' => $cheminFichier,
+        'etat' => 'PENDING'
+    ];
+}
+
+// sort by date_debut
+usort($justificatifs, function($a, $b) {
+    $ta = strtotime($a['date_debut'] ?? '');
+    $tb = strtotime($b['date_debut'] ?? '');
+    return $ta <=> $tb;
+});
+
+// Pagination of justificatifs
+$totalJust = count($justificatifs);
+$totalPages = max(1, (int)ceil($totalJust / $limits));
+if ($page > $totalPages) {
+    $page = $totalPages;
+    $offset = ($page - 1) * $limits;
+}
+$displayPage = array_slice($justificatifs, $offset, $limits);
+
+// Provide variables expected by the view: reuse variable names to minimize changes
+$absences = $displayPage; // view expects $absences; now each entry is a justificatif
+
+// build a simple map hasJustif for compatibility (every entry has justificatif)
+$hasJustif = [];
+foreach ($displayPage as $entry) {
+    $aid = $entry['absence_ids'][0] ?? null;
+    if ($aid !== null) $hasJustif[(int)$aid] = true;
+}
+
+// function to build page url
 function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null)
 {
     $params = ['page' => $page];
@@ -135,6 +216,10 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterSt
     if ($filterStudent) $params['filter_student'] = $filterStudent;
     return '?' . http_build_query($params);
 }
-// render the HistoriqueRP view
+
+// export token map for view
+$tokenMap = $tokenMap ?? [];
+
+// render the view (the same view file but we'll adapt it to handle justificatifs entries)
 require __DIR__ . '/../View/php/traiter_justificatifs.php';
 ?>

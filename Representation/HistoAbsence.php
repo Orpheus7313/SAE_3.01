@@ -50,7 +50,6 @@ foreach ($absences as $a) {
 if (!empty($idsToCheck)) {
     $hasJustif = $justData->hasJustificatifsForAbsences($idsToCheck);
 }
-
 // function that generate the pagination URLs with filters
 function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
     $params = ['page' => $page];
