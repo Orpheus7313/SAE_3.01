@@ -1,6 +1,8 @@
 <?php
 include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
 include_once __DIR__ . '/../../Model/Bdd.php';
+require_once __DIR__ . '/../../Representation/logger.php';
+
 
 if ($_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE') {
     die('Accès interdit');
@@ -17,6 +19,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_POST['nom_motif'])) {
         $message = "Erreur lors de l'ajout.";
     }
 }
+logAction($pdo, 'Parametrages','Modification motifs');
+
 ?>
 
 

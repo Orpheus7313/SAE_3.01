@@ -1,5 +1,9 @@
 <?php
 require_once __DIR__ . '/../../Representation/utils/status_utils.php';
+require_once __DIR__ . '/../../Representation/logger.php';
+
+
+logAction($pdo, 'Traitement justificatifs',"Visualisation du justificatif");
 ?>
 
 <!DOCTYPE html>
