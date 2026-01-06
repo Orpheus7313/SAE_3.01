@@ -1,11 +1,73 @@
 <?php
 include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
+$role = $_SESSION['role'] ?? null;
+$prenom = $_SESSION['prenom'] ?? null;
 ?>
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal</title>
+    <link rel="stylesheet" href="/View/css/global.css">
+    <style>
+        .reglement-text ul li {
+            padding: 6px 0;
+        }
+    </style>
+</head>
+<header class="header">
+    <div class="header-wrapper">
+        <!-- lien relatif vers la page d'accueil (depuis View/php) et image depuis le dossier images à la racine -->
+        <a href="accueil.php" class="logo-section">
+            <img src="../../images/UPHF_logo.png" alt="logo UPHF">
+        </a>
+
+        <div class="nav-wrapper">
+            <nav class="nav-tabs">
+                <ul>
+                    <?php if ($role === 'ENSEIGNANT_RESPONSABLE'): ?>
+                        <li><a href="../../../View/php/accueil.php" class="nav-tab">Home</a></li>
+                        <li><a href="../../../Representation/TraiterJustif.php" class="nav-tab">Justification treatments</a></li>
+                        <li><a href="../../../Representation/HistoRP.php" class="nav-tab">History of decisions</a></li>
+                        <li><a href="../../../Representation/EvalStats.php" class="nav-tab">Evaluation statistics</a></li>
+                    <?php endif; ?>
+                    <?php if ($role === 'ETUDIANT'): ?>
+                        <li><a href="../../../View/php/accueil.php" class="nav-tab">Home</a></li>
+                        <li><a href="../../../Representation/depot.php" class="nav-tab">Supporting documentation</a></li>
+                        <!-- lien relatif vers Representation (depuis View/php) -->
+                        <li><a href="../../../Representation/HistoAbsence.php" class="nav-tab">Absence history</a></li>
+                    <?php endif; ?>
+                    <?php if ($role === 'ENSEIGNANT'): ?>
+                        <li><a href="../../../View/php/accueil.php" class="nav-tab">Home</a></li>
+                        <li><a href="../../../Representation/HistoRP.php" class="nav-tab">Absence history</a></li>
+                    <?php endif; ?>
+                    <?php if ($role === 'SECRETAIRE'): ?>
+                        <li><a href="../../../View/php/accueil.php" class="nav-tab">Home</a></li>
+                        <li><a href="../../../View/php/depotSec.php" class="nav-tab">Submitting absences</a></li>
+                    <?php endif; ?>
+                </ul>
+            </nav>
+        </div>
+
+        <div class="user-info">
+            <?php if ($prenom): ?>
+                <span><?= htmlspecialchars($prenom) ?></span>
+            <?php endif; ?>
+
+
+            <!-- action de déconnexion relative depuis View/php -->
+            <form action="../../Representation/logOut.php" method="POST" style="display:inline;">
+
+                <button type="submit" class="btn-secondary_log" value="logout" name="btn">Logout</button>
+            </form>
+        </div>
+    </div>
+</header>
 
 <body>
 <script src="../js/activePage.js"></script>
-
-<?php include_once(__DIR__ . '/components/header.php') ?>
 
 <div class="switch-toggle">
     <span class="lang-label">FR</span>
