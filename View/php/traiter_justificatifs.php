@@ -24,6 +24,7 @@ $page = $page ?? 1;
 $totalPages = $totalPages ?? 1;
 $filterDate = $filterDate ?? null;
 $hasJustif = $hasJustif ?? [];
+$absences = $absences ?? [];
 ?>
 
 <?php include_once(__DIR__ . '/components/header.php') ?>
@@ -99,6 +100,9 @@ $hasJustif = $hasJustif ?? [];
                     $nomComplet = trim($prenom . ' ' . $nom);
                     if ($nomComplet === '') $nomComplet = 'Étudiant inconnu';
                     $aid = $absence['id_absence'] ?? null;
+
+                    // Check if this absence belongs to a justificatif group
+                    $justifId = $absence['id_justificatif'] ?? null; // prefer id over filename
                     $has = false;
                     if (isset($hasJustif) && is_array($hasJustif) && $aid !== null) {
                         $has = !empty($hasJustif[(int)$aid]);
@@ -121,25 +125,30 @@ $hasJustif = $hasJustif ?? [];
                         <td><?= htmlspecialchars((string)$dateDisplay, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string)$motif, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
-                            <?php if ($has || !empty($absence['merged'])): ?>
-                                <?php if (!empty($absence['merged']) && !empty($absence['id_justificatif'])): ?>
-                                    <?php $jid = (string)($absence['id_justificatif'] ?? ''); ?>
-                                    <?php if ($jid !== ''): ?>
-                                        <a class="btn" href="../../Representation/Details.php?justif_id=<?= urlencode($jid) ?>">Voir justificatif</a>
-                                    <?php else: ?>
-                                        <span style="color:#666;">Voir justificatif</span>
-                                    <?php endif; ?>
-                                <?php else: ?>
-                                    <?php $linkId = (string)($aid ?? ''); ?>
-                                    <?php if ($linkId !== ''): ?>
-                                        <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($linkId) ?>">Voir justificatifs</a>
-                                    <?php else: ?>
-                                        <span style="color:#666;">Aucun</span>
-                                    <?php endif; ?>
-                                <?php endif; ?>
-                            <?php else: ?>
-                                <span style="color:#666;">Aucun</span>
-                            <?php endif; ?>
+                            <?php
+                            // Show a button for the justificatif. When a justificatif id exists, link by id (even if no file attached).
+                            if (!empty($justifId)) {
+                                $jid = (string)$justifId;
+                                // Indicate if there's no file but still show the button
+                                $hasFile = !empty($absence['nom_fichier']);
+                                $fileNote = $hasFile ? '' : ' <span style="color:#888; font-size:0.9em;">(pas de fichier)</span>';
+                                ?>
+                                <a class="btn" href="../../Representation/Details.php?justif_id=<?= urlencode($jid) ?>">Voir justificatif</a><?= $fileNote ?>
+                                <?php
+                            } else {
+                                // No justificatif id: still allow viewing the absence details
+                                $linkId = (string)($aid ?? '');
+                                if ($linkId !== '') {
+                                    ?>
+                                    <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($linkId) ?>">Voir détails</a>
+                                    <?php
+                                } else {
+                                    ?>
+                                    <span style="color:#666;">Aucun</span>
+                                    <?php
+                                }
+                            }
+                            ?>
                         </td>
                         <?php $statusStr = (string)($absence['status'] ?? ''); ?>
                         <td class="status <?= htmlspecialchars($statusStr, ENT_QUOTES, 'UTF-8') ?>">
@@ -148,6 +157,7 @@ $hasJustif = $hasJustif ?? [];
                         <?php $controle = (!empty($absence['est_controle'])) ? 'Oui' : 'Non'; ?>
                         <td class="controle <?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?>
+                            <!-- Bouton 'Voir / Traiter' supprimé volontairement -->
                         </td>
                     </tr>
                 <?php endforeach; ?>
