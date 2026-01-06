@@ -89,7 +89,7 @@ $hasJustif = $hasJustif ?? [];
             <tbody>
             <?php if (empty($absences)): ?>
                 <tr>
-                    <td colspan="6" style="text-align:center; padding:1rem;">Aucune absence trouvée.</td>
+                    <td colspan="6" style="text-align:center; padding:1rem;">Aucun justificatif trouvé.</td>
                 </tr>
             <?php else: ?>
                 <?php foreach ($absences as $absence): ?>

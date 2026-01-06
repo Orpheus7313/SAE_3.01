@@ -75,33 +75,31 @@ $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] :
 $page = max(1, $page);
 $offset = ($page - 1) * $limits;
 
-// Retrieve justificatifs in PENDING state
-try {
-    // Note: JustificatifData::getJustificatifsByEtat may return duplicates per file; we'll normalize
-    $rawJustifs = $justData->getJustificatifsByEtat('PENDING');
-} catch (Throwable $e) {
-    $rawJustifs = [];
-    $errorMsg = $e->getMessage();
+// Retrieve justificatifs with filters and pagination using JustificatifData
+// Handle statut: if parameter provided use it (empty string -> ALL), if not provided default to 'PENDING'
+if (array_key_exists('filter_statut', $_GET)) {
+    $filterStatut = $_GET['filter_statut'] !== '' ? $_GET['filter_statut'] : null; // null means ALL
+} else {
+    $filterStatut = 'PENDING'; // default view shows PENDING
 }
 
-// Normalize unique justificatif ids preserving first entry
-$seen = [];
-$justIds = [];
-foreach ($rawJustifs as $r) {
-    if (is_object($r)) {
-        $jid = method_exists($r, 'getIdJustificatif') ? $r->getIdJustificatif() : ($r->id ?? null);
-    } else {
-        $jid = $r['id_justificatif'] ?? $r['id'] ?? null;
-    }
-    if ($jid !== null && !isset($seen[(int)$jid])) {
-        $seen[(int)$jid] = true;
-        $justIds[] = (int)$jid;
-    }
+// Count total matching justificatifs
+$totalJust = $justData->countJustificatifsForResponsableFiltered($filterDate, $filterStatut, $filterStudent);
+$totalPages = max(1, (int)ceil($totalJust / $limits));
+if ($page > $totalPages) {
+    $page = $totalPages;
+    $offset = ($page - 1) * $limits;
 }
+
+// Fetch the page of justificatifs
+$rows = $justData->getJustificatifsForResponsableFiltered($filterDate, $filterStatut, $filterStudent, $limits, $offset);
 
 $justificatifs = [];
 $tokenMap = [];
-foreach ($justIds as $jid) {
+foreach ($rows as $j) {
+    $jid = isset($j['id_justificatif']) ? (int)$j['id_justificatif'] : null;
+    if (!$jid) continue;
+
      // get absences and course info for this justificatif
      $absList = $justData->getAbsencesdataForJustificatif($jid);
 
@@ -109,14 +107,9 @@ foreach ($justIds as $jid) {
     $absenceIds = [];
     $students = [];
     $dates = [];
-    $nomFichier = null;
-    $cheminFichier = null;
-    $motif = null;
-    $commentaire = null;
-
     foreach ($absList as $a) {
         $absenceIds[] = (int)($a['id_absence'] ?? 0);
-        if (!empty($a['id_cours'])) $dates[] = $a['date_debut'] ?? null;
+        if (!empty($a['date_debut'])) $dates[] = $a['date_debut'];
         $prenom = $a['prenom'] ?? $a['prenom_etudiant'] ?? '';
         $nom = $a['nom'] ?? $a['nom_etudiant'] ?? '';
         $studId = $a['id_etudiant'] ?? null;
@@ -135,23 +128,11 @@ foreach ($justIds as $jid) {
         }
     }
 
-    // Attempt to retrieve justificatif row to get motif/commentaire/nom fichier
-    // Use getJustificatifById if present
-    $justRow = $justData->getJustificatifById((int)$jid);
-    if ($justRow !== null) {
-        if (is_object($justRow)) {
-            // Justificatif object getters
-            if (method_exists($justRow, 'getMotif')) $motif = $justRow->getMotif();
-            if (method_exists($justRow, 'getCommentaire')) $commentaire = $justRow->getCommentaire();
-            if (method_exists($justRow, 'getNomFichier')) $nomFichier = $justRow->getNomFichier();
-            if (method_exists($justRow, 'getCheminFichier')) $cheminFichier = $justRow->getCheminFichier();
-        } elseif (is_array($justRow)) {
-            $motif = $justRow['motif'] ?? null;
-            $commentaire = $justRow['commentaire'] ?? null;
-            $nomFichier = $justRow['nom'] ?? $justRow['nom_fichier'] ?? null;
-            $cheminFichier = $justRow['chemin'] ?? $justRow['chemin_fichier'] ?? null;
-        }
-    }
+    // Use the row data for motif/commentaire/nom_fichier if present
+    $motif = $j['motif'] ?? null;
+    $commentaire = $j['commentaire'] ?? null;
+    $nomFichier = $j['nom_fichier'] ?? $j['nom'] ?? null;
+    $cheminFichier = $j['chemin_fichier'] ?? $j['chemin'] ?? null;
 
     // Derive start/end from dates if available
     $start = null; $end = null;
@@ -181,43 +162,29 @@ foreach ($justIds as $jid) {
         'commentaire' => $commentaire,
         'nom_fichier' => $nomFichier,
         'chemin_fichier' => $cheminFichier,
-        'etat' => 'PENDING'
+        'etat' => $j['status'] ?? $filterStatut,
+        'absences_details' => $absList
     ];
 }
 
-// sort by date_debut
-usort($justificatifs, function($a, $b) {
-    $ta = strtotime($a['date_debut'] ?? '');
-    $tb = strtotime($b['date_debut'] ?? '');
-    return $ta <=> $tb;
-});
-
-// Pagination of justificatifs
-$totalJust = count($justificatifs);
-$totalPages = max(1, (int)ceil($totalJust / $limits));
-if ($page > $totalPages) {
-    $page = $totalPages;
-    $offset = ($page - 1) * $limits;
-}
-$displayPage = array_slice($justificatifs, $offset, $limits);
-
-// Provide variables expected by the view: reuse variable names to minimize changes
-$absences = $displayPage; // view expects $absences; now each entry is a justificatif
+// The results are already paginated by the model; provide variables expected by the view
+$absences = $justificatifs; // view expects $absences; now each entry is a justificatif
 
 // build a simple map hasJustif for compatibility (every entry has justificatif)
 $hasJustif = [];
-foreach ($displayPage as $entry) {
+foreach ($justificatifs as $entry) {
     $aid = $entry['absence_ids'][0] ?? null;
     if ($aid !== null) $hasJustif[(int)$aid] = true;
 }
 
 // function to build page url
+// Build pagination URL while preserving filter parameters. Use isset/null checks
 function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null)
 {
     $params = ['page' => $page];
-    if ($filterDate) $params['filter_date'] = $filterDate;
-    if ($filterStatut) $params['filter_statut'] = $filterStatut;
-    if ($filterStudent) $params['filter_student'] = $filterStudent;
+    if ($filterDate !== null) $params['filter_date'] = $filterDate;
+    if ($filterStatut !== null) $params['filter_statut'] = $filterStatut;
+    if ($filterStudent !== null) $params['filter_student'] = $filterStudent;
     return '?' . http_build_query($params);
 }
 

@@ -47,7 +47,7 @@ $absences = $absences ?? [];
             <div class="filter-control" id="status-filter-container">
                 <label for="status-filter">Statut :</label>
                 <select id="status-filter" name="filter_statut">
-                    <option value="">Tous</option>
+                    <option value="" <?= ($filterStatut === null || $filterStatut === '') ? 'selected' : '' ?>>Tous</option>
                     <option value="VALIDATE"  <?= $filterStatut === "VALIDATE" ? "selected" : "" ?>>Justifié</option>
                     <option value="DECLINED"  <?= $filterStatut === "DECLINED" ? "selected" : "" ?>>Refusé</option>
                     <option value="RETURNED" <?= $filterStatut === "RETURNED" ? "selected" : "" ?>>À revoir</option>

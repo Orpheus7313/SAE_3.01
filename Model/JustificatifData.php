@@ -490,40 +490,122 @@ class JustificatifData
         return $students;
     }
 
-    private function linkFichiersToJustificatif($files, $lastId)
+    /**
+     * Récupère les justificatifs filtrés pour l'affichage du responsable pédagogique
+     * avec pagination. Les filtres sont appliqués sur les champs du justificatif
+     * (date_debut, etat) et sur les étudiants liés via les absences.
+     *
+     * @param string|null $filterDate Date au format YYYY-MM-DD appliquée sur j.date_debut
+     * @param string|null $filterStatut Etat du justificatif (ex: 'VALIDATE')
+     * @param int|null $filterStudent Id de l'étudiant
+     * @param int|null $limit
+     * @param int|null $offset
+     * @return array Tableau associatif décrivant chaque justificatif (une ligne par justificatif)
+     */
+    public function getJustificatifsForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null, ?int $limit = null, ?int $offset = null): array
     {
-        // If no files provided or not an array, nothing to do
-        if (empty($files) || !is_array($files)) {
-            return;
+        $sql = "SELECT DISTINCT j.id_justificatif, j.date_debut, j.date_fin, j.motif, j.commentaire, j.etat AS status, f.nom AS nom_fichier, f.chemin AS chemin_fichier, aj.id_absence, u_etu.id_user AS id_etudiant, u_etu.prenom AS prenom, u_etu.nom AS nom_etudiant
+                FROM justificatifs j
+                LEFT JOIN fichiers f ON f.id_justificatif = j.id_justificatif
+                LEFT JOIN abs_justif aj ON aj.id_justificatif = j.id_justificatif
+                LEFT JOIN absences a ON a.id_absence = aj.id_absence
+                LEFT JOIN users u_etu ON a.id_etudiant = u_etu.id_user
+                WHERE 1=1";
+
+        $params = [];
+        if ($filterDate !== null && $filterDate !== '') {
+            $sql .= " AND DATE(j.date_debut) = :filterDate";
+            $params[':filterDate'] = $filterDate;
         }
-        // Normalize file entries
-        $normalized = [];
-        foreach ($files as $file) {
-            $name = $file['stored_name'] ?? ($file['original_name'] ?? null);
-            $path = $file['relative_path'] ?? ($file['path'] ?? null);
-            if ($name === null || $path === null) {
-                // skip malformed entries but log
-                error_log('linkFichiersToJustificatif: skipping malformed file entry: ' . json_encode($file));
-                continue;
-            }
-            $normalized[] = ['name' => $name, 'path' => $path];
+        if ($filterStatut !== null && $filterStatut !== '') {
+            $sql .= " AND j.etat = :filterStatut";
+            $params[':filterStatut'] = $filterStatut;
+        }
+        if ($filterStudent !== null && $filterStudent > 0) {
+            $sql .= " AND a.id_etudiant = :filterStudent";
+            $params[':filterStudent'] = $filterStudent;
         }
 
-        if (empty($normalized)) {
-            return;
+        $sql .= " ORDER BY j.date_debut DESC";
+
+        if ($limit !== null && $offset !== null) {
+            $sql .= " LIMIT :limit OFFSET :offset";
         }
-        $sql = "INSERT INTO fichiers (nom, chemin, id_justificatif) VALUES (:pdf_name, :pdf_path, :id_justificatif)";
+
         $stmt = $this->conn->prepare($sql);
+        foreach ($params as $k => $v) {
+            $stmt->bindValue($k, $v);
+        }
+        if ($limit !== null && $offset !== null) {
+            $stmt->bindValue(':limit', (int)$limit, \PDO::PARAM_INT);
+            $stmt->bindValue(':offset', (int)$offset, \PDO::PARAM_INT);
+        }
 
-        foreach ($normalized as $f) {
-            $stmt->bindValue(':pdf_name', $f['name'], \PDO::PARAM_STR);
-            $stmt->bindValue(':pdf_path', $f['path'], \PDO::PARAM_STR);
-            $stmt->bindValue(':id_justificatif', $lastId, \PDO::PARAM_INT);
+        $stmt->execute();
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
-            if (!$stmt->execute()) {
-                $err = $stmt->errorInfo();
-                throw new \Exception('Erreur liaison fichier justificatif (insert with fk): ' . ($err[2] ?? 'inconnue'));
+        // dédupliquer par id_justificatif (nous voulons une entrée par justificatif)
+        $map = [];
+        foreach ($rows as $r) {
+            $jid = (int)($r['id_justificatif'] ?? 0);
+            if ($jid <= 0) continue;
+            if (!isset($map[$jid])) {
+                $map[$jid] = [
+                    'id_justificatif' => $jid,
+                    'date_debut' => $r['date_debut'] ?? null,
+                    'date_fin' => $r['date_fin'] ?? null,
+                    'motif' => $r['motif'] ?? null,
+                    'commentaire' => $r['commentaire'] ?? null,
+                    'nom_fichier' => $r['nom_fichier'] ?? $r['nom'] ?? null,
+                    'chemin_fichier' => $r['chemin_fichier'] ?? $r['chemin'] ?? null,
+                    'status' => $r['status'] ?? null,
+                    'id_etudiant' => isset($r['id_etudiant']) ? (int)$r['id_etudiant'] : null,
+                    'prenom' => $r['prenom'] ?? '',
+                    'nom' => $r['nom_etudiant'] ?? ''
+                ];
             }
         }
+
+        return array_values($map);
     }
+
+    /**
+     * Compte le nombre distinct de justificatifs pour le responsable avec filtres.
+     *
+     * @param string|null $filterDate
+     * @param string|null $filterStatut
+     * @param int|null $filterStudent
+     * @return int
+     */
+    public function countJustificatifsForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null): int
+    {
+        $sql = "SELECT COUNT(DISTINCT j.id_justificatif) AS cnt
+                FROM justificatifs j
+                LEFT JOIN abs_justif aj ON aj.id_justificatif = j.id_justificatif
+                LEFT JOIN absences a ON a.id_absence = aj.id_absence
+                WHERE 1=1";
+
+        $params = [];
+        if ($filterDate !== null && $filterDate !== '') {
+            $sql .= " AND DATE(j.date_debut) = :filterDate";
+            $params[':filterDate'] = $filterDate;
+        }
+        if ($filterStatut !== null && $filterStatut !== '') {
+            $sql .= " AND j.etat = :filterStatut";
+            $params[':filterStatut'] = $filterStatut;
+        }
+        if ($filterStudent !== null && $filterStudent > 0) {
+            $sql .= " AND a.id_etudiant = :filterStudent";
+            $params[':filterStudent'] = $filterStudent;
+        }
+
+        $stmt = $this->conn->prepare($sql);
+        foreach ($params as $k => $v) {
+            $stmt->bindValue($k, $v);
+        }
+        $stmt->execute();
+        $res = $stmt->fetch(\PDO::FETCH_ASSOC);
+        return isset($res['cnt']) ? (int)$res['cnt'] : 0;
+    }
+
 }
