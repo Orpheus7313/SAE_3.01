@@ -9,8 +9,12 @@ $page = $page ?? 1;
 $totalPages = $totalPages ?? 1;
 $absences = $absences ?? [];
 $hasJustif = $hasJustif ?? [];
+$unjustifiedCount = $unjustifiedCount ?? 0;
+$pointsLost = $pointsLost ?? 0.0;
 
-logAction($pdo, 'Historique Eleve ', 'Visualisation de historique des absences de');
+if (isset($pdo) && $pdo instanceof PDO) {
+    logAction($pdo, 'Historique Eleve ', 'Visualisation de historique des absences de');
+}
 ?>
 
 <!DOCTYPE html>
@@ -28,6 +32,21 @@ logAction($pdo, 'Historique Eleve ', 'Visualisation de historique des absences d
 
 <main class="main-content">
     <h1 class="page-title">Historique d'absence</h1>
+
+    <div class="student-stats" style="margin:0.5rem 0 1rem 0; padding:0.75rem; background:#f8f9fa; border:1px solid #e6e6e6; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
+        <div class="student-stats-left">
+            <strong>Absences injustifiées :</strong>
+            <span style="margin-left:0.5rem; font-weight:600;"><?= (int)$unjustifiedCount ?></span>
+            <span style="margin-left:1rem; color:#6c757d;">perte de points à partir de 5 absences</span>
+            <?php if ($unjustifiedCount > 4): ?>
+                <span style="margin-left:0.5rem; color:#b02a37;">: <strong><?= number_format((float)$pointsLost, 1, ',', '') ?></strong></span>
+            <?php endif; ?>
+        </div>
+        <div class="student-stats-right" style="text-align:right;">
+            <span style="color:#6c757d; font-size:0.95rem;">Points perdus</span>
+            <div style="font-weight:700; color:#b02a37; font-size:1.1rem;"><?= number_format((float)$pointsLost, 1, ',', '') ?></div>
+        </div>
+    </div>
 
     <form method="get" class="controls" style="display:flex; gap:1rem; flex-wrap:wrap;">
         <div class="filter-control">
