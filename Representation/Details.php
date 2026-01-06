@@ -90,6 +90,21 @@ if ($justifId !== null && $justifId > 0) {
         if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') {
             $absenceDetails = $absencesData->getAbsenceDetailsById($idAbsence);
         }
+
+        // Pour l'affichage "Cours manqué" côté étudiant, on récupère les cours liés au justificatif.
+        // Hypothèse métier: une absence a un seul justificatif (sinon on prend le premier).
+        if (!empty($justificatifs)) {
+            $first = $justificatifs[0];
+            $firstJid = null;
+            if (is_object($first) && method_exists($first, 'getIdJustificatif')) {
+                $firstJid = (int)$first->getIdJustificatif();
+            } elseif (is_array($first)) {
+                $firstJid = (int)($first['id_justificatif'] ?? $first['id'] ?? 0);
+            }
+            if ($firstJid && $firstJid > 0) {
+                $linkedAbsences = $justData->getAbsencesdataForJustificatif($firstJid);
+            }
+        }
     }
 }
 

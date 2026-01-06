@@ -102,12 +102,8 @@ foreach ($rawJustifs as $r) {
 $justificatifs = [];
 $tokenMap = [];
 foreach ($justIds as $jid) {
-    // generate token
-    $token = generate_justif_token($jid);
-    $tokenMap[$jid] = $token;
-
-    // get absences and course info for this justificatif
-    $absList = $justData->getAbsencesdataForJustificatif($jid);
+     // get absences and course info for this justificatif
+     $absList = $justData->getAbsencesdataForJustificatif($jid);
 
     // gather student names (unique), absence ids, and min/max dates
     $absenceIds = [];
@@ -166,6 +162,14 @@ foreach ($justIds as $jid) {
             $end = date('Y-m-d H:i:s', max($ts));
         }
     }
+
+    // Si aucun fichier n'est lié, on n'affiche pas ce justificatif
+    if (empty($nomFichier) && empty($cheminFichier)) {
+        continue;
+    }
+
+    // Générer le token uniquement pour les justificatifs affichés
+    $tokenMap[$jid] = generate_justif_token($jid);
 
     $justificatifs[] = [
         'id_justificatif' => $jid,
