@@ -123,7 +123,11 @@ $absences = $absences ?? [];
                         <td>
                             <?php $token = ($jid !== null) ? ($tokenMap[$jid] ?? null) : null; ?>
                             <?php if ($token !== null): ?>
-                                <a class="btn" href="../../Representation/Details.php?token=<?= urlencode((string)$token) ?>">Voir justificatif</a>
+                                <form method="GET" action="../../Representation/Details.php" style="display:inline; margin:0;">
+                                    <input type="hidden" name="token" value="<?= htmlspecialchars((string)$token, ENT_QUOTES, 'UTF-8') ?>">
+                                    <input type="hidden" name="origin" value="traiter">
+                                    <button type="submit" class="btn">Voir justificatif</button>
+                                </form>
                             <?php else: ?>
                                 <span style="color:#888; font-size:0.9em;">(pas de fichier)</span>
                             <?php endif; ?>

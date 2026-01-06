@@ -116,10 +116,19 @@ if (($idAbsence <= 0) && empty($justificatifs)) {
     exit();
 }
 
+// Determine where to return after viewing details: allow an 'origin' parameter from the link/form
+$origin = null;
+if (isset($_GET['origin'])) $origin = $_GET['origin'];
+if (isset($_POST['origin'])) $origin = $_POST['origin'];
 
 $target = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE')
     ? '/Representation/HistoRP.php'
     : '/Representation/HistoAbsence.php';
+
+// If the caller told us it came from the traiter page, return there instead
+if ($origin === 'traiter' && isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') {
+    $target = '/Representation/TraiterJustif.php';
+}
 
 require( __DIR__ . '/../View/php/justificatif_details.php');
 
