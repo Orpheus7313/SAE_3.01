@@ -208,8 +208,8 @@ class JustificatifData
                 u_etu.nom as nom,
                 u_etu.prenom as prenom,
                 matieres.nom as nom_matiere,
-                cours.cours_type as type,
-                est_controle,
+                cours.type as type,
+                est_controle,x
                 u_profs.nom as prof
         FROM justificatifs
         JOIN abs_justif USING (id_justificatif)
@@ -364,7 +364,7 @@ class JustificatifData
      */
     public function getAbsencesdataForJustificatif(int $idJustificatif): array
     {
-        $sql = "SELECT a.id_absence, c.id_cours, c.date_debut, c.date_fin, m.nom AS nom_matiere, c.cours_type, c.est_controle,
+        $sql = "SELECT a.id_absence, c.id_cours, c.date_debut, c.date_fin, m.nom AS nom_matiere, c.type, c.est_controle,
                        u.nom AS enseignant_nom, u.prenom AS enseignant_prenom
                 FROM abs_justif aj
                 JOIN absences a ON aj.id_absence = a.id_absence
@@ -386,7 +386,7 @@ class JustificatifData
                 'date_debut' => $r['date_debut'] ?? null,
                 'date_fin' => $r['date_fin'] ?? null,
                 'nom_matiere' => $r['nom_matiere'] ?? null,
-                'cours_type' => $r['cours_type'] ?? null,
+                'type' => $r['type'] ?? null,
                 'est_controle' => isset($r['est_controle']) ? (bool)$r['est_controle'] : false,
                 'enseignant_nom' => $r['enseignant_nom'] ?? null,
                 'enseignant_prenom' => $r['enseignant_prenom'] ?? null,
