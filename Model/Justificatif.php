@@ -48,8 +48,8 @@ class Justificatif
         string $motif,
         string $commentaire,
         ?string $nomFichier = null,
-        ?string $cheminFichier = null
-        , ?string $etat = null
+        ?string $cheminFichier = null,
+        ?string $etat = null
     )
     {
         $this->idJustificatif = $idJustificatif;

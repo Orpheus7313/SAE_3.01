@@ -6,7 +6,7 @@ require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/Mail.php';
 // check if user is logged in
-include_once __DIR__ . '/../View/php/utils/verify_connexion.php';
+include_once __DIR__ . '/../Representation/utils/verify_connexion.php';
 //get database connection
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
