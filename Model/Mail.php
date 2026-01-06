@@ -166,7 +166,8 @@ class Mail {
 
         // Récupérer justificatif data
         $justData = new JustificatifData($this->pdo);
-        $justificatif = $justData->getJustificatifsByAbsence($idAbsence) ?? [];
+//        $justificatif = $justData->getJustificatifsByAbsence($idAbsence) ?? [];
+        $justificatif = $justData->getJustificatifsByAbsence($idAbsence)?? [];
 
         // We receive the first element
         if (is_array($justificatif)) {
@@ -181,10 +182,10 @@ class Mail {
 
         $nom = $details['nom_etudiant'] ?? $details['nom'] ?? '';
         $prenom = $details['prenom'] ?? $details['prenom_etudiant'] ?? '';
-        $motif = $justificatif['motif'] ?? '';
-        $date_debut = $justificatif['date_debut'] ?? '';
-        $date_fin = $justificatif['date_fin'] ?? '';
-        $commentaire = $justificatif['commentaire'] ?? '';
+        $motif      = $justificatif->getMotif() ?? '';
+        $date_debut = $justificatif->getDateDebut() ?? '';
+        $date_fin   = $justificatif->getDateFin() ?? '';
+        $commentaire = $justificatif->getCommentaire() ?? '';
 
         $html = $this->templateRecapitulatif(
             $nom, $prenom, $motif, $date_debut, $date_fin, $commentaire
@@ -193,7 +194,7 @@ class Mail {
         $logoPath = __DIR__ . '/../images/UPHF_logo.png';
 
         $this
-            ->to($details['email'] ?? 'erin.cousin@uphf.fr')
+            ->to($details['email'] ?? 'erincousin77@yahoo.fr')
             ->subject("Recapitulatif de votre justificatif")
             ->body($html);
 
@@ -262,7 +263,7 @@ class Mail {
         $logoPath = __DIR__ . '/../images/UPHF_logo.png';
 
         $mail = (new Mail())
-            ->to($details['email'] ?? 'erin.cousin@uphf.fr')
+            ->to($details['email'] ?? 'erincousin77@yahoo.fr')
             ->subject("Demande d'informations complémentaires pour votre justificatif")
             ->body($html);
 
@@ -349,7 +350,7 @@ class Mail {
         $logoPath = __DIR__ . '/../images/UPHF_logo.png';
 
         $mail = (new Mail())
-            ->to($details['email'] ?? 'erin.cousin@uphf.fr')
+            ->to($details['email'] ?? 'erincousin77@yahoo.fr')
             ->subject("Contrôle lors de votre absence")
             ->body($html);
 
