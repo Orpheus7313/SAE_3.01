@@ -19,7 +19,7 @@ include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
     <main class="main-content">
         <h1 class="page-title">Déposer les fichiers de VT</h1>
 
-        <form method="POST" action="/Representation/upload_vt.php" enctype="multipart/form-data">
+        <form id="uploadForm" method="POST" action="/Representation/upload_vt.php" enctype="multipart/form-data">
 
         <div class="file-upload-sec">
             <input type="file" id="file-upload-sec" name="file-upload-sec[]" style="display:none;" accept=".csv" multiple>
@@ -29,10 +29,24 @@ include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
         </div>
 
         <button type="submit" class="btn-primary">Envoyer les fichiers</button>
-
         </form>
     </main>
 
+<!--    Pop-up de notification-->
+    <div id="flash-popup" style="
+    display:none;
+    position: fixed;
+    top: 20px;
+    right : 20px;
+    background: #4CAF50;
+    color: white;
+    padding: 15px 25px;
+    border-radius: 5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    z-index: 1000;
+    "></div>
+
     <script src="../js/DataTransfer.js"></script>
+    <script src="../js/popupVT.js"></script>
 
 </body>

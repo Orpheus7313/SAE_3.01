@@ -446,53 +446,27 @@ try {
 
     // send confirmation mail to user(with PHPMailer)
     try {
-        // fetch user info from base (name, firstname, email)
-        $stmt = $pdo->prepare('SELECT nom, prenom, email FROM users WHERE id_user = :id');
-        $stmt->execute(['id' => $userId]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+        $absencesData = new AbsencesData($pdo);
+        $idAbsence   = $_POST['id_absence'] ?? null;
+        $startTs     = $_POST['date_debut'] ?? null;
+        $endTs       = $_POST['date_fin'] ?? null;
+        $motif       = $_POST['motif'] ?? '';
+        $commentaire = $_POST['commentaire'] ?? '';
 
-        if ($user) {
-            $nom = $user['nom'] ?? '';
-            $prenom = $user['prenom'] ?? '';
-            $email = $user['email'] ?? null;
-            //prepare email HTML content avoiding $this-> (procedural context)
-            $html = '<html><meta charset="UTF-8"><head><title>Justificatif d\'absence</title></head><body>' .
-                '<h3>Voici un récapitulatif de votre justificatif d\'absence :</h3>' .
-                '<span> <strong> Nom : </strong> ' . htmlspecialchars($nom) . ' </span><br>' .
-                '<span> <strong> Prénom : </strong> ' . htmlspecialchars($prenom) . ' </span><br>' .
-                '<span> <strong> Date de début : </strong> ' . htmlspecialchars($startTimestamp) . ' </span><br>' .
-                '<span> <strong> Date de fin : </strong> ' . htmlspecialchars($endTimestamp) . ' </span><br>' .
-                '<span> <strong> Motif : </strong> ' . htmlspecialchars($motif) . ' </span><br>' .
-                '<span> <strong> Commentaire : </strong> ' . htmlspecialchars($commentaire) . ' </span><br>' .
-                '<hr><div style="text-align:center;color:#888;margin-top:20px;">' .
-                '<span>Université Polytechnique Hauts-de-France</span><br>' .
-                '<span>Cet e-mail a été généré automatiquement par l\'Université Polytechnique Hauts-de-France.</span>' .
-                '</div></body></html>';
-            //path to logo (from Representation, images is at root)
-            $logoPath = realpath(__DIR__ . '/../images/UPHF_logo.png');
-            //prepare Mail object and send only if we have an email
-            if ($email !== null && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $mailObj = new Mail($pdo);
-                $mailObj->to($email)->subject("Enregistrement de l'absence confirmée")->body($html);
-                if ($logoPath && file_exists($logoPath)) {
-                    $mailObj->attachImage($logoPath, 'uphf_logo');
-                }
-                //error_log("Envoi du mail à $email");
-                $sent = $mailObj->send();
-                if ($sent) {
-                    error_log("Mail justificatif envoyé à $email");
-                } else {
-                    error_log("Erreur lors de l'envoi du mail au $email");
-                }
-            } else {
+        $insertedId = $data->insertJustificatif($idAbsence, $startTs, $endTs, $motif, $commentaire);
+        $absences->linkJustificatifToMultipleAbsences($insertedId, $idsBetween);
 
-                error_log('Aucun email valide trouvé pour l\'utilisateur id=' . $userId);
-            }
+
+        $mail = new Mail($pdo);
+        $sent = $mail->envoyerRecapitulatif($insertedId);
+
+        if ($sent) {
+            error_log("Mail justificatif envoyé pour l'absence $absenceId");
         } else {
-            error_log('Utilisateur introuvable pour id=' . $userId . '. Pas d\'envoi de mail.');
+            error_log("Échec de l'envoi du mail pour l'absence $absenceId");
         }
     } catch (Exception $e) {
-        error_log("Erreur envoi mail justificatif: " . $e->getMessage());
+        error_log("Erreur lors de l'envoi des mails justificatifs : " . $e->getMessage());
     }
 
     if ($enableServerDebug) {
@@ -536,7 +510,7 @@ try {
     // if we reach here, send a regular escaped notification (no evaluations list was available)
     notifyAndRedirect($notifMsg, 'success', '../View/php/depot.php', 8000, false);
     exit;
-} catch (Exception $e) {
+    } catch (Exception $e) {
     //rollback DB only if we started the transaction
 
     if (isset($pdo) && isset($startedTx) && $startedTx && $pdo->inTransaction()) {
