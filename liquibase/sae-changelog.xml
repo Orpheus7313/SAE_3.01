@@ -147,6 +147,11 @@
                 referencedTableName="cours"
                 referencedColumnNames="id_cours"
                 constraintName="fk_absence_cours"/>
+
+        <addUniqueConstraint
+                tableName="absences"
+                columnNames="id_etudiant,id_cours"
+                constraintName="unique_absence_per_student_course"/>
     </changeSet>
 
     <!-- ================================================= -->
@@ -209,6 +214,9 @@
             <column name="id" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
+            <column name="id_justificatif" type="INT">
+                <constraints nullable="false"/>
+            </column>
             <column name="nom" type="VARCHAR(200)">
                 <constraints nullable="false" unique="true"/>
             </column>
@@ -216,6 +224,13 @@
                 <constraints nullable="false" unique="true"/>
             </column>
         </createTable>
+
+        <addForeignKeyConstraint
+                baseTableName="fichiers"
+                baseColumnNames="id_justificatif"
+                referencedTableName="justificatifs"
+                referencedColumnNames="id_justificatif"
+                constraintName="fk_fichiers_justificatif"/>
     </changeSet>
 
 </databaseChangeLog>
