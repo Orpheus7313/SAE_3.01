@@ -1,5 +1,8 @@
 <?php
 include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
+require_once __DIR__ . '/../../Representation/logger.php';
+
+logAction($pdo, 'Depot secretaire ','Depot CSV secretaire');
 ?>
     <!DOCTYPE html>
     <html lang="fr">

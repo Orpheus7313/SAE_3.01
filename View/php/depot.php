@@ -1,8 +1,13 @@
-<?php require_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
+<?php
+require_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
+require_once __DIR__ . '/../../Representation/logger.php';
+
 // Retrieving previous values ​​(after error) if present
 $oldInput = $_SESSION['old_input'] ?? null;
 if ($oldInput) {
 }
+
+logAction($pdo, 'Depot de justificatifs', );
 ?>
 
 <!DOCTYPE html>

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../Representation/utils/status_utils.php';
+require_once __DIR__ . '/../../Representation/logger.php';
 
 // Default values for isolated inclusion
 $filterDate = $filterDate ?? null;
@@ -8,6 +9,8 @@ $page = $page ?? 1;
 $totalPages = $totalPages ?? 1;
 $absences = $absences ?? [];
 $hasJustif = $hasJustif ?? [];
+
+logAction($pdo, 'Historique Eleve ', 'Visualisation de historique des absences de');
 ?>
 
 <!DOCTYPE html>
