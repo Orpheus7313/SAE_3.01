@@ -6,36 +6,42 @@
         http://www.liquibase.org/xml/ns/dbchangelog
         http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <changeSet id="0" author="mateu/artem">
+    <!-- ================================================= -->
+    <!-- PostgreSQL ENUM TYPES -->
+    <!-- ================================================= -->
+
+    <changeSet id="types-role-user" author="artem">
         <preConditions onFail="MARK_RAN">
             <dbms type="postgresql"/>
         </preConditions>
-
-        <!-- ========================= -->
-        <!-- Type: role_user -->
-        <!-- ========================= -->
         <sql>
             CREATE TYPE role_user AS ENUM ('ETUDIANT', 'ENSEIGNANT', 'ENSEIGNANT_RESPONSABLE', 'SECRETAIRE');
         </sql>
+    </changeSet>
 
-        <!-- ========================= -->
-        <!-- Type: state -->
-        <!-- ========================= -->
+    <changeSet id="types-state" author="artem">
+        <preConditions onFail="MARK_RAN">
+            <dbms type="postgresql"/>
+        </preConditions>
         <sql>
             CREATE TYPE state AS ENUM ('VALIDATE', 'PENDING', 'DECLINED', 'RETURNED');
         </sql>
+    </changeSet>
 
-        <!-- ========================= -->
-        <!-- Type: cours_type -->
-        <!-- ========================= -->
+    <changeSet id="types-cours-type" author="artem">
+        <preConditions onFail="MARK_RAN">
+            <dbms type="postgresql"/>
+        </preConditions>
         <sql>
             CREATE TYPE cours_type AS ENUM ('TP', 'TD', 'CM', 'BEN', 'DS');
         </sql>
+    </changeSet>
 
+    <!-- ================================================= -->
+    <!-- USERS -->
+    <!-- ================================================= -->
 
-        <!-- ========================= -->
-        <!-- Table: users -->
-        <!-- ========================= -->
+    <changeSet id="table-users" author="artem">
         <createTable tableName="users">
             <column name="id_user" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
@@ -52,18 +58,26 @@
                 <constraints nullable="false"/>
             </column>
             <column name="email" type="TEXT">
-                <constraints nullable="false" unique="true"/>
+                <constraints nullable="true"/>
             </column>
         </createTable>
-        <addCheckConstraint
-                tableName="users"
-                constraintName="chk_users_email_format"
-                checkCondition="email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'"
-        />
+    </changeSet>
 
-        <!-- ========================= -->
-        <!-- Table: matieres -->
-        <!-- ========================= -->
+    <changeSet id="users-check-email" author="artem">
+        <sql>
+            ALTER TABLE users
+            ADD CONSTRAINT chk_users_email_format
+            CHECK (
+            email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
+            );
+        </sql>
+    </changeSet>
+
+    <!-- ================================================= -->
+    <!-- MATIERES -->
+    <!-- ================================================= -->
+
+    <changeSet id="table-matieres" author="artem">
         <createTable tableName="matieres">
             <column name="id_matiere" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
@@ -72,10 +86,13 @@
                 <constraints nullable="false" unique="true"/>
             </column>
         </createTable>
+    </changeSet>
 
-        <!-- ========================= -->
-        <!-- Table: cours -->
-        <!-- ========================= -->
+    <!-- ================================================= -->
+    <!-- COURS -->
+    <!-- ================================================= -->
+
+    <changeSet id="table-cours" author="artem">
         <createTable tableName="cours">
             <column name="id_cours" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
@@ -87,22 +104,27 @@
             <column name="id_matiere" type="INT"/>
             <column name="id_enseignant" type="INT"/>
         </createTable>
+
         <addForeignKeyConstraint
                 baseTableName="cours"
                 baseColumnNames="id_matiere"
                 referencedTableName="matieres"
                 referencedColumnNames="id_matiere"
                 constraintName="fk_cours_matiere"/>
+
         <addForeignKeyConstraint
                 baseTableName="cours"
                 baseColumnNames="id_enseignant"
                 referencedTableName="users"
                 referencedColumnNames="id_user"
                 constraintName="fk_cours_enseignant"/>
+    </changeSet>
 
-        <!-- ========================= -->
-        <!-- Table: absences -->
-        <!-- ========================= -->
+    <!-- ================================================= -->
+    <!-- ABSENCES -->
+    <!-- ================================================= -->
+
+    <changeSet id="table-absences" author="artem">
         <createTable tableName="absences">
             <column name="id_absence" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
@@ -111,22 +133,27 @@
             <column name="id_cours" type="INT"/>
             <column name="etat" type="state" defaultValue="PENDING"/>
         </createTable>
+
         <addForeignKeyConstraint
                 baseTableName="absences"
                 baseColumnNames="id_etudiant"
                 referencedTableName="users"
                 referencedColumnNames="id_user"
                 constraintName="fk_absence_user"/>
+
         <addForeignKeyConstraint
                 baseTableName="absences"
                 baseColumnNames="id_cours"
                 referencedTableName="cours"
                 referencedColumnNames="id_cours"
                 constraintName="fk_absence_cours"/>
+    </changeSet>
 
-        <!-- ========================= -->
-        <!-- Table: justificatifs -->
-        <!-- ========================= -->
+    <!-- ================================================= -->
+    <!-- JUSTIFICATIFS -->
+    <!-- ================================================= -->
+
+    <changeSet id="table-justificatifs" author="artem">
         <createTable tableName="justificatifs">
             <column name="id_justificatif" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
@@ -137,10 +164,13 @@
             <column name="commentaire" type="TEXT"/>
             <column name="etat" type="state" defaultValue="PENDING"/>
         </createTable>
+    </changeSet>
 
-        <!-- ========================= -->
-        <!-- Table: abs_justif -->
-        <!-- ========================= -->
+    <!-- ================================================= -->
+    <!-- ABS_JUSTIF -->
+    <!-- ================================================= -->
+
+    <changeSet id="table-abs-justif" author="artem">
         <createTable tableName="abs_justif">
             <column name="id_justificatif" type="INT">
                 <constraints nullable="false"/>
@@ -149,28 +179,34 @@
                 <constraints nullable="false"/>
             </column>
         </createTable>
+
         <addPrimaryKey
                 tableName="abs_justif"
                 columnNames="id_justificatif,id_absence"
                 constraintName="pk_abs_justif"/>
+
         <addForeignKeyConstraint
                 baseTableName="abs_justif"
                 baseColumnNames="id_justificatif"
                 referencedTableName="justificatifs"
                 referencedColumnNames="id_justificatif"
                 constraintName="fk_absjustif_justificatif"/>
+
         <addForeignKeyConstraint
                 baseTableName="abs_justif"
                 baseColumnNames="id_absence"
                 referencedTableName="absences"
                 referencedColumnNames="id_absence"
                 constraintName="fk_absjustif_absence"/>
+    </changeSet>
 
-        <!-- ========================= -->
-        <!-- Table: fichiers -->
-        <!-- ========================= -->
+    <!-- ================================================= -->
+    <!-- FICHIERS -->
+    <!-- ================================================= -->
+
+    <changeSet id="table-fichiers" author="artem">
         <createTable tableName="fichiers">
-            <column name="id" type ="SERIAL">
+            <column name="id" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="nom" type="VARCHAR(200)">
@@ -180,9 +216,6 @@
                 <constraints nullable="false" unique="true"/>
             </column>
         </createTable>
-        <rollback>
-            <sql>DROP TYPE IF EXISTS role_user;</sql>
-            <sql>DROP TYPE IF EXISTS state</sql>
-        </rollback>
     </changeSet>
+
 </databaseChangeLog>

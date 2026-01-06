@@ -94,7 +94,7 @@ class AbsencesData
     public function getAbsencesByStudentIdDetailed(int $studentId): array
     {
         $results = [];
-        $sql = "SELECT id_absence, etat AS statut, matieres.nom as matiere, date_debut, date_fin, users.nom AS enseignant, est_controle AS controle, cours.cours_type
+        $sql = "SELECT id_absence, etat AS statut, matieres.nom as matiere, date_debut, date_fin, users.nom AS enseignant, est_controle AS controle, cours.type
                 FROM absences
                 JOIN cours USING (id_cours)
                 JOIN matieres USING (id_matiere)
@@ -116,7 +116,7 @@ class AbsencesData
                 $result['date_fin'],
                 $result['enseignant'],
                 $result['controle'],
-                $result['cours_type']
+                $result['type']
             );
         }
         return $absenceDetailed;
@@ -609,7 +609,7 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
             c.id_cours,
             c.date_debut,
             c.date_fin,
-            c.cours_type AS type_cours,
+            c.type AS type,
             c.est_controle AS controle,
             m.nom AS nom_matiere
         FROM absences abs

@@ -195,7 +195,7 @@ class Bdd
     {
         $date_debut = $this->getTimestampDebut($date, $heure);
         $date_fin = $this->getTimestampFin($date, $heure, $duree);
-        $sql = "INSERT INTO cours (date_debut, date_fin, est_controle, id_matiere, id_enseignant, cours_type) VALUES (:date_debut, :date_fin, :est_controle, :id_matiere, :id_enseignant, :cours_type)";
+        $sql = "INSERT INTO cours (date_debut, date_fin, est_controle, id_matiere, id_enseignant, type) VALUES (:date_debut, :date_fin, :est_controle, :id_matiere, :id_enseignant, :cours_type)";
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':date_debut', $date_debut);
         $stmt->bindParam(':date_fin', $date_fin);
@@ -305,6 +305,7 @@ class Bdd
 
     public function getVTdata($csvFile)
     {
+        set_time_limit(0);
         $users = $this->selectINEUser();
         $enseignants = $this->selectIdNomProfs();
         $matieres = $this->selectIdMatiere();
