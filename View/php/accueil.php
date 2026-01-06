@@ -7,6 +7,88 @@ include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
 
 <?php include_once(__DIR__ . '/components/header.php') ?>
 
+<div class="switch-toggle">
+    <span class="lang-label">FR</span>
+    <label class="switch">
+        <input type="checkbox" id="langueSwitch">
+        <span class="slider round"></span>
+    </label>
+    <span id="lang-label">EN</span>
+</div>
+
+<style>
+    .switch-toggle{
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 10px;
+        font-weight: bold;
+        font-size: 14px;
+    }
+    .switch{
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 24px;
+        margin-right: 10px;
+    }
+    .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+    .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius : 24px;
+    }
+    .slider:before {
+        position: absolute;
+        content: "";
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .4s;
+        border-radius : 50%;
+    }
+    input:checked + .slider {
+        background-color: #2196F3;
+    }
+    input:checked + .slider:before {
+        transform: translateX(26px);
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const langueSwitch = document.getElementById('langueSwitch');
+        if (!langueSwitch) return;
+
+        // Détection de la langue
+        const currentURL = window.location.pathname;
+        if(currentURL.includes('accueil_en.php')){
+            langueSwitch.checked = true; // English site
+        } else {
+            langueSwitch.checked = false; // French site
+        }
+
+        langueSwitch.addEventListener('change', () => {
+            if(langueSwitch.checked){
+                // Switch to English version
+                window.location.href = '/View/php/accueil_en.php';
+            } else {
+                // Switch to French version
+                window.location.href = '/View/php/accueil.php';
+            }
+        })
+    });
+</script>
+
 <main class="main-content">
     <h1 class="welcome-title">Bienvenue <?php echo htmlspecialchars($_SESSION['prenom'] ?? '') ?> sur votre page d'accueil</h1>
     <section class="reglement-section">
@@ -17,11 +99,6 @@ include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
                 La présence des étudiants à toutes les formes d’activités mentionnées à l’emploi du temps est
                 obligatoire, y compris les enseignements optionnels auxquels les étudiants se sont inscrits, sauf
                 dérogation accordée par les instances de l’UPHF (Plan Accompagnement de l’Etudiant en situation de Handicap, sportif de haut-niveau…).
-                <!--                Les étudiants inscrits à l’université s’engagent à être assidus à tous les enseignements.-->
-<!--                Toute absence doit être justifiée dès le retour de l’étudiant par la présentation, auprès du secrétariat-->
-<!--                pédagogique, d’un document justificatif écrit.-->
-<!--                Passé le délai de 5 jours ouvrés après le retour, aucune justification ne peut être acceptée et-->
-<!--                l’absence sera considérée de fait, comme non justifiée.-->
             </p>
 
             <p>
