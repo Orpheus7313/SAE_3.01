@@ -17,15 +17,12 @@ require_once __DIR__ . '/components/header.php';
             <p>Aucune évaluation trouvée pour la période sélectionnée.</p>
         <?php else: ?>
             <table class="table">
-                <thead><tr><th>Matière</th><th>Nombre d'évaluations</th><th>Actions</th></tr></thead>
+                <thead><tr><th>Matière</th><th>Nombre d'évaluations</th></tr></thead>
                 <tbody>
                 <?php foreach ($countsByMatiere as $id_m => $data): ?>
                     <tr>
                         <td><?= htmlspecialchars($data['matiere']) ?></td>
                         <td><?= (int)$data['count'] ?></td>
-                        <td>
-                            <a href="/Representation/EvalStats.php?start=<?= urlencode($start ?? '') ?>&end=<?= urlencode($end ?? '') ?>&matiere=<?= $id_m ?>" class="btn-secondary">Voir cours</a>
-                        </td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -43,15 +40,12 @@ require_once __DIR__ . '/components/header.php';
         <section>
             <h3>Cours évalués pour la matière sélectionnée</h3>
             <table class="table">
-                <thead><tr><th>Date début</th><th>Date fin</th><th>Actions</th></tr></thead>
+                <thead><tr><th>Date début</th><th>Date fin</th></tr></thead>
                 <tbody>
                 <?php foreach ($evalCours as $c): ?>
                     <tr>
                         <td><?= htmlspecialchars($c['date_debut']) ?></td>
                         <td><?= htmlspecialchars($c['date_fin']) ?></td>
-                        <td>
-                            <a href="/Representation/EvalStudents.php?id_cours=<?= (int)$c['id_cours'] ?>" class="btn-primary">Liste absents</a>
-                        </td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
@@ -62,4 +56,3 @@ require_once __DIR__ . '/components/header.php';
 </div>
 
 <?php require __DIR__ . '/components/footer.php';
-

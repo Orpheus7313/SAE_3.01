@@ -2,7 +2,9 @@
 require_once __DIR__ . '/../../Representation/utils/status_utils.php';
 require_once __DIR__ . '/../../Representation/logger.php';
 
-logAction($pdo, 'Historique Responsable','Visualisation de lhistorique côté responsable');
+if (isset($pdo) && $pdo instanceof PDO) {
+    logAction($pdo, 'Historique Responsable','Visualisation de lhistorique côté responsable');
+}
 ?>
 
 <!DOCTYPE html>

@@ -434,8 +434,21 @@ class JustificatifData
      */
     public function setEtatJustificatif(int $idJustificatif, string $etat): bool
     {
-        $stmt = $this->conn->prepare('UPDATE justificatifs SET etat = :etat WHERE id_justificatif = :jid');
-        return $stmt->execute([':etat' => $etat, ':jid' => $idJustificatif]);
+        // First, check current state to avoid overriding final states
+        $stmt = $this->conn->prepare('SELECT etat FROM justificatifs WHERE id_justificatif = :jid');
+        $stmt->execute([':jid' => $idJustificatif]);
+        $current = $stmt->fetch(\PDO::FETCH_ASSOC);
+        $currentEtat = $current['etat'] ?? null;
+        if ($currentEtat !== null) {
+            $c = strtoupper((string)$currentEtat);
+            if (in_array($c, ['VALIDATE', 'DECLINED'], true)) {
+                // Do not change final states
+                return false;
+            }
+        }
+
+        $stmt2 = $this->conn->prepare('UPDATE justificatifs SET etat = :etat WHERE id_justificatif = :jid');
+        return $stmt2->execute([':etat' => $etat, ':jid' => $idJustificatif]);
     }
 
     /**
@@ -517,7 +530,10 @@ class JustificatifData
             $sql .= " AND DATE(j.date_debut) = :filterDate";
             $params[':filterDate'] = $filterDate;
         }
-        if ($filterStatut !== null && $filterStatut !== '') {
+        // Support 'NO_PENDING' special value to exclude pending justificatifs
+        if ($filterStatut === 'NO_PENDING') {
+            $sql .= " AND (j.etat IS NULL OR j.etat != 'PENDING')";
+        } elseif ($filterStatut !== null && $filterStatut !== '') {
             $sql .= " AND j.etat = :filterStatut";
             $params[':filterStatut'] = $filterStatut;
         }
@@ -590,7 +606,10 @@ class JustificatifData
             $sql .= " AND DATE(j.date_debut) = :filterDate";
             $params[':filterDate'] = $filterDate;
         }
-        if ($filterStatut !== null && $filterStatut !== '') {
+        // Support for special marker 'NO_PENDING' which means: exclude PENDING
+        if ($filterStatut === 'NO_PENDING') {
+            $sql .= " AND (j.etat IS NULL OR j.etat != 'PENDING')";
+        } elseif ($filterStatut !== null && $filterStatut !== '') {
             $sql .= " AND j.etat = :filterStatut";
             $params[':filterStatut'] = $filterStatut;
         }

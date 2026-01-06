@@ -40,6 +40,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && isset($_
     }
     $newEtat = $map[$action];
 
+    // helper to detect final states
+    $isFinalEtat = function (?string $etat): bool {
+        $e = strtoupper((string)($etat ?? ''));
+        return in_array($e, ['VALIDATE', 'DECLINED'], true);
+    };
+
+    // load justificatif and check current state
+    $justObj = $justData->getJustificatifById($jid);
+    if ($justObj !== null && $isFinalEtat($justObj->getEtat())) {
+        // already final: refuse to change
+        $_SESSION['flash_message'] = 'Impossible d\'effectuer cette action : le justificatif est déjà ' . translateStatus($justObj->getEtat());
+        header('Location: ' . $_SERVER['PHP_SELF']);
+        exit();
+    }
+
     try {
         // Use model methods and wrap in transaction for atomic update
         if (!$pdo->inTransaction()) $pdo->beginTransaction();
@@ -76,12 +91,8 @@ $page = max(1, $page);
 $offset = ($page - 1) * $limits;
 
 // Retrieve justificatifs with filters and pagination using JustificatifData
-// Handle statut: if parameter provided use it (empty string -> ALL), if not provided default to 'PENDING'
-if (array_key_exists('filter_statut', $_GET)) {
-    $filterStatut = $_GET['filter_statut'] !== '' ? $_GET['filter_statut'] : null; // null means ALL
-} else {
-    $filterStatut = 'PENDING'; // default view shows PENDING
-}
+// Handle statut: removed default 'PENDING' - we no longer filter by statut server-side
+$filterStatut = null;
 
 // Count total matching justificatifs
 $totalJust = $justData->countJustificatifsForResponsableFiltered($filterDate, $filterStatut, $filterStudent);

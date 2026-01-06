@@ -2,8 +2,10 @@
 require_once __DIR__ . '/../../Representation/utils/status_utils.php';
 require_once __DIR__ . '/../../Representation/logger.php';
 
-
-logAction($pdo, 'Traitement justificatifs',"Visualisation du justificatif");
+// Appel de log protégé : certains contextes incluent cette vue sans définir $pdo
+if (isset($pdo) && $pdo instanceof PDO) {
+    logAction($pdo, 'Traitement justificatifs', "Visualisation du justificatif");
+}
 ?>
 
 <!DOCTYPE html>
@@ -43,16 +45,7 @@ $absences = $absences ?? [];
                 <label for="date-filter">Date :</label>
                 <input type="date" id="date-filter" name="filter_date" value="<?= htmlspecialchars($filterDate ?? '') ?>">
             </div>
-            <!--Filter each absence status -->
-            <div class="filter-control" id="status-filter-container">
-                <label for="status-filter">Statut :</label>
-                <select id="status-filter" name="filter_statut">
-                    <option value="" <?= ($filterStatut === null || $filterStatut === '') ? 'selected' : '' ?>>Tous</option>
-                    <option value="VALIDATE"  <?= $filterStatut === "VALIDATE" ? "selected" : "" ?>>Justifié</option>
-                    <option value="DECLINED"  <?= $filterStatut === "DECLINED" ? "selected" : "" ?>>Refusé</option>
-                    <option value="RETURNED" <?= $filterStatut === "RETURNED" ? "selected" : "" ?>>À revoir</option>
-                </select>
-            </div>
+
             <input type="hidden" name="page" value="1">
             <!--Filter for each students in database -->
             <div class="filter-control" id="student-filter-container">
@@ -84,14 +77,12 @@ $absences = $absences ?? [];
                 <th>Date début/fin</th>
                 <th>Motif</th>
                 <th>Justificatif</th>
-                <th>Statut</th>
-                <!-- colonne Actions supprimée -->
             </tr>
             </thead>
             <tbody>
             <?php if (empty($absences)): ?>
                 <tr>
-                    <td colspan="5" style="text-align:center; padding:1rem;">Aucun justificatif trouvé.</td>
+                    <td colspan="4" style="text-align:center; padding:1rem;">Aucun justificatif trouvé.</td>
                 </tr>
             <?php else: ?>
                 <?php foreach ($absences as $justif): ?>
@@ -137,9 +128,7 @@ $absences = $absences ?? [];
                                 <span style="color:#888; font-size:0.9em;">(pas de fichier)</span>
                             <?php endif; ?>
                         </td>
-                        <td class="status <?= htmlspecialchars((string)$statusStr, ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars(translateStatus((string)$statusStr), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
-                        </td>
+                        <!-- colonne Statut supprimée -->
                         <!-- colonne Actions supprimée -->
                     </tr>
                 <?php endforeach; ?>

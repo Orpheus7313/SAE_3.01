@@ -31,7 +31,7 @@ require (__DIR__ . '/../../../Representation/utils/verify_connexion.php');
                         <li><a href="../../../View/php/accueil.php" class="nav-tab">Accueil</a></li>
                         <li><a href="../../../Representation/TraiterJustif.php" class="nav-tab">Traitements justificatifs</a></li>
                         <li><a href="../../../Representation/HistoRP.php" class="nav-tab">Historique de décisions</a></li>
-                        <li><a href="../../../Representation/EvalStats.php" class="nav-tab">Statistiques évaluations</a></li>
+                        <li><a href="../../../Representation/EvalStats.php" class="nav-tab">Rattrapages</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'ETUDIANT'): ?>
                         <li><a href="../../../View/php/accueil.php" class="nav-tab">Accueil</a></li>

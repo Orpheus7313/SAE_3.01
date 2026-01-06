@@ -30,6 +30,11 @@ $filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET
 $filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== '' ? $_GET['filter_statut'] : null;
 $filterStudent = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? (int)$_GET['filter_student'] : null;
 
+// En Historique de décisions, n'afficher *par défaut* pas les justificatifs en attente.
+if ($filterStatut === null) {
+    $filterStatut = 'NO_PENDING';
+}
+
 // Use justificatif-focused methods
 $justData = new JustificatifData($pdo);
 
@@ -117,7 +122,8 @@ foreach ($absences as $i => $entry) {
 function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null) {
     $params = ['page' => $page];
     if ($filterDate) $params['filter_date'] = $filterDate;
-    if ($filterStatut) $params['filter_statut'] = $filterStatut;
+    // Do not expose the internal 'NO_PENDING' marker in querystring; it's a server-side behavior
+    if ($filterStatut && $filterStatut !== 'NO_PENDING') $params['filter_statut'] = $filterStatut;
     if ($filterStudent) $params['filter_student'] = $filterStudent;
     return '?' . http_build_query($params);
 }

@@ -26,6 +26,23 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE')
     exit();
 }
 
+// If a specific justificatif is targeted, ensure it's not final
+$justData = new JustificatifData($pdo);
+$postedJustifId = isset($_POST['justif_id']) ? (int)$_POST['justif_id'] : null;
+function isFinalEtat(?string $etat): bool {
+    $e = strtoupper((string)($etat ?? ''));
+    return in_array($e, ['VALIDATE', 'DECLINED'], true);
+}
+if ($postedJustifId) {
+    $justObj = $justData->getJustificatifById($postedJustifId);
+    if ($justObj !== null && isFinalEtat($justObj->getEtat())) {
+        $_SESSION['flash_message'] = "Impossible de demander des informations : le justificatif est déjà " . translateStatus($justObj->getEtat());
+        $_SESSION['current_absence_id'] = $idAbsence;
+        header('Location: /Representation/Details.php');
+        exit();
+    }
+}
+
 // update absence status to RETURNED
 $ok = $absencesData->setAbsenceStatus($idAbsence, 'RETURNED');
 
@@ -34,16 +51,28 @@ $MailInfoSupp = new Mail($pdo);
 $success = $MailInfoSupp->envoyerDemandeInfos($idAbsence, $commentaire);
 
 // Update justificatif state(s)
-$justData = new JustificatifData($pdo);
 $postedJustifId = isset($_POST['justif_id']) ? (int)$_POST['justif_id'] : null;
 if ($postedJustifId) {
-    $justData->setEtatJustificatif($postedJustifId, 'RETURNED');
+    $okJust = $justData->setEtatJustificatif($postedJustifId, 'RETURNED');
+    if (!$okJust) {
+        $_SESSION['flash_message'] = "Impossible de demander des informations : le justificatif ciblé est déjà finalisé ou n\'a pas pu être modifié.";
+        $_SESSION['current_absence_id'] = $idAbsence;
+        header('Location: /Representation/Details.php');
+        exit();
+    }
 } else {
-    // update all justificatifs linked to this absence
+    // update all justificatifs linked to this absence, but skip finals
     $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
     foreach ($justificatifs as $jj) {
         $jid = $jj->getIdJustificatif();
-        $justData->setEtatJustificatif($jid, 'RETURNED');
+        if (isFinalEtat($jj->getEtat())) continue;
+        $okJust = $justData->setEtatJustificatif($jid, 'RETURNED');
+        if (!$okJust) {
+            $_SESSION['flash_message'] = "Impossible de demander des informations : un justificatif lié est déjà finalisé ou n\'a pas pu être modifié.";
+            $_SESSION['current_absence_id'] = $idAbsence;
+            header('Location: /Representation/Details.php');
+            exit();
+        }
     }
 }
 
