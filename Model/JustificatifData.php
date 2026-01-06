@@ -209,7 +209,7 @@ class JustificatifData
                 u_etu.prenom as prenom,
                 matieres.nom as nom_matiere,
                 cours.type as type,
-                est_controle,x
+                est_controle,
                 u_profs.nom as prof
         FROM justificatifs
         JOIN abs_justif USING (id_justificatif)
