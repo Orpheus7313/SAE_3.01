@@ -453,7 +453,7 @@ try {
         $motif       = $_POST['motif'] ?? '';
         $commentaire = $_POST['commentaire'] ?? '';
 
-        $insertedId = $data->insertJustificatif($idAbsence, $startTs, $endTs, $motif, $commentaire);
+        $insertedId = $data->insertJustificatif($idAbsence, $startTs, $endTs, $motif, $commentaire, $movedFiles);
         $absences->linkJustificatifToMultipleAbsences($insertedId, $idsBetween);
 
 

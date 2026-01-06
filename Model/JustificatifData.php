@@ -198,7 +198,7 @@ class JustificatifData
     public function getJustificatifsPENDINGByStudentIdDetailed(int $studentId): array
     {
         $results = [];
-        $sql = "SELECT id_justificatif,
+        $sql = "SELECT justificatifs.id_justificatif,
                 id_absence,
                 cours.date_debut as db,
                 cours.date_fin as df,
