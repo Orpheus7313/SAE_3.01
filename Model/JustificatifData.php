@@ -710,4 +710,40 @@ class JustificatifData
         return array_map('intval', $rows ?: []);
     }
 
+    private function linkFichiersToJustificatif($files, $lastId)
+    {
+        // If no files provided or not an array, nothing to do
+        if (empty($files) || !is_array($files)) {
+            return;
+        }
+        // Normalize file entries
+        $normalized = [];
+        foreach ($files as $file) {
+            $name = $file['stored_name'] ?? ($file['original_name'] ?? null);
+            $path = $file['relative_path'] ?? ($file['path'] ?? null);
+            if ($name === null || $path === null) {
+                // skip malformed entries but log
+                error_log('linkFichiersToJustificatif: skipping malformed file entry: ' . json_encode($file));
+                continue;
+            }
+            $normalized[] = ['name' => $name, 'path' => $path];
+        }
+
+        if (empty($normalized)) {
+            return;
+        }
+        $sql = "INSERT INTO fichiers (nom, chemin, id_justificatif) VALUES (:pdf_name, :pdf_path, :id_justificatif)";
+        $stmt = $this->conn->prepare($sql);
+
+        foreach ($normalized as $f) {
+            $stmt->bindValue(':pdf_name', $f['name'], \PDO::PARAM_STR);
+            $stmt->bindValue(':pdf_path', $f['path'], \PDO::PARAM_STR);
+            $stmt->bindValue(':id_justificatif', $lastId, \PDO::PARAM_INT);
+
+            if (!$stmt->execute()) {
+                $err = $stmt->errorInfo();
+                throw new \Exception('Erreur liaison fichier justificatif (insert with fk): ' . ($err[2] ?? 'inconnue'));
+            }
+        }
+    }
 }
