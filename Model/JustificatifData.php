@@ -515,7 +515,7 @@ class JustificatifData
      * @param int|null $offset
      * @return array Tableau associatif décrivant chaque justificatif (une ligne par justificatif)
      */
-    public function getJustificatifsForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null, ?int $limit = null, ?int $offset = null): array
+    public function getJustificatifsForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null, ?int $limit = null, ?int $offset = null, bool $requireFile = false): array
     {
         $sql = "SELECT DISTINCT j.id_justificatif, j.date_debut, j.date_fin, j.motif, j.commentaire, j.etat AS status, f.nom AS nom_fichier, f.chemin AS chemin_fichier, aj.id_absence, u_etu.id_user AS id_etudiant, u_etu.prenom AS prenom, u_etu.nom AS nom_etudiant
                 FROM justificatifs j
@@ -540,6 +540,11 @@ class JustificatifData
         if ($filterStudent !== null && $filterStudent > 0) {
             $sql .= " AND a.id_etudiant = :filterStudent";
             $params[':filterStudent'] = $filterStudent;
+        }
+
+        // If caller requests only justificatifs with files, add condition on fichiers
+        if ($requireFile) {
+            $sql .= " AND (f.chemin IS NOT NULL OR f.nom IS NOT NULL)";
         }
 
         $sql .= " ORDER BY j.date_debut DESC";
@@ -593,12 +598,13 @@ class JustificatifData
      * @param int|null $filterStudent
      * @return int
      */
-    public function countJustificatifsForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null): int
+    public function countJustificatifsForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null, bool $requireFile = false): int
     {
         $sql = "SELECT COUNT(DISTINCT j.id_justificatif) AS cnt
                 FROM justificatifs j
                 LEFT JOIN abs_justif aj ON aj.id_justificatif = j.id_justificatif
                 LEFT JOIN absences a ON a.id_absence = aj.id_absence
+                LEFT JOIN fichiers f ON f.id_justificatif = j.id_justificatif
                 WHERE 1=1";
 
         $params = [];
@@ -618,6 +624,10 @@ class JustificatifData
             $params[':filterStudent'] = $filterStudent;
         }
 
+        if ($requireFile) {
+            $sql .= " AND (f.chemin IS NOT NULL OR f.nom IS NOT NULL)";
+        }
+
         $stmt = $this->conn->prepare($sql);
         foreach ($params as $k => $v) {
             $stmt->bindValue($k, $v);
@@ -625,6 +635,65 @@ class JustificatifData
         $stmt->execute();
         $res = $stmt->fetch(\PDO::FETCH_ASSOC);
         return isset($res['cnt']) ? (int)$res['cnt'] : 0;
+    }
+
+    /**
+     * Récupère uniquement les ids distincts des justificatifs correspondant aux filtres
+     * (optionnellement uniquement ceux ayant un fichier), en supportant LIMIT/OFFSET
+     * — utile pour une pagination efficace sans récupérer toutes les colonnes.
+     *
+     * @param string|null $filterDate Date au format YYYY-MM-DD appliquée sur j.date_debut
+     * @param string|null $filterStatut Etat du justificatif (ex: 'VALIDATE')
+     * @param int|null $filterStudent Id de l'étudiant
+     * @param int|null $limit
+     * @param int|null $offset
+     * @param bool $requireFile Si vrai, ne récupérer que les justificatifs ayant un fichier lié
+     * @return int[] Tableau d'identifiants de justificatifs
+     */
+    public function getJustificatifIdsForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null, ?int $limit = null, ?int $offset = null, bool $requireFile = false): array
+    {
+        $sql = "SELECT DISTINCT j.id_justificatif AS id_justificatif
+                FROM justificatifs j
+                LEFT JOIN fichiers f ON f.id_justificatif = j.id_justificatif
+                LEFT JOIN abs_justif aj ON aj.id_justificatif = j.id_justificatif
+                LEFT JOIN absences a ON a.id_absence = aj.id_absence
+                WHERE 1=1";
+
+        $params = [];
+        if ($filterDate !== null && $filterDate !== '') {
+            $sql .= " AND DATE(j.date_debut) = :filterDate";
+            $params[':filterDate'] = $filterDate;
+        }
+        if ($filterStatut === 'NO_PENDING') {
+            $sql .= " AND (j.etat IS NULL OR j.etat != 'PENDING')";
+        } elseif ($filterStatut !== null && $filterStatut !== '') {
+            $sql .= " AND j.etat = :filterStatut";
+            $params[':filterStatut'] = $filterStatut;
+        }
+        if ($filterStudent !== null && $filterStudent > 0) {
+            $sql .= " AND a.id_etudiant = :filterStudent";
+            $params[':filterStudent'] = $filterStudent;
+        }
+        if ($requireFile) {
+            $sql .= " AND (f.chemin IS NOT NULL OR f.nom IS NOT NULL)";
+        }
+
+        $sql .= " ORDER BY j.date_debut DESC";
+        if ($limit !== null && $offset !== null) {
+            $sql .= " LIMIT :limit OFFSET :offset";
+        }
+
+        $stmt = $this->conn->prepare($sql);
+        foreach ($params as $k => $v) {
+            $stmt->bindValue($k, $v);
+        }
+        if ($limit !== null && $offset !== null) {
+            $stmt->bindValue(':limit', (int)$limit, \PDO::PARAM_INT);
+            $stmt->bindValue(':offset', (int)$offset, \PDO::PARAM_INT);
+        }
+        $stmt->execute();
+        $rows = $stmt->fetchAll(\PDO::FETCH_COLUMN, 0);
+        return array_map('intval', $rows ?: []);
     }
 
 }

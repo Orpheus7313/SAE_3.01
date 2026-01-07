@@ -82,6 +82,7 @@ $allStudents = $userData->getAllStudents();
 
 // fetch filters from URL (kept for compatibility)
 $filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET['filter_date'] : null;
+$filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== '' ? $_GET['filter_statut'] : null;
 $filterStudent = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? (int)$_GET['filter_student'] : null;
 
 // Pagination
@@ -90,20 +91,14 @@ $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] :
 $page = max(1, $page);
 $offset = ($page - 1) * $limits;
 
-// Retrieve justificatifs with filters and pagination using JustificatifData
-// Handle statut: removed default 'PENDING' - we no longer filter by statut server-side
-$filterStatut = null;
-
-// Count total matching justificatifs
-$totalJust = $justData->countJustificatifsForResponsableFiltered($filterDate, $filterStatut, $filterStudent);
+// Efficiently count valid justificatifs (those with files) to compute total pages
+$totalJust = $justData->countJustificatifsForResponsableFiltered($filterDate, $filterStatut, $filterStudent, true);
 $totalPages = max(1, (int)ceil($totalJust / $limits));
-if ($page > $totalPages) {
-    $page = $totalPages;
-    $offset = ($page - 1) * $limits;
-}
+if ($page > $totalPages) $page = $totalPages;
+$offset = ($page - 1) * $limits;
 
-// Fetch the page of justificatifs
-$rows = $justData->getJustificatifsForResponsableFiltered($filterDate, $filterStatut, $filterStudent, $limits, $offset);
+// Retrieve only the page of justificatifs that have files (avoid phantom entries and avoid fetching everything)
+$rows = $justData->getJustificatifsForResponsableFiltered($filterDate, $filterStatut, $filterStudent, $limits, $offset, true);
 
 $justificatifs = [];
 $tokenMap = [];
@@ -111,8 +106,8 @@ foreach ($rows as $j) {
     $jid = isset($j['id_justificatif']) ? (int)$j['id_justificatif'] : null;
     if (!$jid) continue;
 
-     // get absences and course info for this justificatif
-     $absList = $justData->getAbsencesdataForJustificatif($jid);
+    // get absences and course info for this justificatif (limited to page items -> OK)
+    $absList = $justData->getAbsencesdataForJustificatif($jid);
 
     // gather student names (unique), absence ids, and min/max dates
     $absenceIds = [];
@@ -130,15 +125,6 @@ foreach ($rows as $j) {
         }
     }
 
-    // If no students were collected from absences (edge case), try a direct model call
-    if (empty($students)) {
-        $students = [];
-        $stuRows = $justData->getStudentsForJustificatif($jid);
-        foreach ($stuRows as $s) {
-            $students[($s['id'] ?? $s['prenom'] . ' ' . $s['nom'])] = $s;
-        }
-    }
-
     // Use the row data for motif/commentaire/nom_fichier if present
     $motif = $j['motif'] ?? null;
     $commentaire = $j['commentaire'] ?? null;
@@ -153,11 +139,6 @@ foreach ($rows as $j) {
             $start = date('Y-m-d H:i:s', min($ts));
             $end = date('Y-m-d H:i:s', max($ts));
         }
-    }
-
-    // Si aucun fichier n'est lié, on n'affiche pas ce justificatif
-    if (empty($nomFichier) && empty($cheminFichier)) {
-        continue;
     }
 
     // Générer le token uniquement pour les justificatifs affichés
@@ -178,7 +159,7 @@ foreach ($rows as $j) {
     ];
 }
 
-// The results are already paginated by the model; provide variables expected by the view
+// Provide variables expected by the view: reuse variable names to minimize changes
 $absences = $justificatifs; // view expects $absences; now each entry is a justificatif
 
 // build a simple map hasJustif for compatibility (every entry has justificatif)
@@ -186,10 +167,10 @@ $hasJustif = [];
 foreach ($justificatifs as $entry) {
     $aid = $entry['absence_ids'][0] ?? null;
     if ($aid !== null) $hasJustif[(int)$aid] = true;
+
 }
 
 // function to build page url
-// Build pagination URL while preserving filter parameters. Use isset/null checks
 function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null)
 {
     $params = ['page' => $page];
