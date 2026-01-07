@@ -39,10 +39,12 @@ class JustificatifData
      */
     public function getJustificatifById(int $id): ?Justificatif
     {
-        $stmt = $this->conn->prepare("SELECT * FROM justificatifs as j
-          JOIN abs_justif using (id_justificatif)
-        JOIN fichiers as f on f.id_justificatif = j.id_justificatif
-         WHERE j.id_justificatif = :id");
+        // Utiliser LEFT JOIN pour récupérer le justificatif même si aucun fichier n'est lié
+        $stmt = $this->conn->prepare("SELECT j.*, aj.id_absence AS id_absence, f.nom AS nom_fichier, f.chemin AS chemin_fichier
+          FROM justificatifs as j
+          LEFT JOIN abs_justif aj USING (id_justificatif)
+          LEFT JOIN fichiers f ON f.id_justificatif = j.id_justificatif
+         WHERE j.id_justificatif = :id LIMIT 1");
         $stmt->execute([':id' => $id]);
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
 
@@ -50,15 +52,27 @@ class JustificatifData
             return null;
         }
 
+        // Normaliser les valeurs pour correspondre aux types attendus par le constructeur
+        $idJustif = isset($result['id_justificatif']) ? (int)$result['id_justificatif'] : 0;
+        $idAbsence = isset($result['id_absence']) ? (int)$result['id_absence'] : 0;
+        $dateDebut = $result['date_debut'] ?? '';
+        $dateFin = $result['date_fin'] ?? '';
+        $motif = $result['motif'] ?? '';
+        $commentaire = $result['commentaire'] ?? '';
+        $nomFichier = $result['nom_fichier'] ?? $result['nom'] ?? null;
+        $cheminFichier = $result['chemin_fichier'] ?? $result['chemin'] ?? null;
+        $etat = $result['etat'] ?? null;
+
         return new Justificatif(
-            $result['id_justificatif'],
-            $result['id_absence'],
-            $result['date_debut'],
-            $result['date_fin'],
-            $result['motif'],
-            $result['commentaire'],
-            $result['nom'],
-            $result['chemin']
+            $idJustif,
+            $idAbsence,
+            $dateDebut,
+            $dateFin,
+            $motif,
+            $commentaire,
+            $nomFichier,
+            $cheminFichier,
+            $etat
         );
     }
 
