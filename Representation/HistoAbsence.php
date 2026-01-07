@@ -21,13 +21,18 @@ $allAbsencesFull = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 // retrieve absences for the logged-in student (will be filtered/paginated below)
 $absences = $allAbsencesFull;
 
-// compute unjustified count on the full set
-$idsAll = [];
+// build map id_absence => date_debut (string) for grouping en demi-journées
+$idDateMap = [];
 foreach ($allAbsencesFull as $a) {
     $id = is_object($a) ? ($a->id ?? $a->getId()) : ($a['id_absence'] ?? null);
-    if ($id !== null) $idsAll[] = (int)$id;
+    $date = is_object($a) ? ($a->date_debut ?? '') : ($a['date_debut'] ?? '');
+    if ($id !== null) $idDateMap[(int)$id] = $date;
 }
-$unjustifiedCount = 0;
+
+// compute unjustified count on the full set (will be regrouped by demi-journée)
+$idsAll = array_keys($idDateMap);
+$rawUnjustifiedAbsences = 0; // nombre d'enregistrements d'absence injustifiée (avant regroupement)
+$unjustifiedCount = 0; // nombre de demi-journées injustifiées (après regroupement)
 if (!empty($idsAll)) {
     // fetch justificatif states grouped by absence in a single query
     $placeholders = implode(',', array_fill(0, count($idsAll), '?'));
@@ -45,28 +50,57 @@ if (!empty($idsAll)) {
         $etatMap[$aid][] = $etat;
     }
 
+    // Build a set of demi-journée keys for unjustified absences
+    $halfDayKeys = [];
     foreach ($idsAll as $aid) {
-        // if no justificatif linked -> unjustified
-        if (empty($etatMap[(int)$aid] ?? [])) {
-            $unjustifiedCount++;
-            continue;
-        }
-        // If all linked justificatifs are PENDING, consider unjustified
-        $etats = $etatMap[(int)$aid];
-        $allPending = true;
-        foreach ($etats as $e) {
-            if ($e !== null && strtoupper((string)$e) !== 'PENDING') {
-                $allPending = false;
-                break;
+        $hasJustifForThis = !empty($etatMap[(int)$aid] ?? []);
+        // determine if unjustified: no justificatif OR all linked justificatifs are PENDING
+        $isUnjustified = false;
+        if (!$hasJustifForThis) {
+            $isUnjustified = true;
+        } else {
+            $etats = $etatMap[(int)$aid];
+            $allPending = true;
+            foreach ($etats as $e) {
+                if ($e !== null && strtoupper((string)$e) !== 'PENDING') {
+                    $allPending = false;
+                    break;
+                }
             }
+            if ($allPending) $isUnjustified = true;
         }
-        if ($allPending) $unjustifiedCount++;
+
+        if ($isUnjustified) {
+            $rawUnjustifiedAbsences++;
+            // compute half-day key from date_debut
+            $rawDate = $idDateMap[(int)$aid] ?? '';
+            $key = null;
+            if (!empty($rawDate)) {
+                $ts = strtotime($rawDate);
+                if ($ts !== false) {
+                    $dateOnly = date('Y-m-d', $ts);
+                    $hour = (int)date('H', $ts);
+                    $part = ($hour < 12) ? 'AM' : 'PM';
+                    $key = $dateOnly . '-' . $part;
+                }
+            }
+            // fallback: use absence id as unique key if no date available
+            if ($key === null) $key = 'aid-' . (int)$aid;
+
+            $halfDayKeys[$key] = true; // set-style
+        }
     }
+
+    // number of demi-journées injustifiées
+    $unjustifiedCount = count($halfDayKeys);
 }
-// points lost: 0.1 per unjustified absence starting from the 5th
+
+// === Nouvelle logique : comptage en demi-journées ===
+// Ici $unjustifiedCount représente déjà le nombre de demi-journées injustifiées.
+// points lost: 0.1 per demi-journée unjustified starting from the threshold (en demi-journées)
 $pointsLost = 0.0;
-if ($unjustifiedCount > 4) {
-    // nouvelle règle : au 5e on perd 0,5, puis +0,1 par absence supplémentaire => équivalent à 0,1 * nb_abs
+$thresholdHalfDays = 5.0; // seuil en demi-journées
+if ($unjustifiedCount > $thresholdHalfDays) {
     $pointsLost = ((float)$unjustifiedCount) * 0.1;
 }
 
