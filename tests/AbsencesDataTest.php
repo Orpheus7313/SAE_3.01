@@ -69,23 +69,28 @@ final class AbsencesDataTest extends TestCase
     private function announceSuccess(string $testName): void
     {
         $time = date('H:i:s');
-        echo "✔ Test réussi — {$testName} ({$time})\n";
+        echo "Test réussi — {$testName} ({$time})\n";
     }
 
     public function testGetStudentIdByAbsenceId(): void
     {
-        $stmt = $this->pdo->prepare('SELECT id_absence FROM absences LIMIT 1');
+        // Récupérer plusieurs id_absence pour tester plusieurs cas
+        $stmt = $this->pdo->prepare('SELECT id_absence FROM absences LIMIT 15');
         $stmt->execute();
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        if (!$row) {
+        if (empty($rows)) {
             $this->markTestSkipped('Aucune absence trouvée dans la base ; test SKIPPED.');
         }
 
-        $idAbs = (int)$row['id_absence'];
+        foreach ($rows as $row) {
+            $idAbs = (int)$row['id_absence'];
+            $actual = $this->repo->getStudentIdByAbsenceId($idAbs);
 
-        $actual = $this->repo->getStudentIdByAbsenceId($idAbs);
-        $this->assertIsInt($actual);
+
+            $this->assertNotNull($actual, "Absence id {$idAbs} renvoyé null, attendu id étudiant.");
+            $this->assertIsInt($actual);
+        }
 
         $this->announceSuccess(__FUNCTION__);
     }
@@ -105,14 +110,14 @@ final class AbsencesDataTest extends TestCase
     public function testGetAbsenceIdsByStudentBetweenDates(): void
     {
         // On cherche un étudiant existant
-        $s = $this->pdo->query("SELECT DISTINCT id_etudiant FROM absences LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+        $s = $this->pdo->query("SELECT DISTINCT id_etudiant FROM absences Where id_etudiant=1 LIMIT 1 ")->fetch(PDO::FETCH_ASSOC);
         if (!$s) {
             $this->markTestSkipped('Aucun étudiant avec absence trouvé pour ce test.');
         }
         $studentId = (int)$s['id_etudiant'];
 
-        $start = '2025-12-15 08:30:00';
-        $end = '2025-12-15 09:30:00';
+        $start = '2024-01-25 08:30:00';
+        $end = '2024-01-26 09:30:00';
 
         $ids = $this->repo->getAbsenceIdsByStudentBetweenDates($studentId, $start, $end);
 
@@ -120,7 +125,17 @@ final class AbsencesDataTest extends TestCase
             $this->markTestSkipped("Aucune absence trouvée pour studentId={$studentId} dans l'intervalle donné ; test SKIPPED.");
         }
 
+
+        foreach ($ids as $idx => $id) {
+            echo sprintf("Absence #%d id=%d\n", $idx + 1, $id);
+        }
+
+        // Vérifie que le résultat est un tableau et contient exactement 2 entrées
         $this->assertIsArray($ids);
+        $this->assertCount(2, $ids, "Attendu 2 absences pour l'étudiant dans l'intervalle donné.");
+        $this->assertEquals(2483, $ids[0], "L'ID de la première absence ne correspond pas.");
+        $this->assertEquals(2484, $ids[1], "L'ID de la deuxième absence ne correspond pas.");
+
         foreach ($ids as $id) {
             $this->assertIsInt($id);
         }
@@ -130,9 +145,9 @@ final class AbsencesDataTest extends TestCase
 
     public function testGetAbsenceIdsByStudentBetweenDates_NoAbsences(): void
     {
-        $absentStudent = -999999; // improbable
-        $start = '2100-01-01 00:00:00';
-        $end = '2100-12-31 23:59:59';
+        $absentStudent = 1;
+        $start = '2024-12-01 08:00:00';
+        $end = '2024-12-01 17:00:00';
 
         $ids = $this->repo->getAbsenceIdsByStudentBetweenDates($absentStudent, $start, $end);
 
@@ -144,8 +159,8 @@ final class AbsencesDataTest extends TestCase
 
     public function testGetEvaluationsInDateRange_NoEvals(): void
     {
-        $start = '2100-01-01 00:00:00';
-        $end = '2100-01-02 00:00:00';
+        $start = '2024-12-01 08:00:00';
+        $end = '2024-12-01 17:00:00';
 
         $evals = $this->repo->getEvaluationsInDateRange($start, $end);
 
