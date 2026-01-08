@@ -2,7 +2,11 @@
 require_once __DIR__ . '/../../Representation/utils/status_utils.php';
 require_once __DIR__ . '/../../Representation/logger.php';
 
-logAction($pdo, 'Historique Responsable','Visualisation de lhistorique côté responsable');
+// La vue reçoit normalement $pdo depuis le contrôleur. Sécurisation pour l'analyse statique.
+$pdo = $pdo ?? null;
+if ($pdo) {
+    logAction($pdo, 'Historique Responsable','Visualisation de lhistorique côté responsable');
+}
 ?>
 
 <!DOCTYPE html>
@@ -27,6 +31,7 @@ $page = $page ?? 1;
 $totalPages = $totalPages ?? 1;
 $filterDate = $filterDate ?? null;
 $hasJustif = $hasJustif ?? [];
+$absences = $absences ?? [];
 ?>
 
 <?php include_once(__DIR__ . '/components/header.php') ?>
@@ -83,84 +88,51 @@ $hasJustif = $hasJustif ?? [];
                 <th>Motif</th>
                 <th>Justificatif</th>
                 <th>Status</th>
-                <th>Contrôle</th>
             </tr>
             </thead>
             <tbody>
             <?php if (empty($absences)): ?>
                 <tr>
-                    <td colspan="6" style="text-align:center; padding:1rem;">Aucune absence trouvée.</td>
+                    <td colspan="5" style="text-align:center; padding:1rem;">Aucun justificatif trouvé.</td>
                 </tr>
             <?php else: ?>
-                <?php foreach ($absences as $absence): ?>
+                <?php foreach ($absences as $justif): ?>
                     <?php
+                    $jid = (int)($justif['id_justificatif'] ?? 0);
+                    if (!empty($justif['justificatif_ids']) && is_array($justif['justificatif_ids'])) {
+                        $jid = (int)($justif['justificatif_ids'][0] ?? $jid);
+                    }
 
-                    $motif = $absence['motif'] ?? 'Non spécifié';
-                    // Secure every name and first name( they may be absent for some synthetic inputs)
-                    $prenom = isset($absence['prenom']) ? (string)$absence['prenom'] : '';
-                    $nom = isset($absence['nom']) ? (string)$absence['nom'] : '';
+                    $prenom = isset($justif['prenom']) ? (string)$justif['prenom'] : '';
+                    $nom = isset($justif['nom']) ? (string)$justif['nom'] : '';
                     $nomComplet = trim($prenom . ' ' . $nom);
                     if ($nomComplet === '') $nomComplet = 'Étudiant inconnu';
-                    $aid = $absence['id_absence'] ?? null;
-                    $has = false;
-                    if (isset($hasJustif) && is_array($hasJustif) && $aid !== null) {
-                        $has = !empty($hasJustif[(int)$aid]);
-                    }
 
-                    // Prepare the date display: if it's a merged group, display the start-end time slot.
-                    if (!empty($absence['merged']) && !empty($absence['date_debut'])) {
-                        $start = $absence['date_debut'];
-                        $end = $absence['date_fin'] ?? $absence['date_debut'];
-                        // Display with dates and time if available
+                    $start = $justif['date_debut'] ?? null;
+                    $end = $justif['date_fin'] ?? null;
+                    if (!empty($start)) {
                         $formattedStart = date('d/m/Y H:i', strtotime($start));
-                        $formattedEnd = date('d/m/Y H:i', strtotime($end));
+                        $formattedEnd = !empty($end) ? date('d/m/Y H:i', strtotime($end)) : $formattedStart;
                         $dateDisplay = $formattedStart . ' — ' . $formattedEnd;
                     } else {
-                        $dateDisplay = !empty($absence['date_debut']) ? date('d/m/Y', strtotime($absence['date_debut'])) : 'Non spécifié';
+                        $dateDisplay = 'Non spécifié';
                     }
+
+                    $motif = $justif['motif'] ?? 'Non spécifié';
+                    $etat = strtoupper((string)($justif['etat'] ?? ''));
+                    $nbFichiers = (int)($justif['nb_fichiers'] ?? 0);
                     ?>
                     <tr>
-                        <td><?= htmlspecialchars((string)$nomComplet, ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><?= htmlspecialchars((string)$dateDisplay, ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars($dateDisplay, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string)$motif, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
-                            <?php if ($has || !empty($absence['merged'])): ?>
-                                <?php if (!empty($absence['merged']) && !empty($absence['id_justificatif'])): ?>
-                                    <?php $jid = (string)($absence['id_justificatif'] ?? ''); ?>
-                                    <?php if ($jid !== ''): ?>
-                                        <form method="POST" action="../../Representation/Details.php" style="display:inline; margin:0;">
-                                            <input type="hidden" name="justif_id" value="<?= htmlspecialchars($jid, ENT_QUOTES, 'UTF-8') ?>">
-                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
-                                            <button type="submit" class="btn">Voir justificatif</button>
-                                        </form>
-                                    <?php else: ?>
-                                        <span style="color:#666;">Voir justificatif</span>
-                                    <?php endif; ?>
-                                <?php else: ?>
-                                    <?php $linkId = (string)($aid ?? ''); ?>
-                                    <?php if ($linkId !== ''): ?>
-                                        <form method="POST" action="../../Representation/Details.php" style="display:inline; margin:0;">
-                                            <input type="hidden" name="id" value="<?= htmlspecialchars($linkId, ENT_QUOTES, 'UTF-8') ?>">
-                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
-                                            <button type="submit" class="btn">Voir justificatifs</button>
-                                        </form>
-                                    <?php else: ?>
-                                        <span style="color:#666;">Aucun</span>
-                                    <?php endif; ?>
-                                <?php endif; ?>
-                            <?php else: ?>
-                                <span style="color:#666;">Aucun</span>
-                            <?php endif; ?>
-                        </td>
+                            <a class="btn" href="../../Representation/Details.php?justif_id=<?= urlencode((string)$jid) ?>&mode=history">Voir détails</a>
 
-                        <?php $statusStr = (string)($absence['status'] ?? ''); ?>
-                        <td class="status <?= htmlspecialchars($statusStr, ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars(translateStatus($statusStr), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
+                            <?php /* téléchargement uniquement dans la page détails */ ?>
                         </td>
-
-                        <?php $controle = (!empty($absence['est_controle'])) ? 'Oui' : 'Non'; ?>
-                        <td class="controle <?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars($controle, ENT_QUOTES, 'UTF-8') ?>
+                        <td class="status <?= htmlspecialchars($etat, ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars(translateStatus($etat), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

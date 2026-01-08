@@ -262,20 +262,17 @@ class AbsencesData
 
         $params = [':studentId' => $studentId];
 
-        // Use interval overlap: we consider an absence matches if its course interval [date_debut, date_fin]
-        // overlaps with the provided interval [startTs, endTs]. This is more robust than checking only date_debut.
+        // Ancienne logique (chevauchement): le cours est retenu si [date_debut, date_fin] chevauche [startTs, endTs]
         if ($startTs !== null && $startTs !== '') {
             if ($endTs !== null && $endTs !== '') {
                 $sql .= " AND NOT (c.date_fin < :start_ts OR c.date_debut > :end_ts)";
                 $params[':start_ts'] = $startTs;
                 $params[':end_ts'] = $endTs;
             } else {
-                // Only start provided: match absences that end after or at start
                 $sql .= " AND c.date_fin >= :start_ts";
                 $params[':start_ts'] = $startTs;
             }
         } elseif ($endTs !== null && $endTs !== '') {
-            // Only end provided: match absences that start before or at end
             $sql .= " AND c.date_debut <= :end_ts";
             $params[':end_ts'] = $endTs;
         }
@@ -310,14 +307,14 @@ class AbsencesData
         $sqlInsert = "INSERT INTO abs_justif (id_absence, id_justificatif) VALUES (:id_absence, :id_justificatif)";
         $stmtInsert = $this->conn->prepare($sqlInsert);
 
-        // Prepared statement to check existence and avoid duplicates
-        $sqlCheck = "SELECT COUNT(1) as cnt FROM abs_justif WHERE id_absence = :id_absence AND id_justificatif = :id_justificatif";
-        $stmtCheck = $this->conn->prepare($sqlCheck);
+        // Règle métier: une absence ne peut avoir qu'un seul justificatif.
+        // On bloque donc si un lien existe déjà pour l'absence, quel que soit le justificatif.
+        $sqlCheckAbs = "SELECT 1 FROM abs_justif WHERE id_absence = :id_absence LIMIT 1";
+        $stmtCheckAbs = $this->conn->prepare($sqlCheckAbs);
 
         $inserted = 0;
 
         try {
-            // Start a transaction only if none is active.
             $started = false;
             if (!$this->conn->inTransaction()) {
                 $this->conn->beginTransaction();
@@ -330,11 +327,10 @@ class AbsencesData
                     continue;
                 }
 
-                // check if the link already exists
-                $stmtCheck->execute([':id_absence' => $aid, ':id_justificatif' => $idJustificatif]);
-                $res = $stmtCheck->fetch(PDO::FETCH_ASSOC);
-                if ($res && isset($res['cnt']) && (int)$res['cnt'] > 0) {
-                    continue; // déjà lié
+                // Si l'absence a déjà un justificatif, on ne relie pas.
+                $stmtCheckAbs->execute([':id_absence' => $aid]);
+                if ($stmtCheckAbs->fetchColumn()) {
+                    continue;
                 }
 
                 $stmtInsert->bindValue(':id_absence', $aid, PDO::PARAM_INT);

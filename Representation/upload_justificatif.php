@@ -257,10 +257,30 @@ try {
 
     // fetch absence IDs between the provided dates for the user
     $idsBetween = $absences->getAbsenceIdsByStudentBetweenDates((int)$userId, $startTimestamp, $endTimestamp);
-    error_log('upload_justificatif: userId=' . $userId . ' start=' . $startTimestamp . ' end=' . $endTimestamp . ' idsBetween_count=' . count($idsBetween) . ' ids=' . json_encode($idsBetween));
-    // if no absences found between those dates , we didn't  create justificative in database
+
+    // Ne lier que les absences qui n'ont pas encore de justificatif
+    if (!empty($idsBetween)) {
+        $placeholders = implode(',', array_fill(0, count($idsBetween), '?'));
+        $stmt = $pdo->prepare("SELECT DISTINCT id_absence FROM abs_justif WHERE id_absence IN ($placeholders)");
+        $stmt->execute(array_values($idsBetween));
+        $alreadyLinked = $stmt->fetchAll(PDO::FETCH_COLUMN, 0);
+
+        $alreadyMap = [];
+        foreach ($alreadyLinked as $aid) {
+            $alreadyMap[(int)$aid] = true;
+        }
+
+        $idsBetween = array_values(array_filter($idsBetween, function ($aid) use ($alreadyMap) {
+            $aid = (int)$aid;
+            return $aid > 0 && !isset($alreadyMap[$aid]);
+        }));
+    }
+
+    error_log('upload_justificatif: filtered idsBetween_count=' . count($idsBetween) . ' ids=' . json_encode($idsBetween));
+
+    // if no absences found between those dates (or all already have justificatifs)
     if (empty($idsBetween)) {
-        notifyAndRedirect('Aucune absence trouvée entre ces dates; le justificatif n\'a pas été enregistré.', 'error');
+        notifyAndRedirect('Aucune absence éligible trouvée entre ces dates (absences déjà justifiées ou inexistantes).', 'error');
     }
 
     // start operation only if none started
@@ -444,29 +464,26 @@ try {
         $evalsByAbs['_range'] = ['absence_ids' => [], 'evaluations' => $rangeEvals];
     }
 
-    // send confirmation mail to user(with PHPMailer)
+    // send confirmation mail to user via notre classe Mail (sans créer un 2e justificatif)
     try {
-        $absencesData = new AbsencesData($pdo);
-        $idAbsence   = $_POST['id_absence'] ?? null;
-        $startTs     = $_POST['date_debut'] ?? null;
-        $endTs       = $_POST['date_fin'] ?? null;
-        $motif       = $_POST['motif'] ?? '';
-        $commentaire = $_POST['commentaire'] ?? '';
-
-        $insertedId = $data->insertJustificatif($idAbsence, $startTs, $endTs, $motif, $commentaire, $movedFiles);
-        $absences->linkJustificatifToMultipleAbsences($insertedId, $idsBetween);
-
-
-        $mail = new Mail($pdo);
-        $sent = $mail->envoyerRecapitulatif($insertedId);
-
-        if ($sent) {
-            error_log("Mail justificatif envoyé pour l'absence $absenceId");
-        } else {
-            error_log("Échec de l'envoi du mail pour l'absence $absenceId");
+        // Pour envoyer un récap, la méthode actuelle de Mail s'attend à un idAbsence.
+        // On prend la première absence effectivement liée (si dispo).
+        $absenceIdForMail = null;
+        if (!empty($idsBetween) && is_array($idsBetween)) {
+            $absenceIdForMail = (int)$idsBetween[0];
         }
-    } catch (Exception $e) {
-        error_log("Erreur lors de l'envoi des mails justificatifs : " . $e->getMessage());
+
+        if ($absenceIdForMail !== null && $absenceIdForMail > 0) {
+            $mail = new Mail($pdo);
+            $sent = $mail->envoyerRecapitulatif($absenceIdForMail);
+            if (!$sent) {
+                error_log('upload_justificatif: échec envoi mail récapitulatif pour id_absence=' . $absenceIdForMail);
+            }
+        } else {
+            error_log('upload_justificatif: aucun id_absence disponible pour envoyer le mail récapitulatif.');
+        }
+    } catch (Throwable $e) {
+        error_log('upload_justificatif: erreur envoi mail récapitulatif: ' . $e->getMessage());
     }
 
     if ($enableServerDebug) {
