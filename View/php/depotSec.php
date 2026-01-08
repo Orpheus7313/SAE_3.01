@@ -1,8 +1,19 @@
 <?php
 include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
 require_once __DIR__ . '/../../Representation/logger.php';
+require_once __DIR__ . '/../../Model/Bdd.php';
 
-logAction($pdo, 'Depot secretaire ','Depot CSV secretaire');
+$pdo = null;
+try {
+    $bdd = Bdd::getInstance();
+    $pdo = $bdd->getConnection();
+} catch (Throwable $e) {
+    $pdo = null;
+}
+
+if ($pdo instanceof PDO) {
+    logAction($pdo, 'Depot secretaire ', 'Depot CSV secretaire');
+}
 ?>
     <!DOCTYPE html>
     <html lang="fr">

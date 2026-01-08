@@ -2,9 +2,10 @@
 require_once __DIR__ . '/../../Representation/utils/status_utils.php';
 require_once __DIR__ . '/../../Representation/logger.php';
 
-// Appel de log protégé : certains contextes incluent cette vue sans définir $pdo
-if (isset($pdo) && $pdo instanceof PDO) {
-    logAction($pdo, 'Traitement justificatifs', "Visualisation du justificatif");
+// La vue reçoit normalement $pdo depuis le contrôleur. Sécurisation pour l'analyse statique.
+$pdo = $pdo ?? null;
+if ($pdo) {
+    logAction($pdo, 'Traitement justificatifs',"Visualisation du justificatif");
 }
 ?>
 
@@ -45,7 +46,16 @@ $absences = $absences ?? [];
                 <label for="date-filter">Date :</label>
                 <input type="date" id="date-filter" name="filter_date" value="<?= htmlspecialchars($filterDate ?? '') ?>">
             </div>
-
+            <!--Filter each absence status -->
+            <div class="filter-control" id="status-filter-container">
+                <label for="status-filter">Statut :</label>
+                <select id="status-filter" name="filter_statut">
+                    <option value="">Tous</option>
+                    <option value="VALIDATE"  <?= $filterStatut === "VALIDATE" ? "selected" : "" ?>>Justifié</option>
+                    <option value="DECLINED"  <?= $filterStatut === "DECLINED" ? "selected" : "" ?>>Refusé</option>
+                    <option value="RETURNED" <?= $filterStatut === "RETURNED" ? "selected" : "" ?>>À revoir</option>
+                </select>
+            </div>
             <input type="hidden" name="page" value="1">
             <!--Filter for each students in database -->
             <div class="filter-control" id="student-filter-container">
@@ -77,28 +87,24 @@ $absences = $absences ?? [];
                 <th>Date début/fin</th>
                 <th>Motif</th>
                 <th>Justificatif</th>
+                <th>Statut</th>
+                <!-- colonne Actions supprimée -->
             </tr>
             </thead>
             <tbody>
             <?php if (empty($absences)): ?>
                 <tr>
-                    <td colspan="4" style="text-align:center; padding:1rem;">Aucun justificatif trouvé.</td>
+                    <td colspan="5" style="text-align:center; padding:1rem;">Aucun justificatif trouvé.</td>
                 </tr>
             <?php else: ?>
                 <?php foreach ($absences as $justif): ?>
                     <?php
-                    // Each $justif is an aggregated justificatif (controller provides fields)
-                    $jid = $justif['id_justificatif'] ?? $justif['id'] ?? null;
-                    $students = $justif['students'] ?? [];
-                    $studentNames = [];
-                    foreach ($students as $s) {
-                        $p = trim((string)($s['prenom'] ?? $s['prenom_etudiant'] ?? ''));
-                        $n = trim((string)($s['nom'] ?? $s['nom_etudiant'] ?? ''));
-                        $nm = trim($p . ' ' . $n);
-                        if ($nm === '') $nm = 'Étudiant inconnu';
-                        $studentNames[] = $nm;
-                    }
-                    $studentList = implode(', ', array_unique($studentNames));
+                    $jid = (int)($justif['jid_for_details'] ?? $justif['id_justificatif'] ?? 0);
+
+                    $prenom = isset($justif['prenom']) ? (string)$justif['prenom'] : '';
+                    $nom = isset($justif['nom']) ? (string)$justif['nom'] : '';
+                    $nomComplet = trim($prenom . ' ' . $nom);
+                    if ($nomComplet === '') $nomComplet = 'Étudiant inconnu';
 
                     $start = $justif['date_debut'] ?? null;
                     $end = $justif['date_fin'] ?? null;
@@ -111,29 +117,19 @@ $absences = $absences ?? [];
                     }
 
                     $motif = $justif['motif'] ?? 'Non spécifié';
-                    $nomFichier = $justif['nom_fichier'] ?? $justif['nom'] ?? null;
-                    $cheminFichier = $justif['chemin_fichier'] ?? $justif['chemin'] ?? null;
-                    $statusStr = $justif['etat'] ?? ($justif['status'] ?? 'PENDING');
-                    $nbAbs = is_array($justif['absence_ids'] ?? null) ? count($justif['absence_ids']) : 0;
+                    $etat = strtoupper((string)($justif['etat'] ?? 'PENDING'));
+                    $nbFichiers = (int)($justif['nb_fichiers'] ?? 0);
                     ?>
                     <tr>
-                        <td><?= htmlspecialchars($studentList, ENT_QUOTES, 'UTF-8') ?></td>
-                        <td><?= htmlspecialchars((string)$dateDisplay, ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars($nomComplet, ENT_QUOTES, 'UTF-8') ?></td>
+                        <td><?= htmlspecialchars($dateDisplay, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string)$motif, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
-                            <?php $token = ($jid !== null) ? ($tokenMap[$jid] ?? null) : null; ?>
-                            <?php if ($token !== null): ?>
-                                <form method="GET" action="../../Representation/Details.php" style="display:inline; margin:0;">
-                                    <input type="hidden" name="token" value="<?= htmlspecialchars((string)$token, ENT_QUOTES, 'UTF-8') ?>">
-                                    <input type="hidden" name="origin" value="traiter">
-                                    <button type="submit" class="btn">Voir justificatif</button>
-                                </form>
-                            <?php else: ?>
-                                <span style="color:#888; font-size:0.9em;">(pas de fichier)</span>
-                            <?php endif; ?>
+                            <a class="btn" href="../../Representation/Details.php?justif_id=<?= urlencode((string)$jid) ?>">Voir justificatif</a>
                         </td>
-                        <!-- colonne Statut supprimée -->
-                        <!-- colonne Actions supprimée -->
+                        <td class="status <?= htmlspecialchars($etat, ENT_QUOTES, 'UTF-8') ?>">
+                            <?= htmlspecialchars(translateStatus($etat), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             <?php endif; ?>

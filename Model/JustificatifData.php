@@ -39,12 +39,22 @@ class JustificatifData
      */
     public function getJustificatifById(int $id): ?Justificatif
     {
-        // Utiliser LEFT JOIN pour récupérer le justificatif même si aucun fichier n'est lié
-        $stmt = $this->conn->prepare("SELECT j.*, aj.id_absence AS id_absence, f.nom AS nom_fichier, f.chemin AS chemin_fichier
-          FROM justificatifs as j
-          LEFT JOIN abs_justif aj USING (id_justificatif)
-          LEFT JOIN fichiers f ON f.id_justificatif = j.id_justificatif
-         WHERE j.id_justificatif = :id LIMIT 1");
+        $sql = "SELECT j.id_justificatif,
+                       j.date_debut,
+                       j.date_fin,
+                       j.motif,
+                       j.commentaire,
+                       j.etat,
+                       MIN(aj.id_absence) AS id_absence,
+                       MIN(f.nom) AS nom,
+                       MIN(f.chemin) AS chemin
+                FROM justificatifs j
+                LEFT JOIN abs_justif aj ON aj.id_justificatif = j.id_justificatif
+                LEFT JOIN fichiers f ON f.id_justificatif = j.id_justificatif
+                WHERE j.id_justificatif = :id
+                GROUP BY j.id_justificatif, j.date_debut, j.date_fin, j.motif, j.commentaire, j.etat";
+
+        $stmt = $this->conn->prepare($sql);
         $stmt->execute([':id' => $id]);
         $result = $stmt->fetch(\PDO::FETCH_ASSOC);
 
@@ -52,27 +62,15 @@ class JustificatifData
             return null;
         }
 
-        // Normaliser les valeurs pour correspondre aux types attendus par le constructeur
-        $idJustif = isset($result['id_justificatif']) ? (int)$result['id_justificatif'] : 0;
-        $idAbsence = isset($result['id_absence']) ? (int)$result['id_absence'] : 0;
-        $dateDebut = $result['date_debut'] ?? '';
-        $dateFin = $result['date_fin'] ?? '';
-        $motif = $result['motif'] ?? '';
-        $commentaire = $result['commentaire'] ?? '';
-        $nomFichier = $result['nom_fichier'] ?? $result['nom'] ?? null;
-        $cheminFichier = $result['chemin_fichier'] ?? $result['chemin'] ?? null;
-        $etat = $result['etat'] ?? null;
-
         return new Justificatif(
-            $idJustif,
-            $idAbsence,
-            $dateDebut,
-            $dateFin,
-            $motif,
-            $commentaire,
-            $nomFichier,
-            $cheminFichier,
-            $etat
+            (int)$result['id_justificatif'],
+            isset($result['id_absence']) ? (int)$result['id_absence'] : 0,
+            $result['date_debut'] ?? '',
+            $result['date_fin'] ?? '',
+            $result['motif'] ?? '',
+            $result['commentaire'] ?? '',
+            $result['nom'] ?? null,
+            $result['chemin'] ?? null
         );
     }
 
@@ -448,21 +446,8 @@ class JustificatifData
      */
     public function setEtatJustificatif(int $idJustificatif, string $etat): bool
     {
-        // First, check current state to avoid overriding final states
-        $stmt = $this->conn->prepare('SELECT etat FROM justificatifs WHERE id_justificatif = :jid');
-        $stmt->execute([':jid' => $idJustificatif]);
-        $current = $stmt->fetch(\PDO::FETCH_ASSOC);
-        $currentEtat = $current['etat'] ?? null;
-        if ($currentEtat !== null) {
-            $c = strtoupper((string)$currentEtat);
-            if (in_array($c, ['VALIDATE', 'DECLINED'], true)) {
-                // Do not change final states
-                return false;
-            }
-        }
-
-        $stmt2 = $this->conn->prepare('UPDATE justificatifs SET etat = :etat WHERE id_justificatif = :jid');
-        return $stmt2->execute([':etat' => $etat, ':jid' => $idJustificatif]);
+        $stmt = $this->conn->prepare('UPDATE justificatifs SET etat = :etat WHERE id_justificatif = :jid');
+        return $stmt->execute([':etat' => $etat, ':jid' => $idJustificatif]);
     }
 
     /**
@@ -518,196 +503,244 @@ class JustificatifData
     }
 
     /**
-     * Récupère les justificatifs filtrés pour l'affichage du responsable pédagogique
-     * avec pagination. Les filtres sont appliqués sur les champs du justificatif
-     * (date_debut, etat) et sur les étudiants liés via les absences.
+     * Récupère tous les fichiers liés à un justificatif.
      *
-     * @param string|null $filterDate Date au format YYYY-MM-DD appliquée sur j.date_debut
-     * @param string|null $filterStatut Etat du justificatif (ex: 'VALIDATE')
-     * @param int|null $filterStudent Id de l'étudiant
-     * @param int|null $limit
-     * @param int|null $offset
-     * @return array Tableau associatif décrivant chaque justificatif (une ligne par justificatif)
+     * @param int $idJustificatif
+     * @return array[] Chaque élément: ['id_fichier'=>int, 'nom'=>string|null, 'chemin'=>string|null]
      */
-    public function getJustificatifsForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null, ?int $limit = null, ?int $offset = null, bool $requireFile = false): array
+    public function getFichiersByJustificatifId(int $idJustificatif): array
     {
-        $sql = "SELECT DISTINCT j.id_justificatif, j.date_debut, j.date_fin, j.motif, j.commentaire, j.etat AS status, f.nom AS nom_fichier, f.chemin AS chemin_fichier, aj.id_absence, u_etu.id_user AS id_etudiant, u_etu.prenom AS prenom, u_etu.nom AS nom_etudiant
-                FROM justificatifs j
-                LEFT JOIN fichiers f ON f.id_justificatif = j.id_justificatif
-                LEFT JOIN abs_justif aj ON aj.id_justificatif = j.id_justificatif
-                LEFT JOIN absences a ON a.id_absence = aj.id_absence
-                LEFT JOIN users u_etu ON a.id_etudiant = u_etu.id_user
-                WHERE 1=1";
-
-        $params = [];
-        if ($filterDate !== null && $filterDate !== '') {
-            $sql .= " AND DATE(j.date_debut) = :filterDate";
-            $params[':filterDate'] = $filterDate;
-        }
-        // Support 'NO_PENDING' special value to exclude pending justificatifs
-        if ($filterStatut === 'NO_PENDING') {
-            $sql .= " AND (j.etat IS NULL OR j.etat != 'PENDING')";
-        } elseif ($filterStatut !== null && $filterStatut !== '') {
-            $sql .= " AND j.etat = :filterStatut";
-            $params[':filterStatut'] = $filterStatut;
-        }
-        if ($filterStudent !== null && $filterStudent > 0) {
-            $sql .= " AND a.id_etudiant = :filterStudent";
-            $params[':filterStudent'] = $filterStudent;
-        }
-
-        // If caller requests only justificatifs with files, add condition on fichiers
-        if ($requireFile) {
-            $sql .= " AND (f.chemin IS NOT NULL OR f.nom IS NOT NULL)";
-        }
-
-        $sql .= " ORDER BY j.date_debut DESC";
-
-        if ($limit !== null && $offset !== null) {
-            $sql .= " LIMIT :limit OFFSET :offset";
-        }
-
-        $stmt = $this->conn->prepare($sql);
-        foreach ($params as $k => $v) {
-            $stmt->bindValue($k, $v);
-        }
-        if ($limit !== null && $offset !== null) {
-            $stmt->bindValue(':limit', (int)$limit, \PDO::PARAM_INT);
-            $stmt->bindValue(':offset', (int)$offset, \PDO::PARAM_INT);
-        }
-
-        $stmt->execute();
+        $stmt = $this->conn->prepare('SELECT id, nom, chemin FROM fichiers WHERE id_justificatif = :jid ORDER BY id');
+        $stmt->execute([':jid' => $idJustificatif]);
         $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
 
-        // dédupliquer par id_justificatif (nous voulons une entrée par justificatif)
-        $map = [];
+        $out = [];
+        foreach ($rows as $r) {
+            $out[] = [
+                // compat: on expose toujours id_fichier
+                'id_fichier' => isset($r['id']) ? (int)$r['id'] : null,
+                'nom' => $r['nom'] ?? null,
+                'chemin' => $r['chemin'] ?? null,
+            ];
+        }
+        return $out;
+    }
+
+    /**
+     * Vérifie si un justificatif est lié à au moins une absence appartenant à l'étudiant.
+     *
+     * @param int $idJustificatif
+     * @param int $studentId
+     * @return bool
+     */
+    public function isJustificatifOwnedByStudent(int $idJustificatif, int $studentId): bool
+    {
+        $sql = "SELECT 1
+                FROM abs_justif aj
+                JOIN absences a ON aj.id_absence = a.id_absence
+                WHERE aj.id_justificatif = :jid AND a.id_etudiant = :sid
+                LIMIT 1";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':jid' => $idJustificatif, ':sid' => $studentId]);
+        return (bool)$stmt->fetchColumn();
+    }
+
+    /**
+     * Liste les justificatifs par état (ou liste d'états) avec :
+     *  - étudiant (si unique)
+     *  - plage date (min/max des cours liés)
+     *  - présence de fichiers (compteur)
+     *
+     * Objectif: éviter les doublons (1 ligne = 1 justificatif).
+     *
+     * @param string[] $etats
+     * @return array[]
+     */
+    public function listJustificatifsForRPByEtats(array $etats): array
+    {
+        if (empty($etats)) return [];
+
+        $driver = $this->conn->getAttribute(\PDO::ATTR_DRIVER_NAME);
+        $placeholders = implode(',', array_fill(0, count($etats), '?'));
+
+        // NB: On calcule la plage sur les cours (plus fiable que j.date_debut/date_fin si incohérents)
+        $sql = "SELECT 
+                    j.id_justificatif,
+                    j.etat,
+                    j.motif,
+                    j.commentaire,
+                    MIN(c.date_debut) AS date_debut,
+                    MAX(c.date_fin) AS date_fin,
+                    MIN(u_etu.prenom) AS prenom,
+                    MIN(u_etu.nom) AS nom,
+                    MIN(u_etu.id_user) AS id_etudiant,
+                    COUNT(DISTINCT f.id) AS nb_fichiers
+                FROM justificatifs j
+                LEFT JOIN abs_justif aj ON aj.id_justificatif = j.id_justificatif
+                LEFT JOIN absences a ON a.id_absence = aj.id_absence
+                LEFT JOIN cours c ON c.id_cours = a.id_cours
+                LEFT JOIN users u_etu ON u_etu.id_user = a.id_etudiant
+                LEFT JOIN fichiers f ON f.id_justificatif = j.id_justificatif
+                WHERE j.etat IN ($placeholders)
+                GROUP BY j.id_justificatif, j.etat, j.motif, j.commentaire
+                ORDER BY date_debut DESC NULLS LAST, j.id_justificatif DESC";
+
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute(array_values($etats));
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        $out = [];
+        foreach ($rows as $r) {
+            $out[] = [
+                'id_justificatif' => (int)($r['id_justificatif'] ?? 0),
+                'etat' => $r['etat'] ?? null,
+                'motif' => $r['motif'] ?? null,
+                'commentaire' => $r['commentaire'] ?? null,
+                'date_debut' => $r['date_debut'] ?? null,
+                'date_fin' => $r['date_fin'] ?? null,
+                'id_etudiant' => isset($r['id_etudiant']) ? (int)$r['id_etudiant'] : null,
+                'prenom' => $r['prenom'] ?? null,
+                'nom' => $r['nom'] ?? null,
+                'nb_fichiers' => isset($r['nb_fichiers']) ? (int)$r['nb_fichiers'] : 0,
+            ];
+        }
+
+        return $out;
+    }
+
+    /**
+     * Regroupe des justificatifs (déjà listés) quand ils couvrent les mêmes absences.
+     *
+     * Cas projet: un justificatif est parfois créé par absence => on se retrouve avec plusieurs
+     * justificatifs distincts qui pointent en fait sur le même ensemble d'absences.
+     *
+     * Règle de regroupement:
+     * - On calcule la signature: liste des id_absence liés au justificatif, triée, join(',')
+     * - Tous les justificatifs ayant la même signature sont regroupés en une seule ligne.
+     *
+     * Stratégie pour fusionner les champs:
+     * - date_debut = min(date_debut)
+     * - date_fin   = max(date_fin)
+     * - nb_fichiers = somme
+     * - etat: si plusieurs états, on prend le plus "bloquant" (PENDING > RETURNED > DECLINED > VALIDATE)
+     * - motif/commentaire: premier non vide
+     * - ids regroupés exposés dans 'justificatif_ids'
+     *
+     * @param array[] $justifs Résultat typique de listJustificatifsForRPByEtats()
+     * @return array[]
+     */
+    public function groupJustificatifsBySameAbsences(array $justifs): array
+    {
+        if (empty($justifs)) return [];
+
+        // priorité d'état (0 = plus important)
+        $rank = [
+            'PENDING' => 0,
+            'RETURNED' => 1,
+            'DECLINED' => 2,
+            'VALIDATE' => 3,
+        ];
+
+        // 1) Récupérer tous les ids de justificatif
+        $jids = [];
+        foreach ($justifs as $j) {
+            $jid = (int)($j['id_justificatif'] ?? 0);
+            if ($jid > 0) $jids[] = $jid;
+        }
+        $jids = array_values(array_unique($jids));
+        if (empty($jids)) return [];
+
+        // 2) Charger toutes les liaisons abs_justif en UNE seule requête
+        $placeholders = implode(',', array_fill(0, count($jids), '?'));
+        $stmt = $this->conn->prepare("SELECT id_justificatif, id_absence FROM abs_justif WHERE id_justificatif IN ($placeholders)");
+        $stmt->execute($jids);
+        $rows = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        // Map: jid => [absenceIds]
+        $jidToAbs = [];
         foreach ($rows as $r) {
             $jid = (int)($r['id_justificatif'] ?? 0);
+            $aid = (int)($r['id_absence'] ?? 0);
+            if ($jid <= 0 || $aid <= 0) continue;
+            if (!isset($jidToAbs[$jid])) $jidToAbs[$jid] = [];
+            $jidToAbs[$jid][] = $aid;
+        }
+        foreach ($jidToAbs as $jid => $aids) {
+            $aids = array_values(array_unique(array_map('intval', $aids)));
+            sort($aids);
+            $jidToAbs[$jid] = $aids;
+        }
+
+        // 3) Construire les groupes
+        $groups = [];
+
+        foreach ($justifs as $j) {
+            $jid = (int)($j['id_justificatif'] ?? 0);
             if ($jid <= 0) continue;
-            if (!isset($map[$jid])) {
-                $map[$jid] = [
-                    'id_justificatif' => $jid,
-                    'date_debut' => $r['date_debut'] ?? null,
-                    'date_fin' => $r['date_fin'] ?? null,
-                    'motif' => $r['motif'] ?? null,
-                    'commentaire' => $r['commentaire'] ?? null,
-                    'nom_fichier' => $r['nom_fichier'] ?? $r['nom'] ?? null,
-                    'chemin_fichier' => $r['chemin_fichier'] ?? $r['chemin'] ?? null,
-                    'status' => $r['status'] ?? null,
-                    'id_etudiant' => isset($r['id_etudiant']) ? (int)$r['id_etudiant'] : null,
-                    'prenom' => $r['prenom'] ?? '',
-                    'nom' => $r['nom_etudiant'] ?? ''
-                ];
+
+            $absenceIds = $jidToAbs[$jid] ?? [];
+            $sig = implode(',', $absenceIds);
+            if ($sig === '') {
+                // edge case: aucun lien -> pas de fusion
+                $sig = 'jid:' . $jid;
             }
+
+            if (!isset($groups[$sig])) {
+                $groups[$sig] = $j;
+                $groups[$sig]['absence_ids'] = $absenceIds;
+                $groups[$sig]['justificatif_ids'] = [$jid];
+                $groups[$sig]['etat'] = strtoupper((string)($j['etat'] ?? ''));
+                $groups[$sig]['nb_fichiers'] = (int)($j['nb_fichiers'] ?? 0);
+                continue;
+            }
+
+            $g = $groups[$sig];
+
+            // dates
+            $gStart = $g['date_debut'] ?? null;
+            $gEnd = $g['date_fin'] ?? null;
+            $jStart = $j['date_debut'] ?? null;
+            $jEnd = $j['date_fin'] ?? null;
+
+            if ($jStart && (!$gStart || strtotime($jStart) < strtotime($gStart))) {
+                $g['date_debut'] = $jStart;
+            }
+            if ($jEnd && (!$gEnd || strtotime($jEnd) > strtotime($gEnd))) {
+                $g['date_fin'] = $jEnd;
+            }
+
+            // nb fichiers
+            $g['nb_fichiers'] = (int)($g['nb_fichiers'] ?? 0) + (int)($j['nb_fichiers'] ?? 0);
+
+            // motif/commentaire: garder le premier non vide
+            if (empty($g['motif']) && !empty($j['motif'])) $g['motif'] = $j['motif'];
+            if (empty($g['commentaire']) && !empty($j['commentaire'])) $g['commentaire'] = $j['commentaire'];
+
+            // état (le plus important)
+            $gEtat = strtoupper((string)($g['etat'] ?? ''));
+            $jEtat = strtoupper((string)($j['etat'] ?? ''));
+            $gRank = $rank[$gEtat] ?? 99;
+            $jRank = $rank[$jEtat] ?? 99;
+            if ($jRank < $gRank) {
+                $g['etat'] = $jEtat;
+            }
+
+            // ids
+            $g['justificatif_ids'][] = $jid;
+            $g['justificatif_ids'] = array_values(array_unique(array_map('intval', $g['justificatif_ids'])));
+
+            $groups[$sig] = $g;
         }
 
-        return array_values($map);
-    }
+        // 4) tri final par date_debut desc
+        $out = array_values($groups);
+        usort($out, function($a, $b) {
+            $ta = !empty($a['date_debut']) ? strtotime($a['date_debut']) : 0;
+            $tb = !empty($b['date_debut']) ? strtotime($b['date_debut']) : 0;
+            return $tb <=> $ta;
+        });
 
-    /**
-     * Compte le nombre distinct de justificatifs pour le responsable avec filtres.
-     *
-     * @param string|null $filterDate
-     * @param string|null $filterStatut
-     * @param int|null $filterStudent
-     * @return int
-     */
-    public function countJustificatifsForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null, bool $requireFile = false): int
-    {
-        $sql = "SELECT COUNT(DISTINCT j.id_justificatif) AS cnt
-                FROM justificatifs j
-                LEFT JOIN abs_justif aj ON aj.id_justificatif = j.id_justificatif
-                LEFT JOIN absences a ON a.id_absence = aj.id_absence
-                LEFT JOIN fichiers f ON f.id_justificatif = j.id_justificatif
-                WHERE 1=1";
-
-        $params = [];
-        if ($filterDate !== null && $filterDate !== '') {
-            $sql .= " AND DATE(j.date_debut) = :filterDate";
-            $params[':filterDate'] = $filterDate;
-        }
-        // Support for special marker 'NO_PENDING' which means: exclude PENDING
-        if ($filterStatut === 'NO_PENDING') {
-            $sql .= " AND (j.etat IS NULL OR j.etat != 'PENDING')";
-        } elseif ($filterStatut !== null && $filterStatut !== '') {
-            $sql .= " AND j.etat = :filterStatut";
-            $params[':filterStatut'] = $filterStatut;
-        }
-        if ($filterStudent !== null && $filterStudent > 0) {
-            $sql .= " AND a.id_etudiant = :filterStudent";
-            $params[':filterStudent'] = $filterStudent;
-        }
-
-        if ($requireFile) {
-            $sql .= " AND (f.chemin IS NOT NULL OR f.nom IS NOT NULL)";
-        }
-
-        $stmt = $this->conn->prepare($sql);
-        foreach ($params as $k => $v) {
-            $stmt->bindValue($k, $v);
-        }
-        $stmt->execute();
-        $res = $stmt->fetch(\PDO::FETCH_ASSOC);
-        return isset($res['cnt']) ? (int)$res['cnt'] : 0;
-    }
-
-    /**
-     * Récupère uniquement les ids distincts des justificatifs correspondant aux filtres
-     * (optionnellement uniquement ceux ayant un fichier), en supportant LIMIT/OFFSET
-     * — utile pour une pagination efficace sans récupérer toutes les colonnes.
-     *
-     * @param string|null $filterDate Date au format YYYY-MM-DD appliquée sur j.date_debut
-     * @param string|null $filterStatut Etat du justificatif (ex: 'VALIDATE')
-     * @param int|null $filterStudent Id de l'étudiant
-     * @param int|null $limit
-     * @param int|null $offset
-     * @param bool $requireFile Si vrai, ne récupérer que les justificatifs ayant un fichier lié
-     * @return int[] Tableau d'identifiants de justificatifs
-     */
-    public function getJustificatifIdsForResponsableFiltered(?string $filterDate = null, ?string $filterStatut = null, ?int $filterStudent = null, ?int $limit = null, ?int $offset = null, bool $requireFile = false): array
-    {
-        $sql = "SELECT DISTINCT j.id_justificatif AS id_justificatif
-                FROM justificatifs j
-                LEFT JOIN fichiers f ON f.id_justificatif = j.id_justificatif
-                LEFT JOIN abs_justif aj ON aj.id_justificatif = j.id_justificatif
-                LEFT JOIN absences a ON a.id_absence = aj.id_absence
-                WHERE 1=1";
-
-        $params = [];
-        if ($filterDate !== null && $filterDate !== '') {
-            $sql .= " AND DATE(j.date_debut) = :filterDate";
-            $params[':filterDate'] = $filterDate;
-        }
-        if ($filterStatut === 'NO_PENDING') {
-            $sql .= " AND (j.etat IS NULL OR j.etat != 'PENDING')";
-        } elseif ($filterStatut !== null && $filterStatut !== '') {
-            $sql .= " AND j.etat = :filterStatut";
-            $params[':filterStatut'] = $filterStatut;
-        }
-        if ($filterStudent !== null && $filterStudent > 0) {
-            $sql .= " AND a.id_etudiant = :filterStudent";
-            $params[':filterStudent'] = $filterStudent;
-        }
-        if ($requireFile) {
-            $sql .= " AND (f.chemin IS NOT NULL OR f.nom IS NOT NULL)";
-        }
-
-        $sql .= " ORDER BY j.date_debut DESC";
-        if ($limit !== null && $offset !== null) {
-            $sql .= " LIMIT :limit OFFSET :offset";
-        }
-
-        $stmt = $this->conn->prepare($sql);
-        foreach ($params as $k => $v) {
-            $stmt->bindValue($k, $v);
-        }
-        if ($limit !== null && $offset !== null) {
-            $stmt->bindValue(':limit', (int)$limit, \PDO::PARAM_INT);
-            $stmt->bindValue(':offset', (int)$offset, \PDO::PARAM_INT);
-        }
-        $stmt->execute();
-        $rows = $stmt->fetchAll(\PDO::FETCH_COLUMN, 0);
-        return array_map('intval', $rows ?: []);
+        return $out;
     }
 
     private function linkFichiersToJustificatif($files, $lastId)
