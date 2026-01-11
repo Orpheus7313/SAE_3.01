@@ -275,6 +275,146 @@ class Mail {
     }
 
     /**
+     * Template HTML pour valider l'absence.
+     */
+    private function templateValidation($nom, $prenom, $motif, $date_debut, $date_fin, $com_resp)
+    {
+        return '
+            <html>
+             <head>
+              <meta charset="UTF-8">
+              <title>Validation du justificatif de votre absence</title>
+             </head>
+             <body>
+              <h3>Le responsable pédagogique a validé votre absence</h3>
+              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
+              <span><strong>Motif :</strong> ' . htmlspecialchars($motif) . '</span><br>
+              <span><strong>Date de début :</strong> ' . htmlspecialchars($date_debut) . '</span><br>
+              <span><strong>Date de fin :</strong> ' . htmlspecialchars($date_fin) . '</span><br>
+              <span><strong>Commentaire du responsable :</strong> ' . htmlspecialchars($com_resp) . '</span><br>
+
+              <hr>
+              <div style="text-align:center;color:#888;margin-top:20px;">
+                <span>Université Polytechnique Hauts-de-France</span><br>
+                <span>Cet e-mail a été généré automatiquement par l\'UPHF.</span><br>
+                <img src="cid:uphf_logo" alt="UPHF" style="width:120px;">
+              </div>
+             </body>
+            </html>';
+    }
+
+    /**
+     * Envoie la validation de l'absence.
+     */
+    public function envoyerValidation($idAbsence, $commentaire)
+    {
+        $justData = new JustificatifData($this->pdo);
+        $justificatif = $justData->getJustificatifsByAbsence($idAbsence)[0] ?? null;
+
+        if (!$justificatif) {
+            return false;
+        }
+
+        $absence = new AbsencesData($this->pdo);
+        $details = $absence->getAbsenceDetailsById($idAbsence) ?? [];
+
+        $nom = $details['nom_etudiant'] ?? $details['nom'] ?? '';
+        $prenom = $details['prenom'] ?? $details['prenom_etudiant'] ?? '';
+        $motif = $justificatif->getMotif() ?? '';
+        $date_debut = $justificatif->getDateDebut() ?? '';
+        $date_fin = $justificatif->getDateFin() ?? '';
+        $commentaire = $commentaire ?? '';
+
+        $html = $this->templateValidation(
+            $nom, $prenom, $motif, $date_debut, $date_fin, $commentaire
+        );
+
+        $logoPath = __DIR__ . '/../images/UPHF_logo.png';
+
+        $mail = (new Mail())
+            ->to($details['email'] ?? 'erincousin77@yahoo.fr')
+            ->subject("Validation de votre justificatif d'absence")
+            ->body($html);
+
+        if (file_exists($logoPath)) {
+            $mail->attachImage($logoPath, 'uphf_logo');
+        }
+
+        return $mail->send();
+    }
+
+    /**
+     * Template HTML pour refuser l'absence.
+     */
+    private function templateRefus($nom, $prenom, $motif, $date_debut, $date_fin, $com_resp)
+    {
+        return '
+            <html>
+             <head>
+              <meta charset="UTF-8">
+              <title>Refus du justificatif de votre absence</title>
+             </head>
+             <body>
+              <h3>Le responsable pédagogique a refusé votre justifictaif d\'absence</h3>
+              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
+              <span><strong>Motif :</strong> ' . htmlspecialchars($motif) . '</span><br>
+              <span><strong>Date de début :</strong> ' . htmlspecialchars($date_debut) . '</span><br>
+              <span><strong>Date de fin :</strong> ' . htmlspecialchars($date_fin) . '</span><br>
+              <span><strong>Commentaire du responsable :</strong> ' . htmlspecialchars($com_resp) . '</span><br>
+
+              <hr>
+              <div style="text-align:center;color:#888;margin-top:20px;">
+                <span>Université Polytechnique Hauts-de-France</span><br>
+                <span>Cet e-mail a été généré automatiquement par l\'UPHF.</span><br>
+                <img src="cid:uphf_logo" alt="UPHF" style="width:120px;">
+              </div>
+             </body>
+            </html>';
+    }
+
+    /**
+     * Envoie le refus du justificatif de l'absence.
+     */
+    public function envoyerRefus($idAbsence, $commentaire)
+    {
+        $justData = new JustificatifData($this->pdo);
+        $justificatif = $justData->getJustificatifsByAbsence($idAbsence)[0] ?? null;
+
+        if (!$justificatif) {
+            return false;
+        }
+
+        $absence = new AbsencesData($this->pdo);
+        $details = $absence->getAbsenceDetailsById($idAbsence) ?? [];
+
+        $nom = $details['nom_etudiant'] ?? $details['nom'] ?? '';
+        $prenom = $details['prenom'] ?? $details['prenom_etudiant'] ?? '';
+        $motif = $justificatif->getMotif() ?? '';
+        $date_debut = $justificatif->getDateDebut() ?? '';
+        $date_fin = $justificatif->getDateFin() ?? '';
+        $commentaire = $commentaire ?? '';
+
+        $html = $this->templateRefus(
+            $nom, $prenom, $motif, $date_debut, $date_fin, $commentaire
+        );
+
+        $logoPath = __DIR__ . '/../images/UPHF_logo.png';
+
+        $mail = (new Mail())
+            ->to($details['email'] ?? 'erincousin77@yahoo.fr')
+            ->subject("Refus de votre justificatif d'absence")
+            ->body($html);
+
+        if (file_exists($logoPath)) {
+            $mail->attachImage($logoPath, 'uphf_logo');
+        }
+
+        return $mail->send();
+    }
+
+    /**
      * Template de prévention de contrôle et envoi associé.
      */
     private function templatePreventionControle($nom, $prenom, $absence)
