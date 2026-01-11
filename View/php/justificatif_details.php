@@ -94,6 +94,15 @@ if (!isset($target)) {
                     continue;
                 }
                 if ($currentJid) $seenJustifs[] = $currentJid;
+
+                // Determine justificatif state robustly
+                $etatStr = null;
+                if (is_object($j) && method_exists($j, 'getEtat')) {
+                    $etatStr = $j->getEtat();
+                } elseif (is_array($j)) {
+                    $etatStr = $j['etat'] ?? $j['status'] ?? null;
+                }
+                $etatStr = strtoupper((string)($etatStr ?? ''));
             ?>
              <section class="absence-details">
                 <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE' && !empty($absenceDetails)): ?>
@@ -185,7 +194,12 @@ if (!isset($target)) {
 
                 <?php if (!$isReadOnly): ?>
                 <div class="actions-container">
-                    <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE'): ?>
+                    <?php
+                    // Only show action buttons if the current user is RP and the justificatif is NOT already VALIDATE or DECLINED
+                    if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE'):
+                        $isFinal = in_array($etatStr, ['VALIDATE', 'DECLINED'], true);
+                        if (!$isFinal):
+                    ?>
                         <!--Validate -->
                         <form method="POST" action="../../Representation/valider_absence.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
@@ -207,6 +221,9 @@ if (!isset($target)) {
                                     onclick="document.getElementById('zoneInfos').style.display='block'">
                                 Demander plus d’informations</button>
                         </form>
+                        <?php else: ?>
+                            <span style="color:#666; margin-left:0.5rem;">Statut : <?= htmlspecialchars(translateStatus($etatStr), ENT_QUOTES, 'UTF-8') ?></span>
+                        <?php endif; ?>
                     <?php endif; ?>
                 </div>
                 <?php endif; ?>
@@ -263,7 +280,16 @@ if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['flash_message'])
         popup.style.display = 'flex';
         popup.setAttribute('aria-hidden', 'false');
 
-        let t = 3; // secondes
+        // If the flash mentions a transaction (ex: "transaction annulée"), give more time to read
+        let t = 3; // default secondes
+        try {
+            if (typeof flash === 'string' && flash.toLowerCase().includes('transaction')) {
+                t = 10;
+            }
+        } catch (e) {
+            // keep default
+        }
+
         countdownEl.textContent = t;
         pluralEl.textContent = (t > 1) ? 's' : '';
         const interval = setInterval(() => {
