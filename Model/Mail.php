@@ -293,12 +293,12 @@ class Mail {
              </head>
              <body>
               <h3>Le responsable pédagogique a validé votre absence</h3>
-              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
-              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
-              <span><strong>Motif :</strong> ' . htmlspecialchars($motif) . '</span><br>
-              <span><strong>Date de début :</strong> ' . htmlspecialchars($date_debut) . '</span><br>
-              <span><strong>Date de fin :</strong> ' . htmlspecialchars($date_fin) . '</span><br>
-              <span><strong>Commentaire du responsable :</strong> ' . htmlspecialchars($com_resp) . '</span><br>
+              <span><strong>Nom :</strong> ' . $this->esc($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . $this->esc($prenom) . '</span><br>
+              <span><strong>Motif :</strong> ' . $this->esc($motif) . '</span><br>
+              <span><strong>Date de début :</strong> ' . $this->esc($date_debut) . '</span><br>
+              <span><strong>Date de fin :</strong> ' . $this->esc($date_fin) . '</span><br>
+              <span><strong>Commentaire du responsable :</strong> ' . $this->esc($com_resp) . '</span><br>
 
               <hr>
               <div style="text-align:center;color:#888;margin-top:20px;">
@@ -363,12 +363,12 @@ class Mail {
              </head>
              <body>
               <h3>Le responsable pédagogique a refusé votre justifictaif d\'absence</h3>
-              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
-              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
-              <span><strong>Motif :</strong> ' . htmlspecialchars($motif) . '</span><br>
-              <span><strong>Date de début :</strong> ' . htmlspecialchars($date_debut) . '</span><br>
-              <span><strong>Date de fin :</strong> ' . htmlspecialchars($date_fin) . '</span><br>
-              <span><strong>Commentaire du responsable :</strong> ' . htmlspecialchars($com_resp) . '</span><br>
+              <span><strong>Nom :</strong> ' . $this->esc($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . $this->esc($prenom) . '</span><br>
+              <span><strong>Motif :</strong> ' . $this->esc($motif) . '</span><br>
+              <span><strong>Date de début :</strong> ' . $this->esc($date_debut) . '</span><br>
+              <span><strong>Date de fin :</strong> ' . $this->esc($date_fin) . '</span><br>
+              <span><strong>Commentaire du responsable :</strong> ' . $this->esc($com_resp) . '</span><br>
 
               <hr>
               <div style="text-align:center;color:#888;margin-top:20px;">
