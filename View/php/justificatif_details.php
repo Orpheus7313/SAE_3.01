@@ -220,8 +220,14 @@ if (!isset($target)) {
                     <?php
                     // Only show action buttons if the current user is RP and the justificatif is NOT already VALIDATE or DECLINED
                     if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE'):
-                        $isFinal = in_array($etatStr, ['VALIDATE', 'DECLINED'], true);
-                        if (!$isFinal):
+                        $isFinal = in_array($etatStr, ['VALIDATE', 'DECLINED', 'RETURNED'], true);
+                        // Also hide actions if any linked absence is already final
+                        $anyLinkedFinal = false;
+                        foreach ($linkedAbsences as $la) {
+                            $laEtat = strtoupper((string)($la['statut_absence'] ?? $la['status'] ?? ''));
+                            if (in_array($laEtat, ['VALIDATE','DECLINED','RETURNED'], true)) { $anyLinkedFinal = true; break; }
+                        }
+                        if (!$isFinal && !$anyLinkedFinal):
                     ?>
                         <!--Validate / Refuse / Demander : les boutons ouvrent une zone de texte, l'envoi est fait via le formulaire contenu dans la zone -->
                         <button class="btn-action btn-validate" type="button" data-target="zoneValidate_<?= $uniq ?>" onclick="openZone('zoneValidate_<?= $uniq ?>', this); return false;">Valider</button>
@@ -235,6 +241,9 @@ if (!isset($target)) {
                             Demander plus d’informations</button>
                          <?php else: ?>
                              <span style="color:#666; margin-left:0.5rem;">Statut : <?= htmlspecialchars(translateStatus($etatStr), ENT_QUOTES, 'UTF-8') ?></span>
+                             <?php if ($anyLinkedFinal): ?>
+                                <div style="color:#888; font-size:0.9rem;">Actions cachées : une ou plusieurs absences liées sont déjà finalisées.</div>
+                             <?php endif; ?>
                          <?php endif; ?>
                      <?php endif; ?>
                  </div>
@@ -489,24 +498,5 @@ if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['flash_message'])
     }
 })();
 </script>
-
-<!-- Debug floating button (temporary) -->
-<button id="debugClickBtn" title="Debug click test">TEST CLICK</button>
-<script>
-    (function(){
-        var b = document.getElementById('debugClickBtn');
-        if (!b) return;
-        b.addEventListener('click', function(ev){
-            console.log('[DEBUG] Debug button clicked', ev);
-            var r = b.getBoundingClientRect();
-            var cx = Math.round(r.left + r.width/2);
-            var cy = Math.round(r.top + r.height/2);
-            var topEl = document.elementFromPoint(cx, cy);
-            console.log('[DEBUG] elementFromPoint at debug button center:', topEl);
-            alert('Debug click registered. Voir console pour details.');
-        }, false);
-    })();
-</script>
-
 </body>
 </html>
