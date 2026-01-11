@@ -117,6 +117,13 @@ if ($page > $totalPages) {
 }
 $displayPage = array_slice($justificatifs, $offset, $limits);
 
+// debug dump: affiche le contenu envoyé à la vue en JSON si on ajoute ?dump=1
+if (isset($_GET['dump']) && (int)$_GET['dump'] === 1) {
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(array_values($displayPage), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    exit();
+}
+
 // compat vue
 $absences = $displayPage;
 $hasJustif = [];

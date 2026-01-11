@@ -16,9 +16,11 @@ $absencesData = new AbsencesData($pdo);
 //get absences by student id
 $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 
-// Send email for information about the justificatif to the student
-$MailRecap = new Mail($pdo);
-$success = $MailRecap->envoyerRecapitulatif($_SESSION['user_id']);
+$success = false;
+if (isset($_GET['send_recap']) && (string)$_GET['send_recap'] === '1') {
+    $MailRecap = new Mail($pdo);
+    $success = $MailRecap->envoyerRecapitulatif($_SESSION['user_id']);
+}
 
 //render the depot view
 require __DIR__.'/../View/php/depot.php';
