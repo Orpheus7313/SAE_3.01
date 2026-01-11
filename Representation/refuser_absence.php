@@ -3,6 +3,7 @@ session_start();
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
+require_once __DIR__ . '/../Model/Mail.php';
 
 include_once __DIR__ . '/utils/verify_connexion.php';
 
@@ -18,6 +19,7 @@ if (!isset($_POST['idAbsence'])) {
 }
 
 $idAbsence = (int)$_POST['idAbsence'];
+$commentaire = isset($_POST['commentaire_infos']) ? trim($_POST['commentaire_infos']) : null;
 
 // check if user is ENSEIGNANT_RESPONSABLE
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE') {
@@ -148,6 +150,9 @@ try {
     header('Location: /Representation/Details.php');
     exit();
 }
+
+$mailRefus = new Mail($pdo);
+$mailRefus->envoyerRefus($idAbsence, $commentaire);
 
 if ($okCount > 0) {
     $_SESSION['flash_message'] = 'Le refus a été effectué avec succès.';
