@@ -2,20 +2,20 @@
 # Création d'une application web <br> 
 
 ## Gestion des absences 
-Lapplication permettant de gérer les absences des étudiants.
+L'application permettant de gérer les absences des étudiants.
 Elle permet d’enregistrer les absences, d’ajouter des justificatifs et les consulter du côté élève.
 Les responsables pédagogiques peuvent gérer les absences et justificatifs en les consultant, les acceptant ou les refusant. 
 
 ## Fonctionnalités
-<li> Ajouter un justificatif lié à une absence (date, motif, commentaire, pièce jointe) </li>
-<li> Consulter les absences (historique) </li>
-<li> Valider, refuser ou demander plus d'informations sur les justificatifs des absences </li>
-<li> Envoi de mail de notification (récapitulatif du justificatif, notification de validation/refus) [PHPMailer] </li>
+Ajouter un justificatif lié à une absence (date, motif, commentaire, pièce jointe)
+Consulter les absences (historique) 
+Valider, refuser ou demander plus d'informations sur les justificatifs des absences
+Envoi de mail de notification (récapitulatif du justificatif, notification de validation/refus) [PHPMailer] 
 
 ## Outils utilisées
 
-<li> Langage : PHP, HTML/CSS, Liquibase </li>
-<li> Versioning : GitHub</li>
+Langage : PHP, HTML/CSS, Liquibase 
+Versioning : GitHub
 
 ## Installation 
 
