@@ -206,7 +206,27 @@ if (!isset($target)) {
                 <?php endif; ?>
 
                 <div class="justificatif-actions">
-                    <?php if (!empty($currentJid)): ?>
+                    <?php
+                        // Détecter la présence d'un fichier attaché au justificatif. On considère qu'un fichier
+                        // existe si le nom ou le chemin n'est pas vide. Gestion robuste selon que $j soit
+                        // un objet Justificatif ou un tableau associatif.
+                        $hasFile = false;
+                        $fileName = '';
+                        $filePath = '';
+                        if (is_object($j)) {
+                            if (method_exists($j, 'getNomFichier')) {
+                                $fileName = trim((string)$j->getNomFichier());
+                            }
+                            if (method_exists($j, 'getCheminFichier')) {
+                                $filePath = trim((string)$j->getCheminFichier());
+                            }
+                        } elseif (is_array($j)) {
+                            $fileName = trim((string)($j['nom'] ?? $j['nom_fichier'] ?? ''));
+                            $filePath = trim((string)($j['chemin'] ?? $j['chemin_fichier'] ?? ''));
+                        }
+                        $hasFile = ($fileName !== '' || $filePath !== '');
+                    ?>
+                    <?php if ($hasFile && !empty($currentJid)): ?>
                         <a class="btn-download" href="../../Representation/download_justificatif.php?jid=<?= urlencode((string)$currentJid) ?>">
                             Télécharger
                         </a>
