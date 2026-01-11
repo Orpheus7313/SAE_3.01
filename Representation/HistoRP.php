@@ -134,5 +134,14 @@ foreach ($displayPage as $entry) {
     if ($jid > 0) $hasJustif[$jid] = ((int)($entry['nb_fichiers'] ?? 0)) > 0;
 }
 
+// helper to build pagination URLs used by the view
+function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null) {
+    $params = ['page' => $page];
+    if ($filterDate) $params['filter_date'] = $filterDate;
+    if ($filterStatut) $params['filter_statut'] = $filterStatut;
+    if ($filterStudent !== null && $filterStudent !== '') $params['filter_student'] = $filterStudent;
+    return '?' . http_build_query($params);
+}
+
 require __DIR__ . '/../View/php/historiqueRP.php';
 ?>

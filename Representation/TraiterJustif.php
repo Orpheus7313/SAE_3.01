@@ -68,6 +68,8 @@ $allStudents = $userData->getAllStudents();
 // fetch filters from URL (kept for compatibility)
 $filterDate = isset($_GET['filter_date']) && $_GET['filter_date'] !== '' ? $_GET['filter_date'] : null;
 $filterStudent = isset($_GET['filter_student']) && $_GET['filter_student'] !== '' ? (int)$_GET['filter_student'] : null;
+// statut select (utilisé par la vue pour garder la sélection)
+$filterStatut = isset($_GET['filter_statut']) && $_GET['filter_statut'] !== '' ? strtoupper((string)$_GET['filter_statut']) : '';
 
 // Pagination
 $limits = 10;
@@ -130,6 +132,15 @@ $hasJustif = [];
 foreach ($displayPage as $entry) {
     $jid = (int)($entry['jid_for_details'] ?? $entry['id_justificatif'] ?? 0);
     if ($jid > 0) $hasJustif[$jid] = ((int)($entry['nb_fichiers'] ?? 0)) > 0;
+}
+
+// helper to build pagination URLs used by the view
+function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null) {
+    $params = ['page' => $page];
+    if ($filterDate) $params['filter_date'] = $filterDate;
+    if ($filterStatut) $params['filter_statut'] = $filterStatut;
+    if ($filterStudent !== null && $filterStudent !== '') $params['filter_student'] = $filterStudent;
+    return '?' . http_build_query($params);
 }
 
 require __DIR__ . '/../View/php/traiter_justificatifs.php';
