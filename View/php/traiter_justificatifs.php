@@ -25,6 +25,7 @@ if ($pdo) {
 // Default valours that make it unnable to warn the person if incluse alone
 // Valeurs par défaut pour éviter warnings si la vue est incluse seule
 $filterStatut = $filterStatut ?? '';
+$showStatusFilter = $showStatusFilter ?? true;
 $allStudents = $allStudents ?? [];
 $filterStudent = $filterStudent ?? '';
 $page = $page ?? 1;
@@ -46,7 +47,8 @@ $absences = $absences ?? [];
                 <label for="date-filter">Date :</label>
                 <input type="date" id="date-filter" name="filter_date" value="<?= htmlspecialchars($filterDate ?? '') ?>">
             </div>
-            <!--Filter each absence status -->
+            <!--Filter each absence status (only show if controller allows it) -->
+            <?php if ($showStatusFilter): ?>
             <div class="filter-control" id="status-filter-container">
                 <label for="status-filter">Statut :</label>
                 <select id="status-filter" name="filter_statut">
@@ -56,6 +58,7 @@ $absences = $absences ?? [];
                     <option value="RETURNED" <?= $filterStatut === "RETURNED" ? "selected" : "" ?>>À revoir</option>
                 </select>
             </div>
+            <?php endif; ?>
             <input type="hidden" name="page" value="1">
             <!--Filter for each students in database -->
             <div class="filter-control" id="student-filter-container">
@@ -155,5 +158,3 @@ $absences = $absences ?? [];
 
 </body>
 </html>
-
-
