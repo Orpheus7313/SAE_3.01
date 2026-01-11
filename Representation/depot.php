@@ -16,10 +16,6 @@ $absencesData = new AbsencesData($pdo);
 //get absences by student id
 $absences = $absencesData->getAbsencesByStudentId($_SESSION['user_id']);
 
-// Send email for information about the justificatif to the student
-// NOTE: Ne pas envoyer automatiquement le récapitulatif à chaque affichage de la page.
-// L'envoi doit être déclenché explicitement après la création d'un justificatif (upload_justificatif)
-// ou via un paramètre explicite pour debug/confirmation.
 $success = false;
 if (isset($_GET['send_recap']) && (string)$_GET['send_recap'] === '1') {
     $MailRecap = new Mail($pdo);
