@@ -117,26 +117,32 @@ class Mail {
     }
 
     /**
+     * Helper safe-escaper: force la valeur en string et appelle htmlspecialchars
+     */
+    private function esc($value): string {
+        return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    /**
      * Template HTML de récapitulatif utilisé par envoyerRecapitulatif().
      * @return string HTML
      */
-    private function templateRecapitulatif($nom, $prenom, $motif, $date_debut, $date_fin)
+    private function templateRecapitulatif($nom, $prenom, $motif, $date_debut, $date_fin, $commentaire = '')
     {
-        global $commentaire;
         return '
-            <html>
+            <html lang="fr">
              <head>
               <meta charset="UTF-8">
               <title>Récapitulatif de votre justificatif</title>
              </head>
              <body>
               <h3>Récapitulatif de votre justificatif d\'absence</h3>
-              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
-              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
-              <span><strong>Motif :</strong> ' . htmlspecialchars($motif) . '</span><br>
-              <span><strong>Date de début :</strong> ' . htmlspecialchars($date_debut) . '</span><br>
-              <span><strong>Date de fin :</strong> ' . htmlspecialchars($date_fin) . '</span><br>
-              <span><strong>Commentaire :</strong> '.htmlspecialchars($commentaire) . '</span><br>
+              <span><strong>Nom :</strong> ' . $this->esc($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . $this->esc($prenom) . '</span><br>
+              <span><strong>Motif :</strong> ' . $this->esc($motif) . '</span><br>
+              <span><strong>Date de début :</strong> ' . $this->esc($date_debut) . '</span><br>
+              <span><strong>Date de fin :</strong> ' . $this->esc($date_fin) . '</span><br>
+              <span><strong>Commentaire :</strong> '. $this->esc($commentaire) . '</span><br>
 
               <hr>
               <div style="text-align:center;color:#888;margin-top:20px;">
@@ -210,19 +216,19 @@ class Mail {
     private function templateDemandeSupplementaire($nom, $prenom, $motif, $date_debut, $date_fin, $com_resp)
     {
         return '
-            <html>
+            <html lang="fr">
              <head>
               <meta charset="UTF-8">
               <title>Demande d\'informations supplémentaires</title>
              </head>
              <body>
               <h3>Le responsable pédagogique demande plus d\'information à propos de votre absence</h3>
-              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
-              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
-              <span><strong>Motif :</strong> ' . htmlspecialchars($motif) . '</span><br>
-              <span><strong>Date de début :</strong> ' . htmlspecialchars($date_debut) . '</span><br>
-              <span><strong>Date de fin :</strong> ' . htmlspecialchars($date_fin) . '</span><br>
-              <span><strong>Commentaire du responsable :</strong> ' . htmlspecialchars($com_resp) . '</span><br>
+              <span><strong>Nom :</strong> ' . $this->esc($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . $this->esc($prenom) . '</span><br>
+              <span><strong>Motif :</strong> ' . $this->esc($motif) . '</span><br>
+              <span><strong>Date de début :</strong> ' . $this->esc($date_debut) . '</span><br>
+              <span><strong>Date de fin :</strong> ' . $this->esc($date_fin) . '</span><br>
+              <span><strong>Commentaire du responsable :</strong> ' . $this->esc($com_resp) . '</span><br>
 
               <hr>
               <div style="text-align:center;color:#888;margin-top:20px;">
@@ -285,9 +291,9 @@ class Mail {
             foreach ($absence['evalutations'] as $eval) {
                 $htmlEvalutation .= '
                 <div style="margin-bottom:12px;padding:10px;border:1px solid #ddd;border-radius:6px;">
-                    <strong>Matière :</strong> ' . htmlspecialchars($eval['matiere']) . '<br>
-                    <strong>Heure :</strong> ' . htmlspecialchars($eval['date_debut']) . ' → ' . htmlspecialchars($eval['date_fin']) . '<br>
-                    <strong>Enseignant :</strong> ' . htmlspecialchars($eval['enseignant']) . '<br>
+                    <strong>Matière :</strong> ' . $this->esc($eval['matiere']) . '<br>
+                    <strong>Heure :</strong> ' . $this->esc($eval['date_debut']) . ' → ' . $this->esc($eval['date_fin']) . '<br>
+                    <strong>Enseignant :</strong> ' . $this->esc($eval['enseignant']) . '<br>
                 </div>
                 ';
             }
@@ -296,16 +302,16 @@ class Mail {
         }
 
         return '
-            <html>
+            <html lang="fr">
              <head>
               <meta charset="UTF-8">
               <title>Contrôle lors de votre absence</title>
              </head>
              <body>
               <h3>Contrôle lors de votre absence</h3>
-              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
-              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
-              <span><strong> Date de l\'absence : </strong>'.htmlspecialchars($absence['absence_date']).'</span><br>
+              <span><strong>Nom :</strong> ' . $this->esc($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . $this->esc($prenom) . '</span><br>
+              <span><strong> Date de l\'absence : </strong>'. $this->esc($absence['absence_date']) .'</span><br>
               
               <h4>Nous vous informons qu\'un ou plusieurs contrôles sont prévus pendant votre période d\'absence :</h4>
               ' . $htmlEvalutation . '
