@@ -25,17 +25,27 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE')
     exit();
 }
 
+// Helper pour état final
+function isFinalEtat(?string $etat): bool {
+    $e = strtoupper((string)($etat ?? ''));
+    // Considérer RETURNED (à revoir) comme état final également
+    return in_array($e, ['VALIDATE', 'DECLINED', 'RETURNED'], true);
+}
+
+// Empêcher le traitement si l'absence elle-même est déjà dans un état final
+$absenceDetails = $absencesData->getAbsenceDetailsById($idAbsence);
+if ($absenceDetails !== null && isFinalEtat($absenceDetails['statut_absence'] ?? null)) {
+    $_SESSION['flash_message'] = 'Impossible de traiter : l\'absence est déjà ' . ($absenceDetails['statut_absence'] ?? 'finale') . '.';
+    $_SESSION['current_absence_id'] = $idAbsence;
+    header('Location: /Representation/Details.php');
+    exit();
+}
+
 // Si le formulaire fournit un justificatif précis, ne traiter que les absences liées à CE justificatif
 $postedJustifId = isset($_POST['justif_id']) ? (int)$_POST['justif_id'] : null;
 
 // Récupérer tous les justificatifs liés à cette absence
 $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
-
-// Helper pour état final
-function isFinalEtat(?string $etat): bool {
-    $e = strtoupper((string)($etat ?? ''));
-    return in_array($e, ['VALIDATE', 'DECLINED'], true);
-}
 
 // Si aucun justificatif trouvé, on se rabat sur la validation d'une seule absence
 $allToValidate = [];
@@ -98,6 +108,14 @@ try {
         $pdo->beginTransaction();
     }
     foreach ($allToValidate as $aid) {
+        // Ne pas modifier une absence qui est déjà dans un état final
+        $det = $absencesData->getAbsenceDetailsById($aid);
+        if ($det !== null && isFinalEtat($det['statut_absence'] ?? null)) {
+            // marquer comme erreur sans écraser
+            $errors[] = $aid;
+            continue;
+        }
+
         $res = $absencesData->setAbsenceStatus($aid, 'VALIDATE');
         if ($res) {
             $okCount++;

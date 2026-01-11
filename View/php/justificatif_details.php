@@ -27,6 +27,9 @@ if (!isset($target)) {
             justify-content: center;
             background: rgba(0, 0, 0, 0.4);
             z-index: 9999;
+            /* Par défaut, ne pas intercepter les clics : laisser passer les événements au contenu en dessous
+               La popup (status-popup-content) va explicitement capter les clics quand elle sera affichée. */
+            pointer-events: none;
         }
 
         .status-popup .status-popup-content {
@@ -37,6 +40,8 @@ if (!isset($target)) {
             text-align: center;
             max-width: 420px;
             width: 90%;
+            /* permettre l'interaction uniquement avec le contenu */
+            pointer-events: auto;
         }
 
         .status-popup .status-popup-content p {
@@ -54,6 +59,22 @@ if (!isset($target)) {
             color: #fff;
             border-radius: 4px;
             text-decoration: none;
+        }
+
+        /* Debug floating button (temporary) */
+        #debugClickBtn {
+            position: fixed;
+            bottom: 16px;
+            right: 16px;
+            background: rgba(46, 204, 113, 0.95);
+            color: #fff;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            z-index: 30000 !important;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+            pointer-events: auto !important;
         }
     </style>
 </head>
@@ -103,6 +124,8 @@ if (!isset($target)) {
                     $etatStr = $j['etat'] ?? $j['status'] ?? null;
                 }
                 $etatStr = strtoupper((string)($etatStr ?? ''));
+                // suffixe unique pour éviter les collisions d'IDs quand plusieurs justificatifs sont affichés
+                $uniq = $currentJid ?: $idAbsence;
             ?>
              <section class="absence-details">
                 <?php if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE' && !empty($absenceDetails)): ?>
@@ -197,48 +220,73 @@ if (!isset($target)) {
                     <?php
                     // Only show action buttons if the current user is RP and the justificatif is NOT already VALIDATE or DECLINED
                     if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE'):
-                        $isFinal = in_array($etatStr, ['VALIDATE', 'DECLINED'], true);
-                        if (!$isFinal):
+                        $isFinal = in_array($etatStr, ['VALIDATE', 'DECLINED', 'RETURNED'], true);
+                        // Also hide actions if any linked absence is already final
+                        $anyLinkedFinal = false;
+                        foreach ($linkedAbsences as $la) {
+                            $laEtat = strtoupper((string)($la['statut_absence'] ?? $la['status'] ?? ''));
+                            if (in_array($laEtat, ['VALIDATE','DECLINED','RETURNED'], true)) { $anyLinkedFinal = true; break; }
+                        }
+                        if (!$isFinal && !$anyLinkedFinal):
                     ?>
-                        <!--Validate -->
-                        <form method="POST" action="../../Representation/valider_absence.php" style="display:inline;">
-                            <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
-                            <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
-                            <button class="btn-action btn-validate" type="submit">Valider</button>
-                        </form>
+                        <!--Validate / Refuse / Demander : les boutons ouvrent une zone de texte, l'envoi est fait via le formulaire contenu dans la zone -->
+                        <button class="btn-action btn-validate" type="button" data-target="zoneValidate_<?= $uniq ?>" onclick="openZone('zoneValidate_<?= $uniq ?>', this); return false;">Valider</button>
 
-                        <form method="POST" action="../../Representation/refuser_absence.php" style="display:inline;">
-                            <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
-                            <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
-                            <button class="btn-action btn-refuse" type="submit">Refuser</button>
-                        </form>
+                        <button class="btn-action btn-refuse" type="button" data-target="zoneRefuse_<?= $uniq ?>" onclick="openZone('zoneRefuse_<?= $uniq ?>', this); return false;">Refuser</button>
 
-                        <form method="POST" action="../../Representation/demander_infos.php" style="display:inline;">
-                            <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
-                            <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
-                            <button type="button"
-                                    class="btn-action btn-info"
-                                    onclick="document.getElementById('zoneInfos').style.display='block'">
-                                Demander plus d’informations</button>
-                        </form>
-                        <?php else: ?>
-                            <span style="color:#666; margin-left:0.5rem;">Statut : <?= htmlspecialchars(translateStatus($etatStr), ENT_QUOTES, 'UTF-8') ?></span>
-                        <?php endif; ?>
-                    <?php endif; ?>
-                </div>
-                <?php endif; ?>
+                        <button type="button"
+                                class="btn-action btn-info"
+                                data-target="zoneInfos_<?= $uniq ?>"
+                                onclick="openZone('zoneInfos_<?= $uniq ?>', this); return false;">
+                            Demander plus d’informations</button>
+                         <?php else: ?>
+                             <span style="color:#666; margin-left:0.5rem;">Statut : <?= htmlspecialchars(translateStatus($etatStr), ENT_QUOTES, 'UTF-8') ?></span>
+                             <?php if ($anyLinkedFinal): ?>
+                                <div style="color:#888; font-size:0.9rem;">Actions cachées : une ou plusieurs absences liées sont déjà finalisées.</div>
+                             <?php endif; ?>
+                         <?php endif; ?>
+                     <?php endif; ?>
+                 </div>
+                 <?php endif; ?>
 
-                <!--                //Hidden text area appears after clicking on "Request more information"-->
-                <div id="zoneInfos" style="display:none; margin-top:10px;">
+                <!-- Hidden text areas for actions (unique per justificatif) -->
+                <div id="zoneInfos_<?= $uniq ?>" style="display:none; margin-top:10px;">
 
                     <form method="POST" action="../../Representation/demander_infos.php">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
                         <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
-                        <label for="maZoneTexte" class="sr-only">Commentaire de demande d'informations</label>
-                        <textarea name="commentaire_infos" id="maZoneTexte" rows="4" cols="50"
+                        <label for="maZoneTexte_<?= $uniq ?>" class="sr-only">Commentaire de demande d'informations</label>
+                        <textarea name="commentaire_infos" id="maZoneTexte_<?= $uniq ?>" rows="4" cols="50"
                                   placeholder="Demander plus d'informations..."></textarea><br>
                         <button type="submit" class="btn-action btn-info-submit">Envoyer la demande</button>
+                        <button type="button" class="action-cancel" onclick="cancelZone('.btn-info[data-target=zoneInfos_<?= $uniq ?>]', this); return false;">Annuler</button>
+                    </form>
+                </div>
+
+                <div id="zoneValidate_<?= $uniq ?>" style="display:none; margin-top:10px;">
+                    <form method="POST" action="../../Representation/valider_absence.php">
+                        <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
+                        <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
+                        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                        <label for="maZoneTexte_validate_<?= $uniq ?>" class="sr-only">Commentaire de validation (optionnel)</label>
+                        <textarea name="commentaire_infos" id="maZoneTexte_validate_<?= $uniq ?>" rows="4" cols="50"
+                                  placeholder="Ajouter un commentaire (optionnel) pour la validation..."></textarea><br>
+                        <button type="submit" class="btn-action btn-validate-submit">Valider</button>
+                        <button type="button" class="action-cancel" onclick="cancelZone('.btn-validate[data-target=zoneValidate_<?= $uniq ?>]', this); return false;">Annuler</button>
+                    </form>
+                </div>
+
+                <div id="zoneRefuse_<?= $uniq ?>" style="display:none; margin-top:10px;">
+                    <form method="POST" action="../../Representation/refuser_absence.php">
+                        <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
+                        <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
+                        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                        <label for="maZoneTexte_refuse_<?= $uniq ?>" class="sr-only">Commentaire de refus (optionnel)</label>
+                        <textarea name="commentaire_infos" id="maZoneTexte_refuse_<?= $uniq ?>" rows="4" cols="50"
+                                  placeholder="Ajouter un commentaire (optionnel) pour le refus..."></textarea><br>
+                        <button type="submit" class="btn-action btn-refuse-submit">Refuser</button>
+                        <button type="button" class="action-cancel" onclick="cancelZone('.btn-refuse[data-target=zoneRefuse_<?= $uniq ?>]', this); return false;">Annuler</button>
                     </form>
                 </div>
 
@@ -330,5 +378,125 @@ if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['flash_message'])
 
 <?php include_once(__DIR__ . '/components/footer.php') ?>
 
+<!-- Fonctions JS inline fallback pour ouvrir/annuler les zones si les écouteurs ne sont pas attachés -->
+<script>
+        function openZone(id, btn) {
+            try {
+                var zone = document.getElementById(id);
+                if (!zone) return;
+                zone.style.display = 'block';
+                if (btn) btn.style.display = 'none';
+                var ta = zone.querySelector('textarea');
+                if (ta) ta.focus();
+            } catch (e) {
+                console.error('openZone error', e);
+            }
+        }
+
+        function cancelZone(showSelector, btn) {
+            try {
+                var zone = btn && btn.closest ? btn.closest('div[id^="zone"]') : null;
+                if (zone) zone.style.display = 'none';
+                if (showSelector) {
+                    try {
+                        var trigger = document.querySelector(showSelector);
+                        if (trigger) trigger.style.display = '';
+                    } catch (e) { /* ignore invalid selector */ }
+                } else {
+                    var section = btn && btn.closest ? btn.closest('section') : null;
+                    if (section) {
+                        var hiddenBtn = section.querySelector('.btn-action[style*="display: none"]');
+                        if (hiddenBtn) hiddenBtn.style.display = '';
+                    }
+                }
+            } catch (e) {
+                console.error('cancelZone error', e);
+            }
+        }
+    </script>
+
+<!-- Diagnostic & unblock script: détecte les overlays couvrant la page et les rend non bloquants -->
+<script>
+(function(){
+    function parseZIndex(v){
+        var i = parseInt(v,10);
+        return isNaN(i) ? 0 : i;
+    }
+    function area(rect){
+        if (!rect) return 0;
+        return Math.max(0, rect.width) * Math.max(0, rect.height);
+    }
+    function detectAndUnblock(){
+        try {
+            var vpArea = window.innerWidth * window.innerHeight;
+            var candidates = [];
+            var all = document.querySelectorAll('body *');
+            all.forEach(function(el){
+                try {
+                    var st = window.getComputedStyle(el);
+                    if (!st) return;
+                    var pos = st.position;
+                    var zi = parseZIndex(st.zIndex);
+                    if ((pos === 'fixed' || pos === 'absolute' || pos === 'sticky') && zi >= 1000) {
+                        var r = el.getBoundingClientRect();
+                        var a = area(r);
+                        var coverage = a / vpArea;
+                        candidates.push({el: el, z: zi, rect: r, coverage: coverage, pos: pos});
+                    }
+                } catch(e){ /* ignore computed style failures */ }
+            });
+
+            if (candidates.length === 0) {
+                console.log('[Diagnose] Aucun overlay suspect détecté (z-index >= 1000).');
+            } else {
+                console.warn('[Diagnose] Overlays suspects trouvés (z-index>=1000):', candidates.length);
+            }
+
+            // Whitelist: autoriser header, footer, et la popup-content
+            function isWhitelisted(el) {
+                if (!el) return false;
+                if (el.id === 'statusPopup') return true;
+                if (el.classList && el.classList.contains('status-popup-content')) return true;
+                if (el.tagName && (el.tagName.toLowerCase() === 'header' || el.tagName.toLowerCase() === 'footer')) return true;
+                return false;
+            }
+
+            // Désactiver pointer-events pour tous les candidats non whitelistés
+            candidates.forEach(function(c){
+                try {
+                    if (isWhitelisted(c.el)) {
+                        console.log('[Diagnose] overlay whitelisted, skip', c.el, 'z=', c.z);
+                        return;
+                    }
+                    // Add outline for visibility
+                    try { c.el.style.outline = '3px dashed rgba(255,0,0,0.6)'; } catch(e){}
+                    // force pointer-events none
+                    try { c.el.style.pointerEvents = 'none'; } catch(e){}
+                    console.warn('[Diagnose] Disabled pointer-events on overlay', c.el, 'z=', c.z, 'coverage=', (c.coverage*100).toFixed(1)+'%');
+                } catch(e) { console.error('[Diagnose] error handling candidate', e); }
+            });
+
+            // After modifications, log what element is at the center of a sample button (if present)
+            var btn = document.querySelector('.btn-action');
+            if (btn) {
+                var r = btn.getBoundingClientRect();
+                var cx = Math.round(r.left + r.width/2);
+                var cy = Math.round(r.top + r.height/2);
+                var topEl = document.elementFromPoint(cx, cy);
+                console.log('[Diagnose] elementFromPoint at btn center after unblock:', topEl);
+            }
+
+        } catch (e) {
+            console.error('[Diagnose] erreur detectAndUnblock', e);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', detectAndUnblock);
+    } else {
+        detectAndUnblock();
+    }
+})();
+</script>
 </body>
 </html>

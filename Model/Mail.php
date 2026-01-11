@@ -117,26 +117,32 @@ class Mail {
     }
 
     /**
+     * Helper safe-escaper: force la valeur en string et appelle htmlspecialchars
+     */
+    private function esc($value): string {
+        return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    }
+
+    /**
      * Template HTML de récapitulatif utilisé par envoyerRecapitulatif().
      * @return string HTML
      */
-    private function templateRecapitulatif($nom, $prenom, $motif, $date_debut, $date_fin)
+    private function templateRecapitulatif($nom, $prenom, $motif, $date_debut, $date_fin, $commentaire = '')
     {
-        global $commentaire;
         return '
-            <html>
+            <html lang="fr">
              <head>
               <meta charset="UTF-8">
               <title>Récapitulatif de votre justificatif</title>
              </head>
              <body>
               <h3>Récapitulatif de votre justificatif d\'absence</h3>
-              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
-              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
-              <span><strong>Motif :</strong> ' . htmlspecialchars($motif) . '</span><br>
-              <span><strong>Date de début :</strong> ' . htmlspecialchars($date_debut) . '</span><br>
-              <span><strong>Date de fin :</strong> ' . htmlspecialchars($date_fin) . '</span><br>
-              <span><strong>Commentaire :</strong> '.htmlspecialchars($commentaire) . '</span><br>
+              <span><strong>Nom :</strong> ' . $this->esc($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . $this->esc($prenom) . '</span><br>
+              <span><strong>Motif :</strong> ' . $this->esc($motif) . '</span><br>
+              <span><strong>Date de début :</strong> ' . $this->esc($date_debut) . '</span><br>
+              <span><strong>Date de fin :</strong> ' . $this->esc($date_fin) . '</span><br>
+              <span><strong>Commentaire :</strong> '. $this->esc($commentaire) . '</span><br>
 
               <hr>
               <div style="text-align:center;color:#888;margin-top:20px;">
@@ -210,19 +216,19 @@ class Mail {
     private function templateDemandeSupplementaire($nom, $prenom, $motif, $date_debut, $date_fin, $com_resp)
     {
         return '
-            <html>
+            <html lang="fr">
              <head>
               <meta charset="UTF-8">
               <title>Demande d\'informations supplémentaires</title>
              </head>
              <body>
               <h3>Le responsable pédagogique demande plus d\'information à propos de votre absence</h3>
-              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
-              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
-              <span><strong>Motif :</strong> ' . htmlspecialchars($motif) . '</span><br>
-              <span><strong>Date de début :</strong> ' . htmlspecialchars($date_debut) . '</span><br>
-              <span><strong>Date de fin :</strong> ' . htmlspecialchars($date_fin) . '</span><br>
-              <span><strong>Commentaire du responsable :</strong> ' . htmlspecialchars($com_resp) . '</span><br>
+              <span><strong>Nom :</strong> ' . $this->esc($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . $this->esc($prenom) . '</span><br>
+              <span><strong>Motif :</strong> ' . $this->esc($motif) . '</span><br>
+              <span><strong>Date de début :</strong> ' . $this->esc($date_debut) . '</span><br>
+              <span><strong>Date de fin :</strong> ' . $this->esc($date_fin) . '</span><br>
+              <span><strong>Commentaire du responsable :</strong> ' . $this->esc($com_resp) . '</span><br>
 
               <hr>
               <div style="text-align:center;color:#888;margin-top:20px;">
@@ -275,6 +281,146 @@ class Mail {
     }
 
     /**
+     * Template HTML pour valider l'absence.
+     */
+    private function templateValidation($nom, $prenom, $motif, $date_debut, $date_fin, $com_resp)
+    {
+        return '
+            <html>
+             <head>
+              <meta charset="UTF-8">
+              <title>Validation du justificatif de votre absence</title>
+             </head>
+             <body>
+              <h3>Le responsable pédagogique a validé votre absence</h3>
+              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
+              <span><strong>Motif :</strong> ' . htmlspecialchars($motif) . '</span><br>
+              <span><strong>Date de début :</strong> ' . htmlspecialchars($date_debut) . '</span><br>
+              <span><strong>Date de fin :</strong> ' . htmlspecialchars($date_fin) . '</span><br>
+              <span><strong>Commentaire du responsable :</strong> ' . htmlspecialchars($com_resp) . '</span><br>
+
+              <hr>
+              <div style="text-align:center;color:#888;margin-top:20px;">
+                <span>Université Polytechnique Hauts-de-France</span><br>
+                <span>Cet e-mail a été généré automatiquement par l\'UPHF.</span><br>
+                <img src="cid:uphf_logo" alt="UPHF" style="width:120px;">
+              </div>
+             </body>
+            </html>';
+    }
+
+    /**
+     * Envoie la validation de l'absence.
+     */
+    public function envoyerValidation($idAbsence, $commentaire)
+    {
+        $justData = new JustificatifData($this->pdo);
+        $justificatif = $justData->getJustificatifsByAbsence($idAbsence)[0] ?? null;
+
+        if (!$justificatif) {
+            return false;
+        }
+
+        $absence = new AbsencesData($this->pdo);
+        $details = $absence->getAbsenceDetailsById($idAbsence) ?? [];
+
+        $nom = $details['nom_etudiant'] ?? $details['nom'] ?? '';
+        $prenom = $details['prenom'] ?? $details['prenom_etudiant'] ?? '';
+        $motif = $justificatif->getMotif() ?? '';
+        $date_debut = $justificatif->getDateDebut() ?? '';
+        $date_fin = $justificatif->getDateFin() ?? '';
+        $commentaire = $commentaire ?? '';
+
+        $html = $this->templateValidation(
+            $nom, $prenom, $motif, $date_debut, $date_fin, $commentaire
+        );
+
+        $logoPath = __DIR__ . '/../images/UPHF_logo.png';
+
+        $mail = (new Mail())
+            ->to($details['email'] ?? 'erincousin77@yahoo.fr')
+            ->subject("Validation de votre justificatif d'absence")
+            ->body($html);
+
+        if (file_exists($logoPath)) {
+            $mail->attachImage($logoPath, 'uphf_logo');
+        }
+
+        return $mail->send();
+    }
+
+    /**
+     * Template HTML pour refuser l'absence.
+     */
+    private function templateRefus($nom, $prenom, $motif, $date_debut, $date_fin, $com_resp)
+    {
+        return '
+            <html>
+             <head>
+              <meta charset="UTF-8">
+              <title>Refus du justificatif de votre absence</title>
+             </head>
+             <body>
+              <h3>Le responsable pédagogique a refusé votre justifictaif d\'absence</h3>
+              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
+              <span><strong>Motif :</strong> ' . htmlspecialchars($motif) . '</span><br>
+              <span><strong>Date de début :</strong> ' . htmlspecialchars($date_debut) . '</span><br>
+              <span><strong>Date de fin :</strong> ' . htmlspecialchars($date_fin) . '</span><br>
+              <span><strong>Commentaire du responsable :</strong> ' . htmlspecialchars($com_resp) . '</span><br>
+
+              <hr>
+              <div style="text-align:center;color:#888;margin-top:20px;">
+                <span>Université Polytechnique Hauts-de-France</span><br>
+                <span>Cet e-mail a été généré automatiquement par l\'UPHF.</span><br>
+                <img src="cid:uphf_logo" alt="UPHF" style="width:120px;">
+              </div>
+             </body>
+            </html>';
+    }
+
+    /**
+     * Envoie le refus du justificatif de l'absence.
+     */
+    public function envoyerRefus($idAbsence, $commentaire)
+    {
+        $justData = new JustificatifData($this->pdo);
+        $justificatif = $justData->getJustificatifsByAbsence($idAbsence)[0] ?? null;
+
+        if (!$justificatif) {
+            return false;
+        }
+
+        $absence = new AbsencesData($this->pdo);
+        $details = $absence->getAbsenceDetailsById($idAbsence) ?? [];
+
+        $nom = $details['nom_etudiant'] ?? $details['nom'] ?? '';
+        $prenom = $details['prenom'] ?? $details['prenom_etudiant'] ?? '';
+        $motif = $justificatif->getMotif() ?? '';
+        $date_debut = $justificatif->getDateDebut() ?? '';
+        $date_fin = $justificatif->getDateFin() ?? '';
+        $commentaire = $commentaire ?? '';
+
+        $html = $this->templateRefus(
+            $nom, $prenom, $motif, $date_debut, $date_fin, $commentaire
+        );
+
+        $logoPath = __DIR__ . '/../images/UPHF_logo.png';
+
+        $mail = (new Mail())
+            ->to($details['email'] ?? 'erincousin77@yahoo.fr')
+            ->subject("Refus de votre justificatif d'absence")
+            ->body($html);
+
+        if (file_exists($logoPath)) {
+            $mail->attachImage($logoPath, 'uphf_logo');
+        }
+
+        return $mail->send();
+    }
+
+    /**
      * Template de prévention de contrôle et envoi associé.
      */
     private function templatePreventionControle($nom, $prenom, $absence)
@@ -285,9 +431,9 @@ class Mail {
             foreach ($absence['evalutations'] as $eval) {
                 $htmlEvalutation .= '
                 <div style="margin-bottom:12px;padding:10px;border:1px solid #ddd;border-radius:6px;">
-                    <strong>Matière :</strong> ' . htmlspecialchars($eval['matiere']) . '<br>
-                    <strong>Heure :</strong> ' . htmlspecialchars($eval['date_debut']) . ' → ' . htmlspecialchars($eval['date_fin']) . '<br>
-                    <strong>Enseignant :</strong> ' . htmlspecialchars($eval['enseignant']) . '<br>
+                    <strong>Matière :</strong> ' . $this->esc($eval['matiere']) . '<br>
+                    <strong>Heure :</strong> ' . $this->esc($eval['date_debut']) . ' → ' . $this->esc($eval['date_fin']) . '<br>
+                    <strong>Enseignant :</strong> ' . $this->esc($eval['enseignant']) . '<br>
                 </div>
                 ';
             }
@@ -296,16 +442,16 @@ class Mail {
         }
 
         return '
-            <html>
+            <html lang="fr">
              <head>
               <meta charset="UTF-8">
               <title>Contrôle lors de votre absence</title>
              </head>
              <body>
               <h3>Contrôle lors de votre absence</h3>
-              <span><strong>Nom :</strong> ' . htmlspecialchars($nom) . '</span><br>
-              <span><strong>Prénom :</strong> ' . htmlspecialchars($prenom) . '</span><br>
-              <span><strong> Date de l\'absence : </strong>'.htmlspecialchars($absence['absence_date']).'</span><br>
+              <span><strong>Nom :</strong> ' . $this->esc($nom) . '</span><br>
+              <span><strong>Prénom :</strong> ' . $this->esc($prenom) . '</span><br>
+              <span><strong> Date de l\'absence : </strong>'. $this->esc($absence['absence_date']) .'</span><br>
               
               <h4>Nous vous informons qu\'un ou plusieurs contrôles sont prévus pendant votre période d\'absence :</h4>
               ' . $htmlEvalutation . '
