@@ -14,7 +14,7 @@ Envoi de mail de notification (récapitulatif du justificatif, notification de v
 
 ## Outils utilisées
 
-Langage : PHP, HTML/CSS, Liquibasen JavaScript
+Langage : PHP, HTML/CSS, Liquibase, JavaScript <br>
 Versioning : GitHub
 
 ## Installation 
