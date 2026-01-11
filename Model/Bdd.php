@@ -359,27 +359,27 @@ class Bdd
                 // Calculer l'id de l'étudiant en base (id_user) une seule fois
                 $idEtudiantDb = $this->selectIdWhereIdentifiant($id_user);
 
+
+                // $profs contient souvent "NOM PRENOM". Avant on mettait la même valeur dans nom ET prenom,
+                // ce qui génère "NOM PRENOM NOM PRENOM" à l'affichage quand on concatène prenom+nom.
+                $profsNorm = trim(preg_replace('/\s+/', ' ', (string)$profs));
+                $nomProf = $profsNorm;
+                $prenomProf = null;
+
+                $parts = $profsNorm !== '' ? preg_split('/\s+/', $profsNorm) : [];
                 //Creates a prof(if doesn't exist), his identifiant(or INE if you want, that we use for connexion) would be his NAME SURNAME that we have in $profs
                 //and adds to a $enseignants so the next recording won't recreate a prof
-                if (!in_array($profs, array_column($enseignants, 1))) {
-                    if ($profs != null) {
-                        // $profs contient souvent "NOM PRENOM". Avant on mettait la même valeur dans nom ET prenom,
-                        // ce qui génère "NOM PRENOM NOM PRENOM" à l'affichage quand on concatène prenom+nom.
-                        $profsNorm = trim(preg_replace('/\s+/', ' ', (string)$profs));
-                        $nomProf = $profsNorm;
+                if (is_array($parts) && count($parts) >= 2) {
+                    // Hypothèse la plus fréquente dans les exports: "NOM PRENOM".
+                    // On met NOM = premier token, PRENOM = reste.
+                    $nomProf = array_shift($parts);
+                    $prenomProf = trim(implode(' ', $parts));
+                    if ($prenomProf === '') {
                         $prenomProf = null;
-
-                        $parts = $profsNorm !== '' ? preg_split('/\s+/', $profsNorm) : [];
-                        if (is_array($parts) && count($parts) >= 2) {
-                            // Hypothèse la plus fréquente dans les exports: "NOM PRENOM".
-                            // On met NOM = premier token, PRENOM = reste.
-                            $nomProf = array_shift($parts);
-                            $prenomProf = trim(implode(' ', $parts));
-                            if ($prenomProf === '') {
-                                $prenomProf = null;
-                            }
-                        }
-
+                    }
+                }
+                if (!in_array($nomProf, array_column($enseignants, 1))) {
+                    if ($profs != null) {
                         $this->createUser($profsNorm, $nomProf, $prenomProf, password_hash($profsNorm, PASSWORD_DEFAULT), "ENSEIGNANT");
                         array_push($enseignants, [$profsNorm, $profsNorm]);
                     } else {
@@ -414,10 +414,15 @@ class Bdd
                 //and adds to a $absences so if it repeats for some reason, it won't be recreated
                 //If absence is already justified, it creates a justificatif for this absence, and also makes a connection between absence and justificatif
                 if (!in_array(array($idEtudiantDb, $id_cours), $absences)) {
-                    if ($justification == "Absence justifiée") {
+                    if ($justification == "Absence justifiée" || $commentaire != "") {
                         // createAbsence attend l'identifiant (INE) du CSV, ok
-                        $id_absence = $this->createAbsence($id_user, $id_cours, 'VALIDATE');
-                        $id_justif = $this->createJustificatif($date_debut, $date_fin, $motifAbsence, $commentaire);
+                        if($justification == "Absence justifiée") {
+                            $id_absence = $this->createAbsence($id_user, $id_cours, 'VALIDATE');
+                            $id_justif = $this->createJustificatif($date_debut, $date_fin, $motifAbsence, $commentaire, null, null, 'VALIDATE');
+                        } if($justification == "Non justifié") {
+                            $id_absence = $this->createAbsence($id_user, $id_cours, 'PENDING');
+                            $id_justif = $this->createJustificatif($date_debut, $date_fin, $motifAbsence, $commentaire, null, null, 'PENDING');
+                        }
                         $this->createAbsJustif($id_justif, $id_absence);
                     } else {
                         $this->createAbsence($id_user, $id_cours);
