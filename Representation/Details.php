@@ -68,20 +68,43 @@ $justifId = $rawJustifId !== null ? (int)$rawJustifId : null;
 $justData = new JustificatifData($pdo);
 $justificatifs = [];
 $absenceDetails = null;
-$linkedAbsences = []; // liste des absences/cours liés au justificatif (si on affiche un justificatif)
+$linkedAbsences = [];
 
 if ($justifId !== null && $justifId > 0) {
     $just = $justData->getJustificatifById($justifId);
+
+    // Fallback: certains liens pointent vers un justificatif qui existe mais n'a pas d'absence/fichier,
+    // ou vers un id plus valide dans un "groupe". Dans ce cas, on tente de récupérer au moins une absence liée.
+    if ($just === null) {
+        // essayer de retrouver une absence liée à ce justificatif
+        try {
+            $stmt = $pdo->prepare('SELECT id_absence FROM abs_justif WHERE id_justificatif = :jid LIMIT 1');
+            $stmt->execute([':jid' => $justifId]);
+            $aid = $stmt->fetchColumn();
+            if ($aid) {
+                $idAbsence = (int)$aid;
+                $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
+                if (!empty($justificatifs)) {
+                    // prendre le premier justificatif existant
+                    $justificatifs = [$justificatifs[0]];
+                    $justifId = (int)$justificatifs[0]->getIdJustificatif();
+                    $just = $justificatifs[0];
+                }
+            }
+        } catch (Throwable $e) {
+            // noop; on gérera plus bas
+        }
+    }
+
     if ($just !== null) {
-        $justificatifs[] = $just;
-        // try to set associated absence id for context
+        $justificatifs = [$just];
         $idAbsence = $just->getIdAbsence() ?? $idAbsence;
-        // load absenceDetails if responsable
-        if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') {
+
+        if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE' && $idAbsence > 0) {
             $absenceDetails = $absencesData->getAbsenceDetailsById((int)$idAbsence);
         }
-        // Récupérer la liste des absences / cours associés au justificatif
-        $linkedAbsences = $justData->getAbsencesdataForJustificatif($justifId);
+
+        $linkedAbsences = $justData->getAbsencesdataForJustificatif((int)$justifId);
     }
 } else {
     // if there is no id justificatif, we have to use it with id_absence
@@ -108,27 +131,19 @@ if ($justifId !== null && $justifId > 0) {
     }
 }
 
-// if again there isn't any id valable redirect the person to another file
+// si pas de justificatif et pas d'absence, redirection propre
 if (($idAbsence <= 0) && empty($justificatifs)) {
-    // determine person's status in order to give him wich "rôles" her need for the historique
     $redirect = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') ? '/Representation/HistoRP.php' : '/Representation/HistoAbsence.php';
-    header('Location: ' . $redirect . '?error=missing_id');
+    header('Location: ' . $redirect . '?error=not_found');
     exit();
 }
 
-// Determine where to return after viewing details: allow an 'origin' parameter from the link/form
-$origin = null;
-if (isset($_GET['origin'])) $origin = $_GET['origin'];
-if (isset($_POST['origin'])) $origin = $_POST['origin'];
+$mode = isset($_GET['mode']) ? (string)$_GET['mode'] : null;
+$isReadOnly = ($mode === 'history');
 
 $target = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE')
     ? '/Representation/HistoRP.php'
     : '/Representation/HistoAbsence.php';
-
-// If the caller told us it came from the traiter page, return there instead
-if ($origin === 'traiter' && isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') {
-    $target = '/Representation/TraiterJustif.php';
-}
 
 require( __DIR__ . '/../View/php/justificatif_details.php');
 

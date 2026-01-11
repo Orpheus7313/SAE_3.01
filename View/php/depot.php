@@ -1,13 +1,24 @@
 <?php
 require_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
 require_once __DIR__ . '/../../Representation/logger.php';
+require_once __DIR__ . '/../../Model/Bdd.php';
+
+// Obtenir une connexion PDO pour le log (si possible)
+$pdo = null;
+try {
+    $bdd = Bdd::getInstance();
+    $pdo = $bdd->getConnection();
+} catch (Throwable $e) {
+    $pdo = null;
+}
 
 // Retrieving previous values ​​(after error) if present
 $oldInput = $_SESSION['old_input'] ?? null;
-if ($oldInput) {
-}
 
-logAction($pdo, 'Depot de justificatifs', );
+// logger seulement si on a une connexion
+if ($pdo instanceof PDO) {
+    logAction($pdo, 'Depot de justificatifs', 'Affichage du formulaire de dépôt');
+}
 ?>
 
 <!DOCTYPE html>
