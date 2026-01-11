@@ -6,36 +6,42 @@ use PHPUnit\Framework\TestCase;
 
 require_once __DIR__ . '/../Model/userData.php';
 require_once __DIR__ . '/../Model/User.php';
+require_once __DIR__ . '/../Model/Bdd.php';
 
 final class UserDataTest extends TestCase
 {
     private PDO $pdo;
+    private $repo;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->pdo = $this->createPgPdoOrSkip();
+
+        // Forcer l'utilisation du singleton Bdd fourni par l'application.
+        if (!class_exists('Bdd')) {
+            $this->markTestSkipped('La classe Bdd n\'est pas disponible dans cet environnement de test.');
+        }
+
+        try {
+            $bdd = Bdd::getInstance();
+            $this->pdo = $bdd->getConnection();
+        } catch (\Throwable $e) {
+            $this->markTestSkipped('Impossible d\'obtenir une connexion depuis Bdd : ' . $e->getMessage());
+        }
+
+        if (!($this->pdo instanceof PDO)) {
+            $this->markTestSkipped('La connexion fournie par Bdd n\'est pas une instance de PDO.');
+        }
+
+        // Initialiser le repository qu'on teste
+        $this->repo = new UserData($this->pdo);
     }
 
-    private function createPgPdoOrSkip(): PDO
+    // Ajout d'un helper pour afficher les tests réussis (comme dans AbsencesDataTest)
+    private function announceSuccess(string $testName): void
     {
-        $dsn = getenv('TEST_PG_DSN');
-        $user = getenv('TEST_PG_USER');
-        $pass = getenv('TEST_PG_PASS');
-
-        if (!$dsn || $user === false || $pass === false || $user === '' || $pass === '') {
-            $this->markTestSkipped(
-                "Variables manquantes: définis TEST_PG_DSN/TEST_PG_USER/TEST_PG_PASS pour exécuter les tests d'authentification."
-            );
-        }
-
-        if (!extension_loaded('pdo_pgsql')) {
-            $this->markTestSkipped("Extension pdo_pgsql non chargée dans le PHP CLI.");
-        }
-
-        return new PDO((string)$dsn, (string)$user, (string)$pass, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        ]);
+        $time = date('H:i:s');
+        echo "Test réussi — {$testName} ({$time})\n";
     }
 
     private function assertUserExists(string $identifiant): void
@@ -58,11 +64,12 @@ final class UserDataTest extends TestCase
     {
         $this->assertUserExists('matt');
 
-        $repo = new UserData($this->pdo);
-        $user = $repo->loginUser('matt', 'matt');
+        $user = $this->repo->loginUser('matt', 'matt');
 
         $this->assertNotNull($user, 'loginUser doit retourner un User pour des identifiants valides');
         $this->assertSame('matt', $user->getIdentifiant());
+
+        $this->announceSuccess(__FUNCTION__);
     }
 
     /**
@@ -72,10 +79,11 @@ final class UserDataTest extends TestCase
     {
         $this->assertUserExists('matt');
 
-        $repo = new UserData($this->pdo);
-        $user = $repo->loginUser('matt', 'pas_le_bon');
+        $user = $this->repo->loginUser('matt', 'pas_le_bon');
 
         $this->assertNull($user);
+
+        $this->announceSuccess(__FUNCTION__);
     }
 
     /**
@@ -83,9 +91,10 @@ final class UserDataTest extends TestCase
      */
     public function testLoginFailUnknownUser(): void
     {
-        $repo = new UserData($this->pdo);
-        $user = $repo->loginUser('__utilisateur_inexistant__', 'matt');
+        $user = $this->repo->loginUser('mysterio', 'matt');
 
         $this->assertNull($user);
+
+        $this->announceSuccess(__FUNCTION__);
     }
 }

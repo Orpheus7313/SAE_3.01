@@ -3,6 +3,8 @@
 <?php
 $idAbsence = $idAbsence ?? null;
 $linkedAbsences = $linkedAbsences ?? [];
+$isReadOnly = $isReadOnly ?? false;
+
 if (!isset($target)) {
     $target = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') ? '/Representation/HistoRP.php' : '/Representation/HistoAbsence.php';
 }
@@ -135,10 +137,28 @@ if (!isset($target)) {
                                 $start = !empty($la['date_debut']) ? date('d/m/Y H:i', strtotime($la['date_debut'])) : 'Non spécifié';
                                 $end = !empty($la['date_fin']) ? date('d/m/Y H:i', strtotime($la['date_fin'])) : ($la['date_debut'] ? date('d/m/Y H:i', strtotime($la['date_debut'])) : '');
                                 $matiere = htmlspecialchars((string)($la['nom_matiere'] ?? 'Non défini'), ENT_QUOTES, 'UTF-8');
-                                $enseignant = trim((($la['enseignant_prenom'] ?? '') . ' ' . ($la['enseignant_nom'] ?? '')));
-                                $enseignant = $enseignant !== '' ? htmlspecialchars($enseignant, ENT_QUOTES, 'UTF-8') : 'Non défini';
+
+                                // Certains jeux de données ont déjà le nom complet doublé (ex: "RUTALI LEA RUTALI LEA").
+                                // On normalise et on déduplique proprement.
+                                $enseignantRaw = trim((string)(($la['enseignant_prenom'] ?? '') . ' ' . ($la['enseignant_nom'] ?? '')));
+                                $enseignantRaw = preg_replace('/\s+/', ' ', $enseignantRaw);
+                                $enseignant = 'Non défini';
+                                if ($enseignantRaw !== '') {
+                                    $parts = preg_split('/\s+/', $enseignantRaw);
+                                    $n = count($parts);
+                                    if ($n % 2 === 0) {
+                                        $half = (int)($n / 2);
+                                        $first = array_slice($parts, 0, $half);
+                                        $second = array_slice($parts, $half);
+                                        if (implode(' ', $first) === implode(' ', $second)) {
+                                            $enseignantRaw = implode(' ', $first);
+                                        }
+                                    }
+                                    $enseignant = htmlspecialchars($enseignantRaw, ENT_QUOTES, 'UTF-8');
+                                }
+
                                 // Récupération robuste du champ type : prendre la première clé disponible
-                                $typeRaw = $la['type'] ?? $la['type'] ?? $la['type'] ?? $la['typeCours'] ?? '';
+                                $typeRaw = $la['type'] ?? $la['typeCours'] ?? '';
                                 // Normaliser et échapper pour l'affichage
                                 $type = htmlspecialchars((string)$typeRaw, ENT_QUOTES, 'UTF-8');
                                 $controle = (!empty($la['est_controle'])) ? 'Oui' : 'Non';
@@ -163,18 +183,16 @@ if (!isset($target)) {
                 <?php endif; ?>
 
                 <div class="justificatif-actions">
-                    <?php
-                    // Clean up the path returned by the model to use it as a public URL
-                    $rawPath = $j->getCheminFichier();
-                    $clean = preg_replace('#^\.\./+#', '', $rawPath);
-                    //Construct a relative URL from View/php (adjust if your files are located elsewhere)
-                    $publicUrl = '../' . ltrim($clean, '/\\');
-                    ?>
-                    <a class="btn-download" href="<?= htmlspecialchars($publicUrl, ENT_QUOTES, 'UTF-8') ?>" download>
-                        <?= 'Télécharger' ?>
-                    </a>
+                    <?php if (!empty($currentJid)): ?>
+                        <a class="btn-download" href="../../Representation/download_justificatif.php?jid=<?= urlencode((string)$currentJid) ?>">
+                            Télécharger
+                        </a>
+                    <?php else: ?>
+                        <span style="color:#666;">(pas de fichier)</span>
+                    <?php endif; ?>
                 </div>
 
+                <?php if (!$isReadOnly): ?>
                 <div class="actions-container">
                     <?php
                     // Only show action buttons if the current user is RP and the justificatif is NOT already VALIDATE or DECLINED
@@ -189,19 +207,15 @@ if (!isset($target)) {
                             <button class="btn-action btn-validate" type="submit">Valider</button>
                         </form>
 
-
                         <form method="POST" action="../../Representation/refuser_absence.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                             <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
-
                             <button class="btn-action btn-refuse" type="submit">Refuser</button>
                         </form>
-
 
                         <form method="POST" action="../../Representation/demander_infos.php" style="display:inline;">
                             <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                             <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
-
                             <button type="button"
                                     class="btn-action btn-info"
                                     onclick="document.getElementById('zoneInfos').style.display='block'">
@@ -212,7 +226,9 @@ if (!isset($target)) {
                         <?php endif; ?>
                     <?php endif; ?>
                 </div>
-<!--                //Hidden text area appears after clicking on "Request more information"-->
+                <?php endif; ?>
+
+                <!--                //Hidden text area appears after clicking on "Request more information"-->
                 <div id="zoneInfos" style="display:none; margin-top:10px;">
 
                     <form method="POST" action="../../Representation/demander_infos.php">
