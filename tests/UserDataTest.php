@@ -12,6 +12,18 @@ final class UserDataTest extends TestCase
 {
     private PDO $pdo;
     private $repo;
+    private static int $previousErrorReporting;
+
+    public static function setUpBeforeClass(): void
+    {
+        self::$previousErrorReporting = error_reporting();
+        error_reporting(E_ALL & ~E_DEPRECATED & ~E_USER_DEPRECATED);
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        error_reporting(self::$previousErrorReporting);
+    }
 
     protected function setUp(): void
     {
