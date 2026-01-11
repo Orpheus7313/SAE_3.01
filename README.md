@@ -7,10 +7,10 @@ Elle permet d’enregistrer les absences, d’ajouter des justificatifs et les c
 Les responsables pédagogiques peuvent gérer les absences et justificatifs en les consultant, les acceptant ou les refusant. 
 
 ## Fonctionnalités
-Ajouter un justificatif lié à une absence (date, motif, commentaire, pièce jointe)
-Consulter les absences (historique) 
-Valider, refuser ou demander plus d'informations sur les justificatifs des absences
-Envoi de mail de notification (récapitulatif du justificatif, notification de validation/refus) [PHPMailer] 
+Ajouter un justificatif lié à une absence (date, motif, commentaire, pièce jointe) <br>
+Consulter les absences (historique) <br>
+Valider, refuser ou demander plus d'informations sur les justificatifs des absences <br>
+Envoi de mail de notification (récapitulatif du justificatif, notification de validation/refus) [PHPMailer] <br>
 
 ## Outils utilisées
 
