@@ -35,9 +35,9 @@ if (isset($pdo) && $pdo instanceof PDO) {
 
     <div class="student-stats" style="margin:0.5rem 0 1rem 0; padding:0.75rem; background:#f8f9fa; border:1px solid #e6e6e6; border-radius:6px; display:flex; justify-content:space-between; align-items:center;">
         <div class="student-stats-left">
-            <strong>Absences injustifiées :</strong>
+            <strong>Absences injustifiées  1/2 Journées:</strong>
             <span style="margin-left:0.5rem; font-weight:600;"><?= (int)$unjustifiedCount ?></span>
-            <span style="margin-left:1rem; color:#6c757d;">perte de points à partir de 5 absences</span>
+            <span style="margin-left:1rem; color:#6c757d;">perte de points à partir de 5 demies journées d'absences</span>
             <?php if ($unjustifiedCount > 4): ?>
                 <span style="margin-left:0.5rem; color:#b02a37;">: <strong><?= number_format((float)$pointsLost, 1, ',', '') ?></strong></span>
             <?php endif; ?>
