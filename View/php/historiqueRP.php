@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../Representation/logger.php';
 // La vue reçoit normalement $pdo depuis le contrôleur. Sécurisation pour l'analyse statique.
 $pdo = $pdo ?? null;
 if ($pdo) {
-    logAction($pdo, 'Historique Responsable','Visualisation de lhistorique côté responsable');
+    logAction($pdo, 'Historique décisions',"Visualisation du justificatif");
 }
 ?>
 
@@ -14,7 +14,7 @@ if ($pdo) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Historique d'absence - Université Polytechnique</title>
+    <title>Justificatif à traiter - Université Polytechnique</title>
     <link rel="stylesheet" href="/View/css/global.css">
     <link rel="stylesheet" href="/View/css/histo.css">
     <script src="/View/js/activePage.js"></script>
@@ -37,16 +37,16 @@ $absences = $absences ?? [];
 <?php include_once(__DIR__ . '/components/header.php') ?>
 
 <main class="main-content">
-    <h1 class="page-title">Historique de décisions</h1>
+    <h1 class="page-title">Historique des décisions</h1>
 
     <div class="controls">
-<!--        Filter with dates -->
+        <!--        Filter with dates -->
         <form method="GET" class="filters-form" style="display:flex; gap:1rem; flex-wrap:wrap;" accept-charset="UTF-8">
             <div class="filter-control" id="date-filter-container">
                 <label for="date-filter">Date :</label>
                 <input type="date" id="date-filter" name="filter_date" value="<?= htmlspecialchars($filterDate ?? '') ?>">
             </div>
-<!--Filter each absence status -->
+            <!--Filter each absence status -->
             <div class="filter-control" id="status-filter-container">
                 <label for="status-filter">Statut :</label>
                 <select id="status-filter" name="filter_statut">
@@ -57,20 +57,20 @@ $absences = $absences ?? [];
                 </select>
             </div>
             <input type="hidden" name="page" value="1">
-<!--Filter for each students in database -->
+            <!--Filter for each students in database -->
             <div class="filter-control" id="student-filter-container">
                 <label for="student-filter">Étudiant :</label>
                 <select id="student-filter" name="filter_student">
                     <option value="">Tous</option>
                     <?php foreach ($allStudents as $student): ?>
                         <option value="<?= $student->id ?>"
-                            <?= $filterStudent === (int)$student->id ? "selected" : "" ?>>
+                                <?= $filterStudent === (int)$student->id ? "selected" : "" ?>>
                             <?= htmlspecialchars($student->prenom . ' ' . $student->nom) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
             </div>
-<!--Reset all filters -->
+            <!--Reset all filters -->
             <div class="filter-control" style="align-self:end;">
                 <button type="submit" class="btn">Filtrer</button></div>
             <div class="filter-control" style="align-self:end;">
@@ -87,7 +87,8 @@ $absences = $absences ?? [];
                 <th>Date début/fin</th>
                 <th>Motif</th>
                 <th>Justificatif</th>
-                <th>Status</th>
+                <th>Statut</th>
+                <!-- colonne Actions supprimée -->
             </tr>
             </thead>
             <tbody>
@@ -98,10 +99,7 @@ $absences = $absences ?? [];
             <?php else: ?>
                 <?php foreach ($absences as $justif): ?>
                     <?php
-                    $jid = (int)($justif['id_justificatif'] ?? 0);
-                    if (!empty($justif['justificatif_ids']) && is_array($justif['justificatif_ids'])) {
-                        $jid = (int)($justif['justificatif_ids'][0] ?? $jid);
-                    }
+                    $jid = (int)($justif['jid_for_details'] ?? $justif['id_justificatif'] ?? 0);
 
                     $prenom = isset($justif['prenom']) ? (string)$justif['prenom'] : '';
                     $nom = isset($justif['nom']) ? (string)$justif['nom'] : '';
@@ -119,7 +117,7 @@ $absences = $absences ?? [];
                     }
 
                     $motif = $justif['motif'] ?? 'Non spécifié';
-                    $etat = strtoupper((string)($justif['etat'] ?? ''));
+                    $etat = strtoupper((string)($justif['etat'] ?? 'Validate'));
                     $nbFichiers = (int)($justif['nb_fichiers'] ?? 0);
                     ?>
                     <tr>
@@ -127,9 +125,7 @@ $absences = $absences ?? [];
                         <td><?= htmlspecialchars($dateDisplay, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string)$motif, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
-                            <a class="btn" href="../../Representation/Details.php?justif_id=<?= urlencode((string)$jid) ?>&mode=history">Voir détails</a>
-
-                            <?php /* téléchargement uniquement dans la page détails */ ?>
+                            <a class="btn" href="../../Representation/Details.php?justif_id=<?= urlencode((string)$jid) ?>">Voir justificatif</a>
                         </td>
                         <td class="status <?= htmlspecialchars($etat, ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars(translateStatus($etat), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
@@ -159,3 +155,5 @@ $absences = $absences ?? [];
 
 </body>
 </html>
+
+
