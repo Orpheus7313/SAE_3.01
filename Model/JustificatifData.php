@@ -186,7 +186,7 @@ class JustificatifData
     /**
      * Récupère les justificatifs dont l'état correspond à la valeur fournie.
      *
-     * @param string $etat État recherché (ex: 'PENDING', 'VALIDATE', 'DECLINED').
+     * @param string $etat État recherché (ex: 'EN ATTENTE', 'VALIDEE', 'REFUSEE').
      * @return Justificatif[] Tableau d'objets Justificatif.
      */
     public function getJustificatifsByEtat(String $etat): array {
@@ -225,12 +225,12 @@ class JustificatifData
     }
 
     /**
-     * Récupère les justificatifs en détail (pour affichage côté étudiant) et en état PENDING.
+     * Récupère les justificatifs en détail (pour affichage côté étudiant) et en état EN ATTENTE.
      *
      * @param int $studentId Identifiant de l'étudiant.
      * @return JustificatifDetailed[] Tableau d'objets JustificatifDetailed (vide si aucun résultat).
      */
-    public function getJustificatifsPENDINGByStudentIdDetailed(int $studentId): array
+    public function getJustificatifsEN_ATTENTEByStudentIdDetailed(int $studentId): array
     {
         $results = [];
         $sql = "SELECT justificatifs.id_justificatif,
@@ -249,12 +249,12 @@ class JustificatifData
         FROM justificatifs
         JOIN abs_justif USING (id_justificatif)
         JOIN absences USING (id_absence)
-        JOIN users AS u_etu ON (id_etudiant = u_etu.id_user)
+        JOIN utilisateurs AS u_etu ON (id_etudiant = u_etu.id_utilisateur)
         JOIN cours USING (id_cours)
         JOIN fichiers ON (fichiers.id_justificatif = justificatifs.id_justificatif)
-        JOIN users AS u_profs ON (id_enseignant = u_profs.id_user)
+        JOIN utilisateurs AS u_profs ON (id_enseignant = u_profs.id_utilisateur)
         JOIN matieres USING (id_matiere)
-    WHERE id_etudiant = :id_etudiant AND justificatifs.etat = 'PENDING'";
+    WHERE id_etudiant = :id_etudiant AND justificatifs.etat = 'EN ATTENTE'";
         $stmt = $this->conn->prepare($sql);
         $stmt->bindParam(':id_etudiant', $studentId);
         $stmt->execute();
@@ -402,13 +402,13 @@ class JustificatifData
     {
         $sql = "SELECT a.id_absence, c.id_cours, c.date_debut, c.date_fin, m.nom AS nom_matiere, c.type, c.est_controle,
                        u.nom AS enseignant_nom, u.prenom AS enseignant_prenom,
-                       u_etu.id_user AS id_etudiant, u_etu.nom AS nom, u_etu.prenom AS prenom
+                       u_etu.id_utilisateur AS id_etudiant, u_etu.nom AS nom, u_etu.prenom AS prenom
                 FROM abs_justif aj
                 JOIN absences a ON aj.id_absence = a.id_absence
                 JOIN cours c ON a.id_cours = c.id_cours
                 LEFT JOIN matieres m ON c.id_matiere = m.id_matiere
-                LEFT JOIN users u ON c.id_enseignant = u.id_user
-                LEFT JOIN users u_etu ON a.id_etudiant = u_etu.id_user
+                LEFT JOIN utilisateurs u ON c.id_enseignant = u.id_utilisateur
+                LEFT JOIN utilisateurs u_etu ON a.id_etudiant = u_etu.id_utilisateur
                 WHERE aj.id_justificatif = :jid
                 ORDER BY c.date_debut ASC";
 
@@ -482,10 +482,10 @@ class JustificatifData
      */
     public function getStudentsForJustificatif(int $idJustificatif): array
     {
-        $sql = "SELECT DISTINCT u_etu.id_user AS id_etudiant, u_etu.prenom AS prenom, u_etu.nom AS nom
+        $sql = "SELECT DISTINCT u_etu.id_utilisateur AS id_etudiant, u_etu.prenom AS prenom, u_etu.nom AS nom
                 FROM abs_justif aj
                 JOIN absences a ON aj.id_absence = a.id_absence
-                JOIN users u_etu ON a.id_etudiant = u_etu.id_user
+                JOIN utilisateurs u_etu ON a.id_etudiant = u_etu.id_utilisateur
                 WHERE aj.id_justificatif = :jid";
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([':jid' => $idJustificatif]);
@@ -573,13 +573,13 @@ class JustificatifData
                     MAX(c.date_fin) AS date_fin,
                     MIN(u_etu.prenom) AS prenom,
                     MIN(u_etu.nom) AS nom,
-                    MIN(u_etu.id_user) AS id_etudiant,
+                    MIN(u_etu.id_utilisateur) AS id_etudiant,
                     COUNT(DISTINCT f.id) AS nb_fichiers
                 FROM justificatifs j
                 LEFT JOIN abs_justif aj ON aj.id_justificatif = j.id_justificatif
                 LEFT JOIN absences a ON a.id_absence = aj.id_absence
                 LEFT JOIN cours c ON c.id_cours = a.id_cours
-                LEFT JOIN users u_etu ON u_etu.id_user = a.id_etudiant
+                LEFT JOIN utilisateurs u_etu ON u_etu.id_utilisateur = a.id_etudiant
                 LEFT JOIN fichiers f ON f.id_justificatif = j.id_justificatif
                 WHERE j.etat IN ($placeholders)
                 GROUP BY j.id_justificatif, j.etat, j.motif, j.commentaire
@@ -622,7 +622,7 @@ class JustificatifData
      * - date_debut = min(date_debut)
      * - date_fin   = max(date_fin)
      * - nb_fichiers = somme
-     * - etat: si plusieurs états, on prend le plus "bloquant" (PENDING > RETURNED > DECLINED > VALIDATE)
+     * - etat: si plusieurs états, on prend le plus "bloquant" (EN ATTENTE > RETOURNEE > REFUSEE > VALIDEE)
      * - motif/commentaire: premier non vide
      * - ids regroupés exposés dans 'justificatif_ids'
      *
@@ -635,10 +635,10 @@ class JustificatifData
 
         // priorité d'état (0 = plus important)
         $rank = [
-            'PENDING' => 0,
-            'RETURNED' => 1,
-            'DECLINED' => 2,
-            'VALIDATE' => 3,
+            'EN ATTENTE' => 0,
+            'RETOURNEE' => 1,
+            'REFUSEE' => 2,
+            'VALIDEE' => 3,
         ];
 
         // 1) Récupérer tous les ids de justificatif

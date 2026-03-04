@@ -74,13 +74,13 @@ class EvaluationData
     }
 
     /**
-     * Pour un cours évalué donné, récupère la liste des étudiants absents (id_user, nom, prenom, id_absence)
+     * Pour un cours évalué donné, récupère la liste des étudiants absents (id_utilisateur, nom, prenom, id_absence)
      */
     public function getAbsentStudentsForCours(int $idCours): array
     {
-        $sql = "SELECT u.id_user AS id_user, u.nom, u.prenom, a.id_absence
+        $sql = "SELECT u.id_utilisateur AS id_utilisateur, u.nom, u.prenom, a.id_absence
                 FROM absences a
-                JOIN users u ON a.id_etudiant = u.id_user
+                JOIN utilisateurs u ON a.id_etudiant = u.id_utilisateur
                 WHERE a.id_cours = :id_cours";
         $stmt = $this->conn->prepare($sql);
         $stmt->execute([':id_cours' => $idCours]);

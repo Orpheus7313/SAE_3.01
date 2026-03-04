@@ -51,11 +51,11 @@ if (!empty($idsAll)) {
             $unjustifiedCount++;
             continue;
         }
-        // If all linked justificatifs are PENDING, consider unjustified
+        // If all linked justificatifs are EN ATTENTE, consider unjustified
         $etats = $etatMap[(int)$aid];
         $allPending = true;
         foreach ($etats as $e) {
-            if ($e !== null && strtoupper((string)$e) !== 'PENDING') {
+            if ($e !== null && strtoupper((string)$e) !== 'EN ATTENTE') {
                 $allPending = false;
                 break;
             }

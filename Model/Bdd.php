@@ -69,7 +69,7 @@ class Bdd
 
     public function selectIdUser()
     {
-        $sql = "SELECT id_user FROM users";
+        $sql = "SELECT id_utilisateur FROM utilisateurs";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         $result = $stmt->fetchAll();
@@ -79,7 +79,7 @@ class Bdd
     public function selectINEUser()
     {
         $result = [];
-        $sql = "SELECT identifiant FROM users";
+        $sql = "SELECT identifiant FROM utilisateurs";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         $tmp = $stmt->fetchAll();
@@ -133,12 +133,12 @@ class Bdd
     public function selectIdNomProfs()
     {
         $result = [];
-        $sql = "SELECT id_user, nom FROM users WHERE role = 'ENSEIGNANT' or role = 'ENSEIGNANT_RESPONSABLE'";
+        $sql = "SELECT id_utilisateur, nom FROM utilisateurs WHERE role = 'ENSEIGNANT' or role = 'ENSEIGNANT_RESPONSABLE'";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute();
         $tmp = $stmt->fetchAll();
         foreach ($tmp as $row) {
-            array_push($result, [$row['id_user'], $row['nom']]);
+            array_push($result, [$row['id_utilisateur'], $row['nom']]);
         }
         return $result;
     }
@@ -158,19 +158,19 @@ class Bdd
 
     public function selectIdWhereIdentifiant($identifiant)
     {
-        $sql = "SELECT id_user FROM users WHERE identifiant = :identifiant";
+        $sql = "SELECT id_utilisateur FROM utilisateurs WHERE identifiant = :identifiant";
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':identifiant', $identifiant);
         $stmt->execute();
         $result = $stmt->fetch();
-        return $result['id_user'];
+        return $result['id_utilisateur'];
     }
 
     //Creates a user and returns it's id, as it's serial and doesn't correspond to a INE value
 
     public function createUser($id_INE, $nom, $prenom, $motDePasse, $role)
     {
-        $sql = "INSERT INTO users (identifiant, nom, prenom, mot_de_passe, role) VALUES (:id_INE, :nom, :prenom, :motDePasse, :role) RETURNING id_user";
+        $sql = "INSERT INTO utilisateurs (identifiant, nom, prenom, mot_de_passe, role) VALUES (:id_INE, :nom, :prenom, :motDePasse, :role) RETURNING id_utilisateur";
         $stmt = $this->pdo->prepare($sql);
         $stmt->bindParam(':id_INE', $id_INE);
         $stmt->bindParam(':nom', $nom);
@@ -206,12 +206,12 @@ class Bdd
         $stmt->execute();
     }
 
-    public function createAbsence($id_INE, $id_cours, $etat = 'PENDING')
+    public function createAbsence($id_INE, $id_cours, $etat = 'EN ATTENTE')
     {
-        $id_user = $this->selectIdWhereIdentifiant($id_INE);
-        $sql = "INSERT INTO absences (id_etudiant, id_cours, etat) VALUES (:id_user, :id_cours, :etat) RETURNING id_absence";
+        $id_utilisateur = $this->selectIdWhereIdentifiant($id_INE);
+        $sql = "INSERT INTO absences (id_etudiant, id_cours, etat) VALUES (:id_utilisateur, :id_cours, :etat) RETURNING id_absence";
         $stmt = $this->pdo->prepare($sql);
-        $stmt->bindParam(':id_user', $id_user);
+        $stmt->bindParam(':id_utilisateur', $id_utilisateur);
         $stmt->bindParam(':id_cours', $id_cours);
         $stmt->bindParam(':etat', $etat);
         $stmt->execute();
@@ -220,7 +220,7 @@ class Bdd
         return $result;
     }
 
-    public function createJustificatif($date_debut, $date_fin, $motif, $commentaire, $nom_fichier = null, $chemin_fichier = null, $etat = 'VALIDATE')
+    public function createJustificatif($date_debut, $date_fin, $motif, $commentaire, $nom_fichier = null, $chemin_fichier = null, $etat = 'VALIDEE')
     {
         $sql = "INSERT INTO justificatifs (date_debut, date_fin, motif, commentaire, etat) VALUES (:date_debut, :date_fin, :motif, :commentaire, :etat) RETURNING id_justificatif";
         $stmt = $this->pdo->prepare($sql);
@@ -417,11 +417,11 @@ class Bdd
                     if ($justification == "Absence justifiée" || $commentaire != "") {
                         // createAbsence attend l'identifiant (INE) du CSV, ok
                         if($justification == "Absence justifiée") {
-                            $id_absence = $this->createAbsence($id_user, $id_cours, 'VALIDATE');
-                            $id_justif = $this->createJustificatif($date_debut, $date_fin, $motifAbsence, $commentaire, null, null, 'VALIDATE');
+                            $id_absence = $this->createAbsence($id_user, $id_cours, 'VALIDEE');
+                            $id_justif = $this->createJustificatif($date_debut, $date_fin, $motifAbsence, $commentaire, null, null, 'VALIDEE');
                         } if($justification == "Non justifié") {
-                            $id_absence = $this->createAbsence($id_user, $id_cours, 'PENDING');
-                            $id_justif = $this->createJustificatif($date_debut, $date_fin, $motifAbsence, $commentaire, null, null, 'PENDING');
+                            $id_absence = $this->createAbsence($id_user, $id_cours, 'EN ATTENTE');
+                            $id_justif = $this->createJustificatif($date_debut, $date_fin, $motifAbsence, $commentaire, null, null, 'EN ATTENTE');
                         }
                         $this->createAbsJustif($id_justif, $id_absence);
                     } else {

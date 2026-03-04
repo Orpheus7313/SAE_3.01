@@ -11,9 +11,9 @@ class Absences
 {
     /** @var int Identifiant de l'absence (id_absence) */
     public int $id;
-    /** @var int Identifiant de l'étudiant (id_user) */
+    /** @var int Identifiant de l'étudiant (id_utilisateur) */
     public int $etudiantId;
-    /** @var string Statut de l'absence (PENDING, VALIDATE, REFUSE, ...) */
+    /** @var string Statut de l'absence (EN ATTENTE, VALIDEE, REFUSEE, ...) */
     public string $statut;
     /** @var string Nom de la matière liée à l'absence */
     public string $matiere;

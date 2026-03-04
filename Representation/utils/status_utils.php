@@ -7,16 +7,13 @@ if (!function_exists('translateStatus')) {
         if ($status === null || $status === '') return '';
         $s = strtoupper(trim($status));
         switch ($s) {
-            case 'PENDING':
+            case 'EN ATTENTE':
                 return 'En attente';
-            case 'VALIDATE':
-            case 'VALIDATED':
+            case 'VALIDEE':
                 return 'Justifié';
-            case 'DECLINED':
-            case 'REFUSED':
+            case 'REFUSEE':
                 return 'Refusé';
-            case 'RETURNED':
-            case 'RETOUR':
+            case 'RETOURNEE':
                 return 'À revoir';
             case 'NON':
                 return 'Non';

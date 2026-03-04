@@ -45,9 +45,9 @@ if (isset($pdo) && $pdo instanceof PDO) {
             <label for="status-filter">Statut :</label>
             <select id="status-filter" name="filter_statut">
                 <option value="">Tous</option>
-                <option value="PENDING"  <?= (isset($filterStatut) && $filterStatut === "PENDING") ? "selected" : "" ?>>En attente</option>
-                <option value="VALIDATE" <?= (isset($filterStatut) && $filterStatut === "VALIDATE") ? "selected" : "" ?>>Justifié</option>
-                <option value="DECLINED" <?= (isset($filterStatut) && $filterStatut === "DECLINED") ? "selected" : "" ?>>Refusé</option>
+                <option value="EN ATTENTE"  <?= (isset($filterStatut) && $filterStatut === "EN ATTENTE") ? "selected" : "" ?>>En attente</option>
+                <option value="VALIDEE" <?= (isset($filterStatut) && $filterStatut === "VALIDEE") ? "selected" : "" ?>>Justifié</option>
+                <option value="REFUSEE" <?= (isset($filterStatut) && $filterStatut === "REFUSEE") ? "selected" : "" ?>>Refusé</option>
             </select>
         </div>
 

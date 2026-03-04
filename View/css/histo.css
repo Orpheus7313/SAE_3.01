@@ -65,17 +65,17 @@
     min-width: 80px;
 }
 
-.status.PENDING {
+.status.EN_ATTENTE {
     background-color: #fff3cd;
     color: #856404;
 }
 
-.status.VALIDATE {
+.status.VALIDEE {
     background-color: #d4edda;
     color: #155724;
 }
 
-.status.DECLINED {
+.status.REFUSEE {
     background-color: #f8d7da;
     color: #721c24;
 }

@@ -30,9 +30,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && isset($_
     $jid = (int)$_POST['jid'];
     // Map action to etat
     $map = [
-        'valider' => 'VALIDATE',
-        'refuser' => 'DECLINED',
-        'demander_infos' => 'RETURNED'
+        'valider' => 'VALIDEE',
+        'refuser' => 'REFUSEE',
+        'demander_infos' => 'RETOURNEE'
     ];
     if (!isset($map[$action])) {
         header('Location: ' . $_SERVER['REQUEST_URI']);
@@ -77,9 +77,9 @@ $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] :
 $page = max(1, $page);
 $offset = ($page - 1) * $limits;
 
-// Retrieve justificatifs in PENDING state (1 ligne = 1 justificatif)
+// Retrieve justificatifs in EN ATTENTE state (1 ligne = 1 justificatif)
 try {
-    $justificatifs = $justData->listJustificatifsForRPByEtats(['VALIDATE','RETURNED', 'DECLINED']);
+    $justificatifs = $justData->listJustificatifsForRPByEtats(['VALIDEE','RETOURNEE', 'REFUSEE']);
     // Regroupement: si le projet a créé 1 justificatif par absence, on fusionne ceux qui couvrent les mêmes absences
     $justificatifs = $justData->groupJustificatifsBySameAbsences($justificatifs);
 } catch (Throwable $e) {

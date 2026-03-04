@@ -30,8 +30,8 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE')
 // Helper pour état final
 function isFinalEtat(?string $etat): bool {
     $e = strtoupper((string)($etat ?? ''));
-    // Considérer RETURNED (à revoir) comme état final également
-    return in_array($e, ['VALIDATE', 'DECLINED', 'RETURNED'], true);
+    // Considérer RETOURNEE (à revoir) comme état final également
+    return in_array($e, ['VALIDEE', 'REFUSEE', 'RETOURNEE'], true);
 }
 
 // Empêcher le traitement si l'absence elle-même est déjà dans un état final
@@ -118,7 +118,7 @@ try {
             continue;
         }
 
-        $res = $absencesData->setAbsenceStatus($aid, 'VALIDATE');
+        $res = $absencesData->setAbsenceStatus($aid, 'VALIDEE');
         if ($res) {
             $okCount++;
         } else {
@@ -130,7 +130,7 @@ try {
     // If a specific justificatif id was provided (from the form), update it; otherwise update all justificatifs linked to the original idAbsence.
     $postedJustifId = isset($_POST['justif_id']) ? (int)$_POST['justif_id'] : null;
      if ($postedJustifId) {
-        $okJust = $justData->setEtatJustificatif($postedJustifId, 'VALIDATE');
+        $okJust = $justData->setEtatJustificatif($postedJustifId, 'VALIDEE');
         if (!$okJust) {
             throw new \RuntimeException('Le justificatif ciblé est déjà finalisé ou n\'a pas pu être modifié.');
         }
@@ -139,7 +139,7 @@ try {
          foreach ($justificatifs as $jj) {
              $jid = $jj->getIdJustificatif();
              if (isFinalEtat($jj->getEtat())) continue;
-             $okJust = $justData->setEtatJustificatif($jid, 'VALIDATE');
+             $okJust = $justData->setEtatJustificatif($jid, 'VALIDEE');
              if (!$okJust) {
                  throw new \RuntimeException('Un justificatif lié est déjà finalisé ou n\'a pas pu être modifié.');
              }

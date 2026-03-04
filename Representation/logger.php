@@ -7,7 +7,7 @@ function logAction(PDO $pdo, string $action, ?string $description = null): void
     }
 
     $stmt = $pdo->prepare("
-        INSERT INTO logs (user_id, action, description, ip_address, user_agent)
+        INSERT INTO logs (utilisateur_id, action, description, ip_address, utilisateur_agent)
         VALUES (:user_id, :action, :description, :ip, :ua)
     ");
 

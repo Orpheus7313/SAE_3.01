@@ -12,7 +12,7 @@ require_once __DIR__ . '/components/header.php';
             <tbody>
             <?php foreach ($absents as $s): ?>
                 <tr>
-                    <td><?= htmlspecialchars($s['id_user']) ?></td>
+                    <td><?= htmlspecialchars($s['id_utilisateur']) ?></td>
                     <td><?= htmlspecialchars($s['nom']) ?></td>
                     <td><?= htmlspecialchars($s['prenom']) ?></td>
                     <td><?= htmlspecialchars($s['id_absence']) ?></td>

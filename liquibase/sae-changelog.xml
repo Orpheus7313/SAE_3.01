@@ -10,21 +10,21 @@
     <!-- PostgreSQL ENUM TYPES -->
     <!-- ================================================= -->
 
-    <changeSet id="types-role-user" author="artem">
+    <changeSet id="types-role-utilisateur" author="artem">
         <preConditions onFail="MARK_RAN">
             <dbms type="postgresql"/>
         </preConditions>
         <sql>
-            CREATE TYPE role_user AS ENUM ('ETUDIANT', 'ENSEIGNANT', 'ENSEIGNANT_RESPONSABLE', 'SECRETAIRE');
+            CREATE TYPE role_utilisateur AS ENUM ('ETUDIANT', 'ENSEIGNANT', 'ENSEIGNANT_RESPONSABLE', 'SECRETAIRE');
         </sql>
     </changeSet>
 
-    <changeSet id="types-state" author="artem">
+    <changeSet id="types-etat" author="artem">
         <preConditions onFail="MARK_RAN">
             <dbms type="postgresql"/>
         </preConditions>
         <sql>
-            CREATE TYPE state AS ENUM ('VALIDATE', 'PENDING', 'DECLINED', 'RETURNED');
+            CREATE TYPE etat AS ENUM ('VALIDEE', 'EN ATTENTE', 'REFUSEE', 'RETOURNEE');
         </sql>
     </changeSet>
 
@@ -38,12 +38,12 @@
     </changeSet>
 
     <!-- ================================================= -->
-    <!-- USERS -->
+    <!-- utilisateurs -->
     <!-- ================================================= -->
 
-    <changeSet id="table-users" author="artem">
-        <createTable tableName="users">
-            <column name="id_user" type="SERIAL">
+    <changeSet id="table-utilisateurs" author="artem">
+        <createTable tableName="utilisateurs">
+            <column name="id_utilisateur" type="SERIAL">
                 <constraints primaryKey="true" nullable="false"/>
             </column>
             <column name="identifiant" type="VARCHAR(50)">
@@ -54,7 +54,7 @@
             </column>
             <column name="nom" type="VARCHAR(50)"/>
             <column name="prenom" type="VARCHAR(50)"/>
-            <column name="role" type="role_user">
+            <column name="role" type="role_utilisateur">
                 <constraints nullable="false"/>
             </column>
             <column name="email" type="TEXT">
@@ -63,10 +63,10 @@
         </createTable>
     </changeSet>
 
-    <changeSet id="users-check-email" author="artem">
+    <changeSet id="utilisateurs-check-email" author="artem">
         <sql>
-            ALTER TABLE users
-            ADD CONSTRAINT chk_users_email_format
+            ALTER TABLE utilisateurs
+            ADD CONSTRAINT chk_utilisateurs_email_format
             CHECK (
             email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
             );
@@ -115,8 +115,8 @@
         <addForeignKeyConstraint
                 baseTableName="cours"
                 baseColumnNames="id_enseignant"
-                referencedTableName="users"
-                referencedColumnNames="id_user"
+                referencedTableName="utilisateurs"
+                referencedColumnNames="id_utilisateur"
                 constraintName="fk_cours_enseignant"/>
     </changeSet>
 
@@ -131,14 +131,14 @@
             </column>
             <column name="id_etudiant" type="INT"/>
             <column name="id_cours" type="INT"/>
-            <column name="etat" type="state" defaultValue="PENDING"/>
+            <column name="etat" type="etat" defaultValue="EN ATTENTE"/>
         </createTable>
 
         <addForeignKeyConstraint
                 baseTableName="absences"
                 baseColumnNames="id_etudiant"
-                referencedTableName="users"
-                referencedColumnNames="id_user"
+                referencedTableName="utilisateurs"
+                referencedColumnNames="id_utilisateur"
                 constraintName="fk_absence_user"/>
 
         <addForeignKeyConstraint
@@ -167,7 +167,7 @@
             <column name="date_fin" type="TIMESTAMP"/>
             <column name="motif" type="VARCHAR(200)"/>
             <column name="commentaire" type="TEXT"/>
-            <column name="etat" type="state" defaultValue="PENDING"/>
+            <column name="etat" type="etat" defaultValue="EN ATTENTE"/>
         </createTable>
     </changeSet>
 
@@ -231,6 +231,38 @@
                 referencedTableName="justificatifs"
                 referencedColumnNames="id_justificatif"
                 constraintName="fk_fichiers_justificatif"/>
+    </changeSet>
+
+    <changeSet id="table-logs" author="artem">
+
+        <createTable tableName="logs">
+            <column name="id" type="SERIAL">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+
+            <column name="utilisateur_id" type="INTEGER"/>
+
+            <column name="action" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+
+            <column name="description" type="VARCHAR(255)"/>
+
+            <column name="ip_address" type="VARCHAR(45)"/>
+
+            <column name="utilisateur_agent" type="TEXT"/>
+
+            <column name="cree_le" type="TIMESTAMP"
+                    defaultValueComputed="CURRENT_TIMESTAMP"/>
+        </createTable>
+
+        <addForeignKeyConstraint
+                constraintName="fk_logs_utilisateur"
+                baseTableName="logs"
+                baseColumnNames="utilisateur_id"
+                referencedTableName="utilisateurs"
+                referencedColumnNames="id_utilisateur"
+                onDelete="SET NULL"/>
     </changeSet>
 
 </databaseChangeLog>

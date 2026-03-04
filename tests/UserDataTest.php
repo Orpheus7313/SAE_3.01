@@ -94,7 +94,6 @@ final class UserDataTest extends TestCase
         $user = $this->repo->loginUser('matt', 'pas_le_bon');
 
         $this->assertNull($user);
-
         $this->announceSuccess(__FUNCTION__);
     }
 

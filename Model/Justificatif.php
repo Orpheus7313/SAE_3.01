@@ -24,7 +24,7 @@ class Justificatif
     private string $nomFichier;
     /** @var string Chemin relatif/absolu du fichier (optionnel) */
     private string $cheminFichier;
-    /** @var string|null État du justificatif (PENDING, VALIDATE, DECLINED, RETURNED) */
+    /** @var string|null État du justificatif (EN ATTENTE, VALIDEE, REFUSEE, RETOURNEE) */
     private ?string $etat;
 
     /**

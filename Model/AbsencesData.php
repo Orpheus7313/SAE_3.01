@@ -94,11 +94,11 @@ class AbsencesData
     public function getAbsencesByStudentIdDetailed(int $studentId): array
     {
         $results = [];
-        $sql = "SELECT id_absence, etat AS statut, matieres.nom as matiere, date_debut, date_fin, users.nom AS enseignant, est_controle AS controle, cours.type
+        $sql = "SELECT id_absence, etat AS statut, matieres.nom as matiere, date_debut, date_fin, utilisateurs.nom AS enseignant, est_controle AS controle, cours.type
                 FROM absences
                 JOIN cours USING (id_cours)
                 JOIN matieres USING (id_matiere)
-                LEFT JOIN users ON (id_enseignant = id_user)
+                LEFT JOIN utilisateurs ON (id_enseignant = id_utilisateur)
                 WHERE id_etudiant = :id_etudiant;";
         $stmt = $this->conn->prepare($sql);
         $stmt->bindParam(':id_etudiant', $studentId);
@@ -406,7 +406,7 @@ class AbsencesData
             c.date_debut,
             j.motif as motif
         FROM absences a
-        INNER JOIN users u ON a.id_etudiant = u.id_user
+        INNER JOIN utilisateurs u ON a.id_etudiant = u.id_utilisateur
         INNER JOIN cours c ON a.id_cours = c.id_cours
         INNER JOIN matieres m ON c.id_matiere = m.id_matiere
         INNER JOIN abs_justif ON abs_justif.id_absence = a.id_absence
@@ -447,7 +447,7 @@ class AbsencesData
     {
         $sql = "SELECT DISTINCT a.id_absence, a.id_etudiant, u.nom as nom, u.prenom as prenom, a.etat as status, m.nom as matiere, c.date_debut, j.motif as motif
                 FROM absences a
-                 JOIN users u ON a.id_etudiant = u.id_user
+                 JOIN utilisateurs u ON a.id_etudiant = u.id_utilisateur
                  JOIN cours c ON a.id_cours = c.id_cours
                  JOIN matieres m ON c.id_matiere = m.id_matiere
                 LEFT JOIN abs_justif aj ON aj.id_absence = a.id_absence
@@ -519,7 +519,7 @@ class AbsencesData
     {
         $sql = "SELECT COUNT(DISTINCT a.id_absence) as cnt
                 FROM absences a
-                 JOIN users u ON a.id_etudiant = u.id_user
+                 JOIN utilisateurs u ON a.id_etudiant = u.id_utilisateur
                  JOIN cours c ON a.id_cours = c.id_cours
                  JOIN matieres m ON c.id_matiere = m.id_matiere
                 LEFT JOIN abs_justif aj ON aj.id_absence = a.id_absence
@@ -558,14 +558,14 @@ class AbsencesData
     public function getAbsencesPend(): array
     {
         $stmt = $this->conn->prepare("
-        SELECT absences.id_absence, absences.id_etudiant, users.nom, users.prenom, absences.etat AS status, matieres.nom as matiere, cours.date_debut, justificatifs.motif
+        SELECT absences.id_absence, absences.id_etudiant, utilisateurs.nom, utilisateurs.prenom, absences.etat AS status, matieres.nom as matiere, cours.date_debut, justificatifs.motif
 FROM absences
-JOIN users ON(id_etudiant=users.id_user)
+JOIN utilisateurs ON(id_etudiant=utilisateurs.id_utilisateur)
 JOIN cours ON(absences.id_cours=cours.id_cours)
 JOIN matieres ON(cours.id_matiere=matieres.id_matiere)
 LEFT JOIN abs_justif ON(absences.id_absence=abs_justif.id_absence)
 LEFT JOIN justificatifs ON(abs_justif.id_justificatif=justificatifs.id_justificatif)
-WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
+WHERE utilisateurs.role='ETUDIANT' AND absences.etat='PENDING';
     ");
         $stmt->execute();
         $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -599,7 +599,7 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
         SELECT 
             abs.id_absence,
             abs.etat AS statut_absence,
-            u.id_user AS id_etudiant,
+            u.id_utilisateur AS id_etudiant,
             u.nom AS nom_etudiant,
             u.prenom AS prenom_etudiant,
             c.id_cours,
@@ -609,7 +609,7 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
             c.est_controle AS controle,
             m.nom AS nom_matiere
         FROM absences abs
-        JOIN users u ON abs.id_etudiant = u.id_user
+        JOIN utilisateurs u ON abs.id_etudiant = u.id_utilisateur
         JOIN cours c ON abs.id_cours = c.id_cours
         LEFT JOIN matieres m ON c.id_matiere = m.id_matiere
         WHERE abs.id_absence = :idAbsence
@@ -659,7 +659,7 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
                 JOIN cours c_abs ON a.id_cours = c_abs.id_cours
                 JOIN cours e ON DATE(c_abs.date_debut) = DATE(e.date_debut) AND e.est_controle = TRUE
                 LEFT JOIN matieres m ON e.id_matiere = m.id_matiere
-                LEFT JOIN users u ON e.id_enseignant = u.id_user
+                LEFT JOIN utilisateurs u ON e.id_enseignant = u.id_utilisateur
                 WHERE a.id_etudiant = :studentId
                 ORDER BY c_abs.date_debut, e.date_debut";
 
@@ -724,7 +724,7 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
                 JOIN cours c_abs ON a.id_cours = c_abs.id_cours
                 JOIN cours e ON e.est_controle = TRUE
                 LEFT JOIN matieres m ON e.id_matiere = m.id_matiere
-                LEFT JOIN users u ON e.id_enseignant = u.id_user
+                LEFT JOIN utilisateurs u ON e.id_enseignant = u.id_utilisateur
                 WHERE a.id_absence IN (" . $placeholders . ")
                   AND (
                         DATE(c_abs.date_debut) = DATE(e.date_debut)
@@ -773,7 +773,7 @@ WHERE users.role='ETUDIANT' AND absences.etat='PENDING';
         $sql = "SELECT e.id_cours, e.date_debut, e.date_fin, m.nom AS matiere, u.nom AS enseignant_nom, u.prenom AS enseignant_prenom
                 FROM cours e
                 LEFT JOIN matieres m ON e.id_matiere = m.id_matiere
-                LEFT JOIN users u ON e.id_enseignant = u.id_user
+                LEFT JOIN utilisateurs u ON e.id_enseignant = u.id_utilisateur
                 WHERE e.est_controle = TRUE";
         $params = [];
 

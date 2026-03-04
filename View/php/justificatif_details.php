@@ -238,14 +238,14 @@ if (!isset($target)) {
                 <?php if (!$isReadOnly): ?>
                 <div class="actions-container">
                     <?php
-                    // Only show action buttons if the current user is RP and the justificatif is NOT already VALIDATE or DECLINED
+                    // Only show action buttons if the current user is RP and the justificatif is NOT already VALIDEE or REFUSEE
                     if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE'):
-                        $isFinal = in_array($etatStr, ['VALIDATE', 'DECLINED', 'RETURNED'], true);
+                        $isFinal = in_array($etatStr, ['VALIDEE', 'REFUSEE', 'RETOURNEE'], true);
                         // Also hide actions if any linked absence is already final
                         $anyLinkedFinal = false;
                         foreach ($linkedAbsences as $la) {
                             $laEtat = strtoupper((string)($la['statut_absence'] ?? $la['status'] ?? ''));
-                            if (in_array($laEtat, ['VALIDATE','DECLINED','RETURNED'], true)) { $anyLinkedFinal = true; break; }
+                            if (in_array($laEtat, ['VALIDEE','REFUSEE','RETOURNEE'], true)) { $anyLinkedFinal = true; break; }
                         }
                         if (!$isFinal && !$anyLinkedFinal):
                     ?>

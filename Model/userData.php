@@ -29,7 +29,7 @@ class UserData
      */
     public function getUserById(int $id): ?User
     {
-        $stmt = $this->conn->prepare("SELECT * FROM users WHERE id_user = :id");
+        $stmt = $this->conn->prepare("SELECT * FROM utilisateurs WHERE id_utilisateur = :id");
         $stmt->execute([':id' => $id]);
         $result = $stmt->fetch();
 
@@ -38,7 +38,7 @@ class UserData
         }
 
         return new User(
-            $result['id_user'],
+            $result['id_utilisateur'],
             $result['identifiant'],
             $result['nom'],
             $result['prenom'],
@@ -55,12 +55,12 @@ class UserData
      */
     public function loginUser(string $identifiant, string $password): ?User
     {
-        $stmt = $this->conn->prepare("SELECT * FROM users WHERE identifiant = :identifiant");
+        $stmt = $this->conn->prepare("SELECT * FROM utilisateurs WHERE identifiant = :identifiant");
         $stmt->execute([':identifiant' => $identifiant]);
         $result = $stmt->fetch();
         if ($result && password_verify($password, $result['mot_de_passe'])) {
             return new User(
-                $result['id_user'],
+                $result['id_utilisateur'],
                 $result['identifiant'],
                 $result['nom'],
                 $result['prenom'],
@@ -78,8 +78,8 @@ class UserData
     public function getAllStudents(): array
     {
         $query = $this->conn->prepare("
-            SELECT id_user AS id, nom, prenom 
-            FROM users 
+            SELECT id_utilisateur AS id, nom, prenom 
+            FROM utilisateurs 
             WHERE role = 'ETUDIANT'");
         $query->execute();
 

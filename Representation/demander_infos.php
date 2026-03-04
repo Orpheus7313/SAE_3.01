@@ -31,7 +31,7 @@ $justData = new JustificatifData($pdo);
 $postedJustifId = isset($_POST['justif_id']) ? (int)$_POST['justif_id'] : null;
 function isFinalEtat(?string $etat): bool {
     $e = strtoupper((string)($etat ?? ''));
-    return in_array($e, ['VALIDATE', 'DECLINED'], true);
+    return in_array($e, ['VALIDEE', 'REFUSEE'], true);
 }
 if ($postedJustifId) {
     $justObj = $justData->getJustificatifById($postedJustifId);
@@ -43,7 +43,7 @@ if ($postedJustifId) {
     }
 }
 
-// update absence status to RETURNED
+// update absence status to RETOURNEE
 $ok = $absencesData->setAbsenceStatus($idAbsence, 'RETURNED');
 
 // send email for additional information request to the student

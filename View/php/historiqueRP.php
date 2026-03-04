@@ -51,9 +51,9 @@ $absences = $absences ?? [];
                 <label for="status-filter">Statut :</label>
                 <select id="status-filter" name="filter_statut">
                     <option value="">Tous</option>
-                    <option value="VALIDATE"  <?= $filterStatut === "VALIDATE" ? "selected" : "" ?>>Justifié</option>
-                    <option value="DECLINED"  <?= $filterStatut === "DECLINED" ? "selected" : "" ?>>Refusé</option>
-                    <option value="RETURNED" <?= $filterStatut === "RETURNED" ? "selected" : "" ?>>À revoir</option>
+                    <option value="VALIDEE"  <?= $filterStatut === "VALIDEE" ? "selected" : "" ?>>Justifié</option>
+                    <option value="REFUSEE"  <?= $filterStatut === "REFUSEE" ? "selected" : "" ?>>Refusé</option>
+                    <option value="RETOURNEE" <?= $filterStatut === "RETOURNEE" ? "selected" : "" ?>>À revoir</option>
                 </select>
             </div>
             <input type="hidden" name="page" value="1">
@@ -117,7 +117,7 @@ $absences = $absences ?? [];
                     }
 
                     $motif = $justif['motif'] ?? 'Non spécifié';
-                    $etat = strtoupper((string)($justif['etat'] ?? 'Validate'));
+                    $etat = strtoupper((string)($justif['etat'] ?? 'VALIDEE'));
                     $nbFichiers = (int)($justif['nb_fichiers'] ?? 0);
                     ?>
                     <tr>

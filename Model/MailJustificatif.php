@@ -168,9 +168,5 @@ class MailJustificatif {
         }
     }
 }
-//if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_SESSION['user_id'])) {
-//    $mailer = new MailJustificatif($pdo, $_SESSION['user_id']);
-//    $mailer->send();
-//}
 
 ?>

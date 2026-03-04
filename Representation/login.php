@@ -4,8 +4,8 @@ global $pdo;
 // start session
 session_start();
 // include necessary files
-require '../Model/UserData.php';
-require_once '../Model/Bdd.php';
+require_once __DIR__.'../Model/UserData.php';
+require_once __DIR__.'../Model/Bdd.php';
 // check if the request method is POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ../View/php/connexion.php');
