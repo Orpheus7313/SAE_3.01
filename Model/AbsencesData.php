@@ -1,6 +1,6 @@
 <?php
-require_once 'Absences.php';
-require_once 'AbsencesDetailed.php';
+require_once __DIR__ . '/../../Absences.php';
+require_once __DIR__ . '/../../AbsencesDetailed.php';
 
 global $pdo;
 /**

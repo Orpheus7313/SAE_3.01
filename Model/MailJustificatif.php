@@ -5,7 +5,7 @@ use PHPMailer\PHPMailer\Exception;
 
 $autoloadPath = __DIR__ . '/../vendor/autoload.php';
 if (file_exists($autoloadPath)) {
-    require_once $autoloadPath;
+    require_once __DIR__ . $autoloadPath;
 } else {
     // Ne pas provoquer d'erreur fatale si composer n'a pas été installé
     error_log('Composer autoload not found: ' . $autoloadPath);

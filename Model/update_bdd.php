@@ -1,5 +1,5 @@
 <?php
-require_once 'Bdd.php';
+require_once __DIR__ . '/Bdd.php';
 global $bdd;
 // Instantiating the database connection
 $bdd = Bdd::getInstance();
