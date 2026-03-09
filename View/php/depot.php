@@ -28,15 +28,15 @@ if ($pdo instanceof PDO) {
 </head>
 <body>
 <?php include_once(__DIR__ . '/components/header.php') ?>
-<script src="../js/activePage.js"></script>
-<script src="../js/Check.js"></script>
+<script src="/View/js/activePage.js"></script>
+<script src="/View/js/Check.js"></script>
 
 
 
 <main class="main-content">
     <h1 class="page-title">Justificatif d'absence</h1>
 
-    <form id="absence-form" enctype="multipart/form-data" method="post" action="../../Representation/upload_justificatif.php" accept-charset="UTF-8">
+    <form id="absence-form" enctype="multipart/form-data" method="post" action="/rep/upload_justificatif.php" accept-charset="UTF-8">
 
 
         <div class="datetime-input">
