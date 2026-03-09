@@ -3,9 +3,9 @@ global $pdo;
 //start session
 session_start();
 
-require_once '../Model/AbsencesData.php';
-require_once '../Model/Bdd.php';
-require_once '../Model/Mail.php';
+require_once __DIR__ . '/../Model/AbsencesData.php';
+require_once __DIR__ .'/../Model/Bdd.php';
+require_once __DIR__ . '/../Model/Mail.php';
 //check connexion
 include_once __DIR__ . '/utils/verify_connexion.php';
 //receive PDO connexion
