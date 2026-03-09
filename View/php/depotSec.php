@@ -21,19 +21,19 @@ if ($pdo instanceof PDO) {
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>Portail Secrétaire</title>
-        <link rel="stylesheet" href="../css/global.css">
-        <link rel="stylesheet" href="../css/depotSec.css">
+        <link rel="stylesheet" href="/View/css/global.css">
+        <link rel="stylesheet" href="/View/css/depotSec.css">
     </head>
     <body>
 
-    <script src="../js/activePage.js"></script>
+    <script src="/View/js/activePage.js"></script>
 
 <?php include_once(__DIR__ . '/components/header.php') ?>
 
     <main class="main-content">
         <h1 class="page-title">Déposer les fichiers de VT</h1>
 
-        <form id="uploadForm" method="POST" action="/Representation/upload_vt.php" enctype="multipart/form-data">
+        <form id="uploadForm" method="POST" action="/rep/upload_vt.php" enctype="multipart/form-data">
 
         <div class="file-upload-sec">
             <input type="file" id="file-upload-sec" name="file-upload-sec[]" style="display:none;" accept=".csv" multiple>
@@ -60,7 +60,7 @@ if ($pdo instanceof PDO) {
     z-index: 1000;
     "></div>
 
-    <script src="../js/DataTransfer.js"></script>
-    <script src="../js/popupVT.js"></script>
+    <script src="/View/js/DataTransfer.js"></script>
+    <script src="/View/js/popupVT.js"></script>
 
 </body>
