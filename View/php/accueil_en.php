@@ -20,7 +20,7 @@ $prenom = $_SESSION['prenom'] ?? null;
 <header class="header">
     <div class="header-wrapper">
         <!-- lien relatif vers la page d'accueil (depuis View/php) et image depuis le dossier images à la racine -->
-        <a href="accueil.php" class="logo-section">
+        <a href="/View/php/accueil.php" class="logo-section">
             <img src="../../images/UPHF_logo.png" alt="logo UPHF">
         </a>
 

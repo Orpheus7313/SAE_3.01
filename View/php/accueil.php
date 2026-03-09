@@ -71,7 +71,7 @@ include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
 
         // Détection de la langue
         const currentURL = window.location.pathname;
-        if(currentURL.includes('accueil_en.php')){
+        if(currentURL.includes('/View/php/accueil_en.php')){
             langueSwitch.checked = true; // English site
         } else {
             langueSwitch.checked = false; // French site
