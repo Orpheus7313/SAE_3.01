@@ -29,19 +29,19 @@ require (__DIR__ . '/../../../Representation/utils/verify_connexion.php');
                 <ul>
                     <?php if ($role === 'ENSEIGNANT_RESPONSABLE'): ?>
                         <li><a href="../../../View/php/accueil.php" class="nav-tab">Accueil</a></li>
-                        <li><a href="../../../Representation/TraiterJustif.php" class="nav-tab">Traitements justificatifs</a></li>
-                        <li><a href="../../../Representation/HistoRP.php" class="nav-tab">Historique de décisions</a></li>
-                        <li><a href="../../../Representation/EvalStats.php" class="nav-tab">Rattrapages</a></li>
+                        <li><a href="/rep/TraiterJustif.php" class="nav-tab">Traitements justificatifs</a></li>
+                        <li><a href="/rep/HistoRP.php" class="nav-tab">Historique de décisions</a></li>
+                        <li><a href="/rep/EvalStats.php" class="nav-tab">Rattrapages</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'ETUDIANT'): ?>
                         <li><a href="../../../View/php/accueil.php" class="nav-tab">Accueil</a></li>
-                        <li><a href="../../../Representation/depot.php" class="nav-tab">Dépôt justificatif</a></li>
+                        <li><a href="/rep/depot.php" class="nav-tab">Dépôt justificatif</a></li>
                         <!-- lien relatif vers Representation (depuis View/php) -->
-                        <li><a href="../../../Representation/HistoAbsence.php" class="nav-tab">Historique d'absences</a></li>
+                        <li><a href="/rep/HistoAbsence.php" class="nav-tab">Historique d'absences</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'ENSEIGNANT'): ?>
                         <li><a href="../../../View/php/accueil.php" class="nav-tab">Accueil</a></li>
-                        <li><a href="../../../Representation/HistoRP.php" class="nav-tab">Historique d'absence</a></li>
+                        <li><a href="/rep/HistoRP.php" class="nav-tab">Historique d'absence</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'SECRETAIRE'): ?>
                         <li><a href="../../../View/php/accueil.php" class="nav-tab">Accueil</a></li>
@@ -58,7 +58,7 @@ require (__DIR__ . '/../../../Representation/utils/verify_connexion.php');
 
 
             <!-- action de déconnexion relative depuis View/php -->
-            <form action="../../Representation/logOut.php" method="POST" style="display:inline;">
+            <form action="/rep/logOut.php" method="POST" style="display:inline;">
 
               <button type="submit" class="btn-secondary_log" value="logout" name="btn">Déconnexion</button>
             </form>
