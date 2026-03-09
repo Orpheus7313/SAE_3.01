@@ -22,6 +22,11 @@ if ($path === '/accueil') {
     exit;
 }
 
+if ($path === '/depotSec') {
+    require __DIR__ . '/../View/php/depotSec.php';
+    exit;
+}
+
 // Permet d'appeler des pages de Representation via /rep/xxx
 if (str_starts_with($path, '/rep/')) {
     $file = basename($path);

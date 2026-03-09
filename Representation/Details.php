@@ -22,7 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['id'])) {
         $params = $_GET;
         unset($params['id']);
         $qs = http_build_query($params);
-        $redirect = '/Representation/Details.php' . ($qs ? ('?' . $qs) : '');
+        $redirect = '/rep/Details.php' . ($qs ? ('?' . $qs) : '');
         header('Location: ' . $redirect, true, 303);
         exit();
     }
