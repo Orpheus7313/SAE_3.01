@@ -17,7 +17,7 @@
                 <p>Connectez-vous </p>
             </div>
 
-            <form class="login-form" action="../../Representation/login.php" method="post">
+            <form class="login-form" action="/rep/login.php" method="post">
                 <div class="form-group">
                     <label for="username">Utilisateur</label>
                     <input value="matt"

@@ -4,11 +4,11 @@ global $pdo;
 // start session
 session_start();
 // include necessary files
-require_once __DIR__.'/../Model/UserData.php';
+require_once __DIR__.'/../Model/userData.php';
 require_once __DIR__.'/../Model/Bdd.php';
 // check if the request method is POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('Location: ../View/php/connexion.php');
+    header('Location: /');
     exit;
 }
 // get database connection
@@ -27,10 +27,10 @@ if (!empty($_POST['username']) && !empty($_POST['password'])) {
         $_SESSION['prenom'] = $user->getPrenom();
         $_SESSION['role'] = $user->getRole();
 
-        header('Location: ../View/php/accueil.php');
+        header('Location: /accueil');
         exit;
     }
 }
 
-header('Location: ../View/php/connexion.php');
+header('Location: /');
 exit;
