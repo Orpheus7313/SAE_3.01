@@ -13,7 +13,7 @@ class Bdd
     private static $instance = null;
 
     /** @var string Hôte de la base */
-    private string $host = "localhost";
+    private string $host = "127.0.0.1";
 
     /** @var int Port de connexion */
     private int $port = 5432;
