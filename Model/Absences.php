@@ -36,15 +36,14 @@ class Absences
         string $statut,
         string $matiere,
         string $date_debut
-
     )
+
     {
         $this->id = $id;
         $this->etudiantId = $etudiantId;
         $this->statut = $statut;
         $this->matiere = $matiere;
         $this->date_debut = $date_debut;
-
     }
 
 
@@ -77,6 +76,5 @@ class Absences
     {
         return $this->date_debut;
     }
-
 
 }

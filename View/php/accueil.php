@@ -80,10 +80,10 @@ include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
         langueSwitch.addEventListener('change', () => {
             if(langueSwitch.checked){
                 // Switch to English version
-                window.location.href = '/View/php/accueil_en.php';
+                window.location.href = '/accueil_en';
             } else {
                 // Switch to French version
-                window.location.href = '/View/php/accueil.php';
+                window.location.href = '/accueil';
             }
         })
     });
@@ -115,7 +115,7 @@ include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
 
             <p>
                 <strong> Article 24 : Absence excusée </strong><br>
-                Les convocations administratives (permis de conduire, convocations judiciaires, etc..), les certificats
+                Les convocations administratives (permis de conduire, convocations judiciaires, etc.), les certificats
                 médicaux (arrêt maladie ou de travail pour les étudiants alternants) précisant la durée de nécessité
                 d’absence sont des justifications excusant l’absence de l’étudiant. <br>
                 Les autres justifications d’absence sont appréciées par le chef de département ou son directeur des

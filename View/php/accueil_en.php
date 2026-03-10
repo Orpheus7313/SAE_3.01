@@ -139,9 +139,9 @@ $prenom = $_SESSION['prenom'] ?? null;
 
         langueSwitch.addEventListener('change', () => {
             if(langueSwitch.checked){
-                window.location.href = '/View/php/accueil_en.php';
+                window.location.href = '/accueil_en';
             } else {
-                window.location.href = '/View/php/accueil.php';
+                window.location.href = '/accueil';
             }
         })
     });
