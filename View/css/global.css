@@ -383,6 +383,14 @@ label {
     background-color: #c82333;
 }
 
+.btn-cancel {
+    background-color: #95a5a6;
+}
+
+.btn-cancel:hover {
+    background-color: #7f8c8d;
+}
+
 .boutons-decision {
     display: flex;
     justify-content: center;

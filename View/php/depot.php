@@ -31,8 +31,6 @@ if ($pdo instanceof PDO) {
 <script src="/View/js/activePage.js"></script>
 <script src="/View/js/Check.js"></script>
 
-
-
 <main class="main-content">
     <h1 class="page-title">Justificatif d'absence</h1>
 

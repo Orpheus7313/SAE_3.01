@@ -280,8 +280,7 @@ if (!isset($target)) {
                         <textarea name="commentaire_infos" id="maZoneTexte_<?= $uniq ?>" rows="4" cols="50"
                                   placeholder="Demander plus d'informations..."></textarea><br>
                         <button type="submit" class="btn-action btn-info-submit">Envoyer la demande</button>
-                        <button type="button" class="action-cancel" onclick="cancelZone('.btn-info[data-target=zoneInfos_<?= $uniq ?>]', this); return false;">Annuler</button>
-                    </form>
+                        <button type="button" class="btn-action btn-cancel" onclick="cancelZone('.btn-info[data-target=zoneInfos_<?= $uniq ?>]', this); return false;">Annuler</button>                    </form>
                 </div>
 
                 <div id="zoneValidate_<?= $uniq ?>" style="display:none; margin-top:10px;">
@@ -293,8 +292,7 @@ if (!isset($target)) {
                         <textarea name="commentaire_infos" id="maZoneTexte_validate_<?= $uniq ?>" rows="4" cols="50"
                                   placeholder="Ajouter un commentaire (optionnel) pour la validation..."></textarea><br>
                         <button type="submit" class="btn-action btn-validate-submit">Valider</button>
-                        <button type="button" class="action-cancel" onclick="cancelZone('.btn-validate[data-target=zoneValidate_<?= $uniq ?>]', this); return false;">Annuler</button>
-                    </form>
+                        <button type="button" class="btn-action btn-cancel" onclick="cancelZone('.btn-validate[data-target=zoneValidate_<?= $uniq ?>]', this); return false;">Annuler</button>                    </form>
                 </div>
 
                 <div id="zoneRefuse_<?= $uniq ?>" style="display:none; margin-top:10px;">
@@ -306,8 +304,7 @@ if (!isset($target)) {
                         <textarea name="commentaire_infos" id="maZoneTexte_refuse_<?= $uniq ?>" rows="4" cols="50"
                                   placeholder="Ajouter un commentaire (optionnel) pour le refus..."></textarea><br>
                         <button type="submit" class="btn-action btn-refuse-submit">Refuser</button>
-                        <button type="button" class="action-cancel" onclick="cancelZone('.btn-refuse[data-target=zoneRefuse_<?= $uniq ?>]', this); return false;">Annuler</button>
-                    </form>
+                        <button type="button" class="btn-action btn-cancel" onclick="cancelZone('.btn-refuse[data-target=zoneRefuse_<?= $uniq ?>]', this); return false;">Annuler</button>                    </form>
                 </div>
 
             </section>
