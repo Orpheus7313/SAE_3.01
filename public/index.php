@@ -81,7 +81,7 @@ $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
 // Page d'accueil
 if ($path === '/' || $path === '') {
-    require __DIR__ . '/../View/connexion.php';
+    require __DIR__ . '/../View/php/connexion.php';
     exit;
 }
 
@@ -89,7 +89,7 @@ if ($path === '/' || $path === '') {
 $directPages = ['accueil', 'accueil_en', 'depotSec'];
 foreach ($directPages as $page) {
     if ($path === '/' . $page) {
-        require __DIR__ . '/../View/' . $page . '.php';
+        require __DIR__ . '/../View/php/' . $page . '.php';
         exit;
     }
 }
