@@ -22,7 +22,7 @@ $commentaire = isset($_POST['commentaire_infos']) ? trim($_POST['commentaire_inf
 
 // check if user has the right role if not redirect to forbidden page.
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE') {
-    header('Location: /Representation/HistoRP.php?error=forbidden');
+    header('Location: /rep/HistoRP.php?error=forbidden');
     exit();
 }
 
@@ -38,7 +38,7 @@ if ($postedJustifId) {
     if ($justObj !== null && isFinalEtat($justObj->getEtat())) {
         $_SESSION['flash_message'] = "Impossible de demander des informations : le justificatif est déjà " . translateStatus($justObj->getEtat());
         $_SESSION['current_absence_id'] = $idAbsence;
-        header('Location: /Representation/Details.php');
+        header('Location: /rep/Details.php');
         exit();
     }
 }
@@ -57,7 +57,7 @@ if ($postedJustifId) {
     if (!$okJust) {
         $_SESSION['flash_message'] = "Impossible de demander des informations : le justificatif ciblé est déjà finalisé ou n\'a pas pu être modifié.";
         $_SESSION['current_absence_id'] = $idAbsence;
-        header('Location: /Representation/Details.php');
+        header('Location: /rep/Details.php');
         exit();
     }
 } else {
@@ -70,7 +70,7 @@ if ($postedJustifId) {
         if (!$okJust) {
             $_SESSION['flash_message'] = "Impossible de demander des informations : un justificatif lié est déjà finalisé ou n\'a pas pu être modifié.";
             $_SESSION['current_absence_id'] = $idAbsence;
-            header('Location: /Representation/Details.php');
+            header('Location: /rep/Details.php');
             exit();
         }
     }
@@ -86,5 +86,5 @@ if ($ok && $success) {
 // Persist current absence id for Details view
 $_SESSION['current_absence_id'] = $idAbsence;
 
-header('Location: /Representation/Details.php');
+header('Location: /rep/Details.php');
 exit();

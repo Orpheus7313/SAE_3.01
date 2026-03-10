@@ -125,7 +125,7 @@ $absences = $absences ?? [];
                         <td><?= htmlspecialchars($dateDisplay, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string)$motif, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
-                            <a class="btn" href="../../Representation/Details.php?justif_id=<?= urlencode((string)$jid) ?>">Voir justificatif</a>
+                            <a class="btn" href="/rep/Details.php?justif_id=<?= urlencode((string)$jid) ?>">Voir justificatif</a>
                         </td>
                         <td class="status <?= htmlspecialchars($etat, ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars(translateStatus($etat), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>

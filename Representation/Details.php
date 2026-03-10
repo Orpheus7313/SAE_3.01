@@ -133,7 +133,7 @@ if ($justifId !== null && $justifId > 0) {
 
 // si pas de justificatif et pas d'absence, redirection propre
 if (($idAbsence <= 0) && empty($justificatifs)) {
-    $redirect = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') ? '/Representation/HistoRP.php' : '/Representation/HistoAbsence.php';
+    $redirect = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') ? '/rep/HistoRP.php' : '/rep/HistoAbsence.php';
     header('Location: ' . $redirect . '?error=not_found');
     exit();
 }
@@ -142,8 +142,8 @@ $mode = isset($_GET['mode']) ? (string)$_GET['mode'] : null;
 $isReadOnly = ($mode === 'history');
 
 $target = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE')
-    ? '/Representation/HistoRP.php'
-    : '/Representation/HistoAbsence.php';
+    ? '/rep/HistoRP.php'
+    : '/rep/HistoAbsence.php';
 
 require( __DIR__ . '/../View/php/justificatif_details.php');
 

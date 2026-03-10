@@ -84,13 +84,13 @@ if (isset($pdo) && $pdo instanceof PDO) {
                     $absenceId = is_object($absence) ? ($absence->id ?? $absence->getId()) : ($absence['id_absence'] ?? null);
                     $has = isset($hasJustif) && is_array($hasJustif) && $absenceId !== null ? (!empty($hasJustif[(int)$absenceId]) ? true : false) : false;
                     ?>
-                    <tr onclick="window.location.href='../../Representation/depot.php?id=<?= htmlspecialchars($absenceId) ?>';" style="cursor:pointer;">
+                    <tr onclick="window.location.href='/rep/depot.php?id=<?= htmlspecialchars($absenceId) ?>';" style="cursor:pointer;">
                         <td><?= date('d/m H:i', strtotime(is_object($absence) ? $absence->date_debut : $absence['date_debut'])) ?></td>
                         <td><?= htmlspecialchars(is_object($absence) ? $absence->matiere : ($absence['matiere'] ?? 'Non défini')) ?></td>
                         <td><?= htmlspecialchars(translateStatus(is_object($absence) ? $absence->statut : ($absence['status'] ?? ''))) ?></td>
                         <td>
                             <?php if ($has): ?>
-                                <a class="btn" href="../../Representation/Details.php?id=<?= urlencode($absenceId) ?>"
+                                <a class="btn" href="/rep/Details.php?id=<?= urlencode($absenceId) ?>"
                                    onclick="event.stopPropagation();">Voir justificatifs</a>
                             <?php else: ?>
                                 <span style="color:#666;font-size:0.95rem;">Aucun</span>

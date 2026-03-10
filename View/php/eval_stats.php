@@ -5,7 +5,7 @@ require_once __DIR__ . '/components/header.php';
 // $countsByMatiere, $rattr, $start, $end, $evalCours, $selectMatiere disponibles
 ?>
     <div class="container">
-        <form method="GET" action="/Representation/EvalStats.php">
+        <form method="GET" action="/rep/EvalStats.php">
             <label>Début: <input type="date" name="start" value="<?= htmlspecialchars($start ?? '') ?>"></label>
             <label>Fin: <input type="date" name="end" value="<?= htmlspecialchars($end ?? '') ?>"></label>
             <button type="submit" class="btn-primary">Filtrer</button>
@@ -24,7 +24,7 @@ require_once __DIR__ . '/components/header.php';
                             <td><?= htmlspecialchars($data['matiere']) ?></td>
                             <td><?= (int)$data['count'] ?></td>
                             <td>
-                                <a href="/Representation/EvalStats.php?start=<?= urlencode($start ?? '') ?>&end=<?= urlencode($end ?? '') ?>&matiere=<?= $id_m ?>" class="btn-secondary">Voir cours</a>
+                                <a href="/rep/EvalStats.php?start=<?= urlencode($start ?? '') ?>&end=<?= urlencode($end ?? '') ?>&matiere=<?= $id_m ?>" class="btn-secondary">Voir cours</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -50,7 +50,7 @@ require_once __DIR__ . '/components/header.php';
                             <td><?= htmlspecialchars($c['date_debut']) ?></td>
                             <td><?= htmlspecialchars($c['date_fin']) ?></td>
                             <td>
-                                <a href="/Representation/EvalStudents.php?id_cours=<?= (int)$c['id_cours'] ?>" class="btn-primary">Liste absents</a>
+                                <a href="/rep/EvalStudents.php?id_cours=<?= (int)$c['id_cours'] ?>" class="btn-primary">Liste absents</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

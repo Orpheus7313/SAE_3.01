@@ -20,32 +20,32 @@ $prenom = $_SESSION['prenom'] ?? null;
 <header class="header">
     <div class="header-wrapper">
         <!-- lien relatif vers la page d'accueil (depuis View/php) et image depuis le dossier images à la racine -->
-        <a href="/View/php/accueil.php" class="logo-section">
-            <img src="../../images/UPHF_logo.png" alt="logo UPHF">
+        <a href="/accueil" class="logo-section">
+            <img src="/images/UPHF_logo.png" alt="logo UPHF">
         </a>
 
         <div class="nav-wrapper">
             <nav class="nav-tabs">
                 <ul>
                     <?php if ($role === 'ENSEIGNANT_RESPONSABLE'): ?>
-                        <li><a href="../../../View/php/accueil.php" class="nav-tab">Home</a></li>
-                        <li><a href="../../../Representation/TraiterJustif.php" class="nav-tab">Justification treatments</a></li>
-                        <li><a href="../../../Representation/HistoRP.php" class="nav-tab">History of decisions</a></li>
-                        <li><a href="../../../Representation/EvalStats.php" class="nav-tab">Evaluation statistics</a></li>
+                        <li><a href="/accueil" class="nav-tab">Home</a></li>
+                        <li><a href="/rep/TraiterJustif.php" class="nav-tab">Justification treatments</a></li>
+                        <li><a href="/rep/HistoRP.php" class="nav-tab">History of decisions</a></li>
+                        <li><a href="/rep/EvalStats.php" class="nav-tab">Evaluation statistics</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'ETUDIANT'): ?>
-                        <li><a href="../../../View/php/accueil.php" class="nav-tab">Home</a></li>
-                        <li><a href="../../../Representation/depot.php" class="nav-tab">Supporting documentation</a></li>
+                        <li><a href="/accueil" class="nav-tab">Home</a></li>
+                        <li><a href="/rep/depot.php" class="nav-tab">Supporting documentation</a></li>
                         <!-- lien relatif vers Representation (depuis View/php) -->
-                        <li><a href="../../../Representation/HistoAbsence.php" class="nav-tab">Absence history</a></li>
+                        <li><a href="/rep/HistoAbsence.php" class="nav-tab">Absence history</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'ENSEIGNANT'): ?>
-                        <li><a href="../../../View/php/accueil.php" class="nav-tab">Home</a></li>
-                        <li><a href="../../../Representation/HistoRP.php" class="nav-tab">Absence history</a></li>
+                        <li><a href="/accueil" class="nav-tab">Home</a></li>
+                        <li><a href="/rep/HistoRP.php" class="nav-tab">Absence history</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'SECRETAIRE'): ?>
-                        <li><a href="../../../View/php/accueil.php" class="nav-tab">Home</a></li>
-                        <li><a href="../../../View/php/depotSec.php" class="nav-tab">Submitting absences</a></li>
+                        <li><a href="/accueil" class="nav-tab">Home</a></li>
+                        <li><a href="/depotSec" class="nav-tab">Submitting absences</a></li>
                     <?php endif; ?>
                 </ul>
             </nav>
@@ -58,7 +58,7 @@ $prenom = $_SESSION['prenom'] ?? null;
 
 
             <!-- action de déconnexion relative depuis View/php -->
-            <form action="../../Representation/logOut.php" method="POST" style="display:inline;">
+            <form action="/rep/logOut.php" method="POST" style="display:inline;">
 
                 <button type="submit" class="btn-secondary_log" value="logout" name="btn">Logout</button>
             </form>
@@ -67,7 +67,7 @@ $prenom = $_SESSION['prenom'] ?? null;
 </header>
 
 <body>
-<script src="../js/activePage.js"></script>
+<script src="/View/js/activePage.js"></script>
 
 <div class="switch-toggle">
     <span class="lang-label">FR</span>

@@ -6,7 +6,7 @@ $linkedAbsences = $linkedAbsences ?? [];
 $isReadOnly = $isReadOnly ?? false;
 
 if (!isset($target)) {
-    $target = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') ? '/Representation/HistoRP.php' : '/Representation/HistoAbsence.php';
+    $target = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') ? '/rep/HistoRP.php' : '/rep/HistoAbsence.php';
 }
 ?>
 <!DOCTYPE html>
@@ -227,7 +227,7 @@ if (!isset($target)) {
                         $hasFile = ($fileName !== '' || $filePath !== '');
                     ?>
                     <?php if ($hasFile && !empty($currentJid)): ?>
-                        <a class="btn-download" href="../../Representation/download_justificatif.php?jid=<?= urlencode((string)$currentJid) ?>">
+                        <a class="btn-download" href="/rep/download_justificatif.php?jid=<?= urlencode((string)$currentJid) ?>">
                             Télécharger
                         </a>
                     <?php else: ?>
@@ -272,7 +272,7 @@ if (!isset($target)) {
                 <!-- Hidden text areas for actions (unique per justificatif) -->
                 <div id="zoneInfos_<?= $uniq ?>" style="display:none; margin-top:10px;">
 
-                    <form method="POST" action="../../Representation/demander_infos.php">
+                    <form method="POST" action="/rep/demander_infos.php">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
                         <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
@@ -285,7 +285,7 @@ if (!isset($target)) {
                 </div>
 
                 <div id="zoneValidate_<?= $uniq ?>" style="display:none; margin-top:10px;">
-                    <form method="POST" action="../../Representation/valider_absence.php">
+                    <form method="POST" action="/rep/valider_absence.php">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
                         <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
@@ -298,7 +298,7 @@ if (!isset($target)) {
                 </div>
 
                 <div id="zoneRefuse_<?= $uniq ?>" style="display:none; margin-top:10px;">
-                    <form method="POST" action="../../Representation/refuser_absence.php">
+                    <form method="POST" action="/rep/refuser_absence.php">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
                         <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
@@ -365,7 +365,7 @@ if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['flash_message'])
             if (t <= 0) {
                 clearInterval(interval);
                 // clear server-side flash before redirecting
-                fetch('/Representation/clear_flash.php', {method: 'POST', credentials: 'same-origin'})
+                fetch('/rep/clear_flash.php', {method: 'POST', credentials: 'same-origin'})
                     .catch(() => {})
                     .finally(() => {
                         window.location.href = '<?= htmlspecialchars($target, ENT_QUOTES, 'UTF-8') ?>';
