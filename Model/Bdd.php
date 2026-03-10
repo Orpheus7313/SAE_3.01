@@ -13,16 +13,16 @@ class Bdd
     private static $instance = null;
 
     /** @var string Hôte de la base */
-    private string $host = "127.0.0.1";
+    private string $host = "node2.liruz.fr";
 
     /** @var int Port de connexion */
-    private int $port = 5432;
+    private int $port = 5436;
     /** @var string Nom de la base */
     private string $dbname = "sae";
     /** @var string Nom d'utilisateur */
-    private string $username = "sae_user";
+    private string $username = "sae";
     /** @var string Mot de passe (stocké en clair ici, envisager variable d'environnement) */
-    private string $password = "Wilson";
+    private string $password = "p8BX6WniH2@@@n6U&!5";
     /** @var PDO Instance PDO */
     private PDO $pdo;
 
