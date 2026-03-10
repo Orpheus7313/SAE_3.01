@@ -44,7 +44,7 @@ if ($postedJustifId) {
 }
 
 // update absence status to RETOURNEE
-$ok = $absencesData->setAbsenceStatus($idAbsence, 'RETURNED');
+$ok = $absencesData->setAbsenceStatus($idAbsence, 'RETOURNEE');
 
 // send email for additional information request to the student
 $MailInfoSupp = new Mail($pdo);
@@ -53,7 +53,7 @@ $success = $MailInfoSupp->envoyerDemandeInfos($idAbsence, $commentaire);
 // Update justificatif state(s)
 $postedJustifId = isset($_POST['justif_id']) ? (int)$_POST['justif_id'] : null;
 if ($postedJustifId) {
-    $okJust = $justData->setEtatJustificatif($postedJustifId, 'RETURNED');
+    $okJust = $justData->setEtatJustificatif($postedJustifId, 'RETOURNEE');
     if (!$okJust) {
         $_SESSION['flash_message'] = "Impossible de demander des informations : le justificatif ciblé est déjà finalisé ou n\'a pas pu être modifié.";
         $_SESSION['current_absence_id'] = $idAbsence;
@@ -66,7 +66,7 @@ if ($postedJustifId) {
     foreach ($justificatifs as $jj) {
         $jid = $jj->getIdJustificatif();
         if (isFinalEtat($jj->getEtat())) continue;
-        $okJust = $justData->setEtatJustificatif($jid, 'RETURNED');
+        $okJust = $justData->setEtatJustificatif($jid, 'RETOURNEE');
         if (!$okJust) {
             $_SESSION['flash_message'] = "Impossible de demander des informations : un justificatif lié est déjà finalisé ou n\'a pas pu être modifié.";
             $_SESSION['current_absence_id'] = $idAbsence;
