@@ -9,6 +9,55 @@ if (file_exists($autoload)) {
     require $autoload;
 }
 
+// Si un paramètre `route` est fourni via GET, l'utiliser comme source de routage
+if (!empty($_GET['route'])) {
+    $route = (string)$_GET['route'];
+    // Normaliser
+    $route = ltrim($route, "/\\");
+
+    // Sécuriser la partie fichier
+    $parts = explode('/', $route);
+    $prefix = $parts[0] ?? '';
+    $file = $parts[1] ?? ($parts[0] ?? '');
+    // autoriser seulement noms simples
+    if (!preg_match('/^[A-Za-z0-9_.-]+$/', $file)) {
+        http_response_code(400);
+        echo "400 Bad Request";
+        exit;
+    }
+
+    if ($prefix === 'rep') {
+        $target = __DIR__ . '/../Representation/' . $file;
+        if (is_file($target)) {
+            require $target;
+            exit;
+        }
+    }
+
+    // Supporter quelques vues situées dans View/php
+    if ($prefix === 'view' || $prefix === 'page') {
+        $target = __DIR__ . '/../View/php/' . $file;
+        if (is_file($target)) {
+            require $target;
+            exit;
+        }
+    }
+
+    // Cas où la route est directement le nom d'une vue principale
+    if (in_array($file, ['connexion', 'accueil', 'depotSec'], true)) {
+        $target = __DIR__ . '/../View/php/' . $file . '.php';
+        if (is_file($target)) {
+            require $target;
+            exit;
+        }
+    }
+
+    // Si on n'a pas trouvé la route demandée
+    http_response_code(404);
+    echo "404 Not Found";
+    exit;
+}
+
 // Petite route par défaut : / -> login
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 

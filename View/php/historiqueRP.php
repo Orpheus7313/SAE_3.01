@@ -2,6 +2,29 @@
 require_once __DIR__ . '/../../Representation/utils/status_utils.php';
 require_once __DIR__ . '/../../Representation/logger.php';
 
+// Helpers locaux pour générer des URLs relatives au front controller (index.php)
+if (!function_exists('asset')) {
+    function asset(string $path): string {
+        $base = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/');
+        if ($base === '/') $base = '';
+        return $base . '/' . ltrim($path, '/');
+    }
+}
+
+if (!function_exists('buildPageUrl')) {
+    function buildPageUrl(int $page, $filterDate = null, $filterStatut = '', $filterStudent = ''): string {
+        $base = htmlspecialchars($_SERVER['SCRIPT_NAME']);
+        $params = [];
+        if (!empty($filterDate)) $params['filter_date'] = $filterDate;
+        if ($filterStatut !== '') $params['filter_statut'] = $filterStatut;
+        if ($filterStudent !== '') $params['filter_student'] = $filterStudent;
+        $params['page'] = $page;
+        // Le paramètre 'route' doit correspondre à votre router. Ajustez si besoin.
+        $params['route'] = 'rep/historiqueRP';
+        return $base . '?' . http_build_query($params);
+    }
+}
+
 // La vue reçoit normalement $pdo depuis le contrôleur. Sécurisation pour l'analyse statique.
 $pdo = $pdo ?? null;
 if ($pdo) {
@@ -15,9 +38,9 @@ if ($pdo) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Justificatif à traiter - Université Polytechnique</title>
-    <link rel="stylesheet" href="/View/css/global.css">
-    <link rel="stylesheet" href="/View/css/histo.css">
-    <script src="/View/js/activePage.js"></script>
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/global.css')) ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/histo.css')) ?>">
+    <script src="<?= htmlspecialchars(asset('View/js/activePage.js')) ?>"></script>
 </head>
 <body>
 
@@ -74,7 +97,7 @@ $absences = $absences ?? [];
             <div class="filter-control" style="align-self:end;">
                 <button type="submit" class="btn">Filtrer</button></div>
             <div class="filter-control" style="align-self:end;">
-                <a href="<?= htmlspecialchars(basename($_SERVER['PHP_SELF'])) ?>" class="btn" style="margin-left:0.5rem; display:inline-block; text-decoration:none; padding:0.5rem 0.75rem; border-radius:4px; border:1px solid #d4d4d4; background:#fff;">Réinitialiser</a>
+                <a href="<?= htmlspecialchars($_SERVER['SCRIPT_NAME']) ?>?route=rep/historiqueRP" class="btn" style="margin-left:0.5rem; display:inline-block; text-decoration:none; padding:0.5rem 0.75rem; border-radius:4px; border:1px solid #d4d4d4; background:#fff;">Réinitialiser</a>
             </div>
         </form>
     </div>
@@ -125,7 +148,10 @@ $absences = $absences ?? [];
                         <td><?= htmlspecialchars($dateDisplay, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string)$motif, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
-                            <a class="btn" href="/rep/Details.php?justif_id=<?= urlencode((string)$jid) ?>">Voir justificatif</a>
+                            <?php
+                            $detailUrl = htmlspecialchars($_SERVER['SCRIPT_NAME']) . '?' . http_build_query(['route' => 'rep/Details', 'justif_id' => $jid]);
+                            ?>
+                            <a class="btn" href="<?= $detailUrl ?>">Voir justificatif</a>
                         </td>
                         <td class="status <?= htmlspecialchars($etat, ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars(translateStatus($etat), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
@@ -155,5 +181,3 @@ $absences = $absences ?? [];
 
 </body>
 </html>
-
-
