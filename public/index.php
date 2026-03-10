@@ -80,6 +80,11 @@ if ($path === '/accueil') {
     exit;
 }
 
+if ($path === '/accueil_en') {
+    require __DIR__ . '/../View/php/accueil_en.php';
+    exit;
+}
+
 if ($path === '/depotSec') {
     require __DIR__ . '/../View/php/depotSec.php';
     exit;
