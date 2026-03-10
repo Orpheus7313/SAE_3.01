@@ -3,7 +3,7 @@ session_start();
 require_once __DIR__ . '/utils/verify_connexion.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/EvaluationData.php';
-require_once __DIR__ . '/../Model/UserData.php';
+require_once __DIR__ . '/../Model/userData.php';
 
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
