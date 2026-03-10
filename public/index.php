@@ -27,18 +27,27 @@ if (!empty($_GET['route'])) {
     }
 
     if ($prefix === 'rep') {
-        $target = __DIR__ . '/../Representation/' . $file;
-        if (is_file($target)) {
-            require $target;
+        $targetBase = __DIR__ . '/../Representation/' . $file;
+        // Supporter les routes fournies avec ou sans extension .php
+        if (is_file($targetBase)) {
+            require $targetBase;
+            exit;
+        }
+        if (is_file($targetBase . '.php')) {
+            require $targetBase . '.php';
             exit;
         }
     }
 
     // Supporter quelques vues situées dans View/php
     if ($prefix === 'view' || $prefix === 'page') {
-        $target = __DIR__ . '/../View/php/' . $file;
-        if (is_file($target)) {
-            require $target;
+        $targetBase = __DIR__ . '/../View/php/' . $file;
+        if (is_file($targetBase)) {
+            require $targetBase;
+            exit;
+        }
+        if (is_file($targetBase . '.php')) {
+            require $targetBase . '.php';
             exit;
         }
     }
@@ -79,9 +88,13 @@ if ($path === '/depotSec') {
 // Permet d'appeler des pages de Representation via /rep/xxx
 if (str_starts_with($path, '/rep/')) {
     $file = basename($path);
-    $target = __DIR__ . '/../Representation/' . $file;
-    if (is_file($target)) {
-        require $target;
+    $targetBase = __DIR__ . '/../Representation/' . $file;
+    if (is_file($targetBase)) {
+        require $targetBase;
+        exit;
+    }
+    if (is_file($targetBase . '.php')) {
+        require $targetBase . '.php';
         exit;
     }
 }
