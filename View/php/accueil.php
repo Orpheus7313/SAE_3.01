@@ -3,7 +3,7 @@ include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
 ?>
 
 <body>
-<script src="../js/activePage.js"></script>
+<script src="/View/js/activePage.js"></script>
 
 <?php include_once(__DIR__ . '/components/header.php') ?>
 

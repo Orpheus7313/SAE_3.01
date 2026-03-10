@@ -36,6 +36,7 @@ if (!empty($idsAll)) {
     $stmt->execute($idsAll);
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+
     // build map id_absence => list of etats
     $etatMap = [];
     foreach ($rows as $r) {
