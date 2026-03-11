@@ -111,7 +111,7 @@ $absences = $absences ?? [];
             </div>
 
             <div class="filter-control" style="align-self:end;">
-                <a href="<?="/rep/historiqueRP"?>" class="btn"
+                <a href="<?="/rep/HistoriqueRP"?>" class="btn"
                    style="margin-left:0.5rem;">
                     Réinitialiser
                 </a>

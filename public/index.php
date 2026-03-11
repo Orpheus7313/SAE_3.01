@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-// On se place dans /app
+// On se place dans le répertoire racine du projet (un niveau au-dessus de /public)
 chdir(dirname(__DIR__));
 
 // Autoload Composer si présent
@@ -10,106 +10,110 @@ if (file_exists($autoload)) {
     require $autoload;
 }
 
-/**
- * ROUTAGE PAR PARAMÈTRE GET : ?route=rep/historiqueRP
- */
+// Petite fonction utilitaire pour renvoyer une 400/404 et quitter proprement
+function respond(int $code, string $message = ''): void {
+    http_response_code($code);
+    if ($message !== '') echo $message; else echo "$code";
+    exit;
+}
+
+// Valide un nom de fichier provenant de l'extérieur (route param / path)
+function is_valid_filename(string $name): bool {
+    // Autorise lettres, chiffres, underscore, tiret, point
+    return (bool) preg_match('/^[A-Za-z0-9_.-]+$/', $name);
+}
+
+// Tente de charger un fichier dans le dossier Representation
+function try_require_rep(string $file): bool {
+    $base = __DIR__ . '/../Representation/' . $file;
+    if (is_file($base)) { require $base; return true; }
+    if (is_file($base . '.php')) { require $base . '.php'; return true; }
+    return false;
+}
+
+// Tente de charger une vue dans /View
+function try_require_view(string $file): bool {
+    $base = __DIR__ . '/../View/' . $file;
+    if (is_file($base)) { require $base; return true; }
+    if (is_file($base . '.php')) { require $base . '.php'; return true; }
+    return false;
+}
+
+// ROUTAGE PAR PARAMETRE GET : ?route=rep/historiqueRP ou ?route=view/connexion
 if (!empty($_GET['route'])) {
-    $route = ltrim((string)$_GET['route'], "/\\");
-    $parts = explode('/', $route);
+    $routeRaw = ltrim((string)$_GET['route'], "/\\");
+    $parts = explode('/', $routeRaw);
 
     $prefix = $parts[0] ?? '';
     $file   = $parts[1] ?? ($parts[0] ?? '');
 
-    // Sécurisation du nom de fichier
-    if (!preg_match('/^[A-Za-z0-9_.-]+$/', $file)) {
-        http_response_code(400);
-        echo "400 Bad Request";
-        exit;
+    if ($file === '') {
+        respond(400, '400 Bad Request');
     }
 
-    /**
-     * ROUTES VERS LES REPRESENTERS
-     * Exemple : ?route=rep/historiqueRP
-     */
+    if (!is_valid_filename($file)) {
+        respond(400, '400 Bad Request');
+    }
+
+    // Routes vers les representers (logique conservée)
     if ($prefix === 'rep') {
-        $targetBase = __DIR__ . '/../Representation/' . $file;
-
-        if (is_file($targetBase)) {
-            require $targetBase;
-            exit;
-        }
-        if (is_file($targetBase . '.php')) {
-            require $targetBase . '.php';
-            exit;
-        }
+        if (try_require_rep($file)) exit;
     }
 
-    /**
-     * ROUTES VERS LES VUES (NOUVEL EMPLACEMENT)
-     * Exemple : ?route=view/connexion
-     */
+    // Routes vers les vues (nouvel emplacement)
     if ($prefix === 'view' || $prefix === 'page') {
-        $targetBase = __DIR__ . '/../View/' . $file;
-
-        if (is_file($targetBase)) {
-            require $targetBase;
-            exit;
-        }
-        if (is_file($targetBase . '.php')) {
-            require $targetBase . '.php';
-            exit;
-        }
+        if (try_require_view($file)) exit;
     }
 
-    // Routes simples : ?route=connexion
+    // Routes simples : ?route=connexion -> View/connexion.php
     $simpleView = __DIR__ . '/../View/' . $file . '.php';
     if (is_file($simpleView)) {
         require $simpleView;
         exit;
     }
 
-    http_response_code(404);
-    echo "404 Not Found";
-    exit;
+    respond(404, '404 Not Found');
 }
 
-/**
- * ROUTAGE PAR URL PROPRE (sans ?route=)
- * Exemple : /rep/historiqueRP
- */
+// ROUTAGE PAR URL PROPRE (sans ?route=)
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
-// Page d'accueil
+// Page d'accueil (racine)
 if ($path === '/' || $path === '') {
     require __DIR__ . '/../View/php/connexion.php';
     exit;
 }
 
-// Pages simples
+// Pages simples accessibles directement
 $directPages = ['accueil', 'accueil_en', 'depotSec'];
 foreach ($directPages as $page) {
     if ($path === '/' . $page) {
-        require __DIR__ . '/../View/php/' . $page . '.php';
-        exit;
+        $file = __DIR__ . '/../View/php/' . $page . '.php';
+        if (is_file($file)) {
+            require $file;
+            exit;
+        }
     }
 }
 
 // Routes vers les representers : /rep/xxx
 if (str_starts_with($path, '/rep/')) {
-
     $file = basename($path);
 
-    // retire .php si présent
+    // retire l'extension .php si fournie
     $file = preg_replace('/\.php$/', '', $file);
 
-    $target = __DIR__ . '/../Representation/' . $file . '.php';
+    if (!is_valid_filename($file)) {
+        respond(400, '400 Bad Request');
+    }
 
+    $target = __DIR__ . '/../Representation/' . $file . '.php';
     if (is_file($target)) {
         require $target;
         exit;
     }
 }
 
-// 404 si rien trouvé
-http_response_code(404);
-echo "404 Not Found";
+// Si aucune route correspondante
+respond(404, '404 Not Found');
+
