@@ -58,7 +58,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
             <button type="submit" class="btn">Filtrer</button>
         </div>
         <div class="filter-control" style="align-self:flex-end;">
-            <a href="<?= basename($_SERVER['PHP_SELF']) ?>" class="btn"
+            <a href="<?="/rep/HistoAbsence"?>" class="btn"
                style="background:white; border:1px solid #ccc; text-decoration:none;">
                 Réinitialiser
             </a>
@@ -84,13 +84,13 @@ if (isset($pdo) && $pdo instanceof PDO) {
                     $absenceId = is_object($absence) ? ($absence->id ?? $absence->getId()) : ($absence['id_absence'] ?? null);
                     $has = isset($hasJustif) && is_array($hasJustif) && $absenceId !== null ? (!empty($hasJustif[(int)$absenceId]) ? true : false) : false;
                     ?>
-                    <tr onclick="window.location.href='/rep/depot.php?id=<?= htmlspecialchars($absenceId) ?>';" style="cursor:pointer;">
+                    <tr onclick="window.location.href='/rep/depot?id=<?= htmlspecialchars($absenceId) ?>';" style="cursor:pointer;">
                         <td><?= date('d/m H:i', strtotime(is_object($absence) ? $absence->date_debut : $absence['date_debut'])) ?></td>
                         <td><?= htmlspecialchars(is_object($absence) ? $absence->matiere : ($absence['matiere'] ?? 'Non défini')) ?></td>
                         <td><?= htmlspecialchars(translateStatus(is_object($absence) ? $absence->statut : ($absence['status'] ?? ''))) ?></td>
                         <td>
                             <?php if ($has): ?>
-                                <a class="btn" href="/rep/Details.php?id=<?= urlencode($absenceId) ?>"
+                                <a class="btn" href="/rep/Details?id=<?= urlencode($absenceId) ?>"
                                    onclick="event.stopPropagation();">Voir justificatifs</a>
                             <?php else: ?>
                                 <span style="color:#666;font-size:0.95rem;">Aucun</span>
@@ -120,4 +120,3 @@ if (isset($pdo) && $pdo instanceof PDO) {
 <?php include_once(__DIR__ . '/components/footer.php') ?>
 
 </body>
-</html>
