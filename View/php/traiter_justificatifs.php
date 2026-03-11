@@ -77,7 +77,7 @@ $absences = $absences ?? [];
             <div class="filter-control" style="align-self:end;">
                 <button type="submit" class="btn">Filtrer</button></div>
             <div class="filter-control" style="align-self:end;">
-                <a href="<?="/rep/Traiter_justificatifs"?>"
+                <a href="<?="/rep/TraiterJustif"?>"
                    class="btn"
                    style="margin-left:0.5rem; display:inline-block; text-decoration:none; padding:0.5rem 0.75rem; border-radius:4px; border:1px solid #d4d4d4; background:#fff;">Réinitialiser</a>
             </div>
