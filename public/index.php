@@ -96,15 +96,16 @@ foreach ($directPages as $page) {
 
 // Routes vers les representers : /rep/xxx
 if (str_starts_with($path, '/rep/')) {
-    $file = basename($path);
-    $targetBase = __DIR__ . '/../Representation/' . $file;
 
-    if (is_file($targetBase)) {
-        require $targetBase;
-        exit;
-    }
-    if (is_file($targetBase . '.php')) {
-        require $targetBase . '.php';
+    $file = basename($path);
+
+    // retire .php si présent
+    $file = preg_replace('/\.php$/', '', $file);
+
+    $target = __DIR__ . '/../Representation/' . $file . '.php';
+
+    if (is_file($target)) {
+        require $target;
         exit;
     }
 }
