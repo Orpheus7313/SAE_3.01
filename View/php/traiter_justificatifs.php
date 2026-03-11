@@ -77,7 +77,9 @@ $absences = $absences ?? [];
             <div class="filter-control" style="align-self:end;">
                 <button type="submit" class="btn">Filtrer</button></div>
             <div class="filter-control" style="align-self:end;">
-                <a href="<?= htmlspecialchars(basename($_SERVER['PHP_SELF'])) ?>" class="btn" style="margin-left:0.5rem; display:inline-block; text-decoration:none; padding:0.5rem 0.75rem; border-radius:4px; border:1px solid #d4d4d4; background:#fff;">Réinitialiser</a>
+                <a href="<?="/rep/traiter_justificatifs"?>"
+                   class="btn"
+                   style="margin-left:0.5rem; display:inline-block; text-decoration:none; padding:0.5rem 0.75rem; border-radius:4px; border:1px solid #d4d4d4; background:#fff;">Réinitialiser</a>
             </div>
         </form>
     </div>

@@ -111,8 +111,7 @@ $absences = $absences ?? [];
             </div>
 
             <div class="filter-control" style="align-self:end;">
-                <a href="<?= htmlspecialchars($_SERVER['SCRIPT_NAME']) ?>?route=rep/historiqueRP"
-                   class="btn"
+                <a href="<?="/rep/historiqueRP"?>" class="btn"
                    style="margin-left:0.5rem;">
                     Réinitialiser
                 </a>
