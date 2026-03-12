@@ -24,17 +24,18 @@ if ($pdo instanceof PDO) {
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <link rel="stylesheet" href="/View/css/depotForm.css">
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/depotForm.css')) ?>">
 </head>
 <body>
 <?php include_once(__DIR__ . '/components/header.php') ?>
-<script src="/View/js/activePage.js"></script>
-<script src="/View/js/Check.js"></script>
+<script src="<?= htmlspecialchars(asset('View/js/activePage.js')) ?>"></script>
+<script src="<?= htmlspecialchars(asset('View/js/Check.js')) ?>"></script>
 
 <main class="main-content">
     <h1 class="page-title">Justificatif d'absence</h1>
 
-    <form id="absence-form" enctype="multipart/form-data" method="post" action="/rep/upload_justificatif.php" accept-charset="UTF-8">
+    <?php $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php'; ?>
+    <form id="absence-form" enctype="multipart/form-data" method="post" action="<?= htmlspecialchars($base . '?route=rep/upload_justificatif.php') ?>" accept-charset="UTF-8">
 
 
         <div class="datetime-input">
@@ -95,9 +96,9 @@ if ($pdo instanceof PDO) {
 <?php include_once(__DIR__ . '/components/footer.php') ?>
 
 <!-- Appel du script d'upload progressif -->
-<script src="/View/js/multiUpload.js"></script>
-<script src="/View/js/autoImport.js"></script>
-<script src="/View/js/Check.js"></script>
+<script src="<?= htmlspecialchars(asset('View/js/multiUpload.js')) ?>"></script>
+<script src="<?= htmlspecialchars(asset('View/js/autoImport.js')) ?>"></script>
+<script src="<?= htmlspecialchars(asset('View/js/Check.js')) ?>"></script>
 
 <script>
 // Allows you to remove a displayed filename (client-side)
