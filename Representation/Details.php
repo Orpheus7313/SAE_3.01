@@ -10,8 +10,10 @@ include_once __DIR__ . '/utils/verify_connexion.php';
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
-var_dump($_SESSION['role']);
+// debug serveur sans sortie navigateur
+error_log('Details.php role=' . ($_SESSION['role'] ?? ''));
 $absencesData = new AbsencesData($pdo);
+
 
 // If a GET request contains 'id', persist it in session and redirect to same page without the 'id' parameter.
 // This removes the id from the browser address bar while keeping the selected absence in session.
