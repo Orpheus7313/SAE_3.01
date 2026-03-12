@@ -1,13 +1,14 @@
 /* History Pages Styles - UPHF Design */
 .controls {
     background: white;
-    padding: 1.5rem;
+    padding: 1.5rem 2rem;
     border-radius: 8px;
-    margin-bottom: 2rem;
+    margin: 0 auto 2rem; /* centré */
     display: flex;
     gap: 1rem;
     flex-wrap: wrap;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+    max-width: 1100px; /* largeur comme sur la maquette */
 }
 
 /* Filtres */
@@ -35,6 +36,62 @@
     color: #1a1a1a;
     cursor: pointer;
     transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Règles pour coller avec la maquette : champs plus aérés */
+.filter-control input[type="date"],
+.filter-control select {
+    min-width: 220px;
+    box-shadow: none;
+}
+
+/* Container de la table pour gérer les coins arrondis */
+.table-container {
+    max-width: 1100px;
+    margin: 0 auto 2rem;
+}
+
+/* Table style: en-tête teal arrondi et lignes séparées */
+.absence-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+}
+
+.absence-table thead th {
+    background: var(--uphf-teal);
+    color: #fff;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    font-weight: 700;
+}
+
+.absence-table thead th:first-child { border-top-left-radius: 8px; }
+.absence-table thead th:last-child { border-top-right-radius: 8px; }
+
+.absence-table tbody td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+}
+
+/* Status cell (dernier column) mise en forme comme sur la maquette */
+.absence-table tbody td .status,
+.absence-table tbody td.status {
+    display: inline-block;
+    min-width: 90px;
+    padding: 0.75rem 0.9rem;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 700;
+}
+
+/* Ajustement responsive */
+@media (max-width: 1024px) {
+    .filter-control input[type="date"], .filter-control select { min-width: 160px; }
+    .controls { padding: 1rem; }
+    .table-container { padding: 0 1rem; }
 }
 
 /* Focus */
