@@ -42,8 +42,8 @@ class Mail {
         $this->mail->SMTPAuth = true;
         $this->mail->Username = 'u7456313258@gmail.com';
         $this->mail->Password = 'ndmdbeyupwyygrdc';
-        $this->mail->SMTPSecure = PHPMailer::ENCRYPTION_SMTPS;
-        $this->mail->Port = 465;
+        $this->mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
+        $this->mail->Port = 587;
 
         $this->mail->CharSet = 'UTF-8';
         $this->mail->isHTML(true);
