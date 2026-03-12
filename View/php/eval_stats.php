@@ -8,6 +8,17 @@ $extra_css = ['/View/css/histo.css'];
 require_once __DIR__ . '/components/header.php';
 ?>
 
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rattrapages</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/global.css')) ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/histo.css')) ?>">
+
+</head>
+
 <main class="main-content">
     <h1 class="page-title">Rattrapages</h1>
 
@@ -37,7 +48,6 @@ require_once __DIR__ . '/components/header.php';
 
     <div class="table-container">
         <section>
-            <h2>Compte par ressource (matière)</h2>
             <?php if (empty($countsByMatiere)): ?>
                 <p>Aucune évaluation trouvée pour la période sélectionnée.</p>
             <?php else: ?>
