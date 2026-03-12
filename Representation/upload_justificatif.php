@@ -46,7 +46,7 @@ function saveOldInput()
 }
 
 // helper: show notification and redirect
-function notifyAndRedirect($message, $type = 'error', $redirectUrl = '../View/php/depot.php', $delayMs = 8000, $isHtml = false)
+function notifyAndRedirect($message, $type = 'error', $redirectUrl = '/rep/depot', $delayMs = 8000, $isHtml = false)
 {
     //for errors, save old input
     if ($type !== 'success') {
@@ -89,7 +89,7 @@ if (!is_dir($uploadsRoot)) {
 //We dont use idAbsence from the form anymore. We upload based on dates and logged in user.
 $userId = $_SESSION['user_id'] ?? null;
 if ($userId === null) {
-    header('Location: ../View/php/depot.php');
+    header('Location: /rep/depot');
     die();
 }
 
@@ -516,7 +516,7 @@ try {
             $items = array_map(function($label){ return '<li>' . htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</li>'; }, $flatten);
             $notifHtml = 'Le justificatif a été enregistré avec succès.' . '<br><strong>Attention : des évaluations ont lieu pendant vos absences :</strong><br><ul>' . implode('', $items) . '</ul>';
             // use the HTML-mode notify which will not escape the already-escaped fragments
-            notifyAndRedirect($notifHtml, 'success', '../View/php/depot.php', 8000, true);
+            notifyAndRedirect($notifHtml, 'success', '/rep/depot', 8000, true);
             exit;
         } else {
             // fallback small message if format unexpected
@@ -525,7 +525,7 @@ try {
     }
 
     // if we reach here, send a regular escaped notification (no evaluations list was available)
-    notifyAndRedirect($notifMsg, 'success', '../View/php/depot.php', 8000, false);
+    notifyAndRedirect($notifMsg, 'success', '/rep/depot', 8000, false);
     exit;
     } catch (Exception $e) {
     //rollback DB only if we started the transaction

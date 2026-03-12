@@ -13,7 +13,7 @@ $pdo = $bdd->getConnection();
 
 $absencesData = new AbsencesData($pdo);
 if (!isset($_POST['idAbsence'])) {
-    header('Location: /Representation/HistoRP.php?error=missing_id');
+    header('Location: /rep/HistoRP?error=missing_id');
     exit();
 }
 
