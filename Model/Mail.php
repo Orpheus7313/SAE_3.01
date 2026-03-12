@@ -41,7 +41,7 @@ class Mail {
         $this->mail->Host = getenv('SMTP_HOST');
         $this->mail->SMTPAuth = true;
         $this->mail->Username = getenv('SMTP_USER');
-        $this->mail->Password = getenv('SMTP_PASSWORD');
+        $this->mail->Password = getenv('SMTP_PASSW');
         $this->mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $this->mail->Port = (int)getenv('SMTP_PORT');
 
