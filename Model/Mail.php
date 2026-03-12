@@ -38,16 +38,16 @@ class Mail {
 
         // Config SMTP
         $this->mail->isSMTP();
-        $this->mail->Host = $_ENV['SMTP_HOST'];
+        $this->mail->Host = getenv('SMTP_HOST');
         $this->mail->SMTPAuth = true;
-        $this->mail->Username = $_ENV['SMTP_USER'];
-        $this->mail->Password = $_ENV['SMTP_PASSWORD'];
+        $this->mail->Username = getenv('SMTP_USER');
+        $this->mail->Password = getenv('SMTP_PASSWORD');
         $this->mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
-        $this->mail->Port = (int)$_ENV['SMTP_PORT'];
+        $this->mail->Port = (int)getenv('SMTP_PORT');
 
         $this->mail->CharSet = 'UTF-8';
         $this->mail->isHTML(true);
-        $this->mail->setFrom($_ENV['SMTP_USER'], 'NoReply');
+        $this->mail->setFrom(getenv('SMTP_USER'), 'NoReply');
     }
 
     /**
