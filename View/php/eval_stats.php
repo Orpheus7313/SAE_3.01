@@ -1,9 +1,11 @@
+
 <?php
 // View/php/eval_stats.php
-require_once __DIR__ . '/components/header.php';
-
 // $countsByMatiere, $rattr, $start, $end, $evalCours, $selectMatiere disponibles
+require_once __DIR__ . '/components/header.php';
 ?>
+
+<main class="main-content">
     <div class="container">
         <form method="GET" action="/rep/EvalStats.php">
             <label>Début: <input type="date" name="start" value="<?= htmlspecialchars($start ?? '') ?>"></label>
@@ -60,6 +62,7 @@ require_once __DIR__ . '/components/header.php';
         <?php endif; ?>
 
     </div>
+</main>
 
-<?php require __DIR__ . '/components/footer.php';
 
+<?php include_once(__DIR__ . '/components/footer.php') ?>
