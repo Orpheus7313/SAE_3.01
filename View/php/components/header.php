@@ -10,6 +10,15 @@ require (__DIR__ . '/../../../Representation/utils/verify_connexion.php');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portail Étudiant</title>
     <link rel="stylesheet" href="/View/css/global.css">
+    <?php
+    // Permettre aux vues d'ajouter des CSS supplémentaires en définissant $extra_css = ['/path/to/file.css', ...]
+    if (!empty($extra_css) && is_array($extra_css)) {
+        foreach ($extra_css as $cssFile) {
+            $href = htmlspecialchars((string)$cssFile, ENT_QUOTES, 'UTF-8');
+            echo "    <link rel=\"stylesheet\" href=\"$href\">\n";
+        }
+    }
+    ?>
     <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
     <style>
         .reglement-text ul li {
