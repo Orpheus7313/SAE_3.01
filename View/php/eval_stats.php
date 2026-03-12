@@ -2,6 +2,9 @@
 <?php
 // View/php/eval_stats.php
 // $countsByMatiere, $rattr, $start, $end, $evalCours, $selectMatiere disponibles
+
+// Charger des CSS additionnelles nécessaires pour le rendu (filtre / tableau)
+$extra_css = ['/View/css/histo.css'];
 require_once __DIR__ . '/components/header.php';
 ?>
 
