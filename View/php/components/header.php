@@ -104,7 +104,7 @@ require (__DIR__ . '/../../../Representation/utils/verify_connexion.php');
         // build form
         var f = document.createElement('form');
         f.method = 'POST';
-        f.action = '/Representation/Details.php';
+        f.action = '/rep/Details';
         f.style.display = 'none';
         var i = document.createElement('input');
         i.type = 'hidden';
