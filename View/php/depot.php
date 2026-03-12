@@ -34,7 +34,7 @@ if ($pdo instanceof PDO) {
 <main class="main-content">
     <h1 class="page-title">Justificatif d'absence</h1>
 
-    <form id="absence-form" enctype="multipart/form-data" method="post" action="/rep/upload_justificatif.php" accept-charset="UTF-8">
+    <form id="absence-form" enctype="multipart/form-data" method="post" action="/rep/upload_justificatif" accept-charset="UTF-8">
 
 
         <div class="datetime-input">
