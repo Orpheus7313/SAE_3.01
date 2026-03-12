@@ -2,6 +2,14 @@
 $role = $_SESSION['role'] ?? null;
 $prenom = $_SESSION['prenom'] ?? null;
 require (__DIR__ . '/../../../Representation/utils/verify_connexion.php');
+// Provide a lightweight fallback for asset() so views can be included directly during development/tests.
+if (!function_exists('asset')) {
+    function asset(string $path): string {
+        $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
+        $p = ltrim($path, '/');
+        return $base . '?asset=' . urlencode($p);
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">

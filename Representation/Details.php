@@ -10,8 +10,7 @@ include_once __DIR__ . '/utils/verify_connexion.php';
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 
-// Ne pas afficher la session côté navigateur (évite 'headers already sent') ; logger serveur ok
-error_log('Details.php session role=' . ($_SESSION['role'] ?? ''));
+var_dump($_SESSION['role']);
 $absencesData = new AbsencesData($pdo);
 
 // If a GET request contains 'id', persist it in session and redirect to same page without the 'id' parameter.

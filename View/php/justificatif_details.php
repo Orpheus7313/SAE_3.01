@@ -227,7 +227,7 @@ if (!isset($target)) {
                         $hasFile = ($fileName !== '' || $filePath !== '');
                     ?>
                     <?php if ($hasFile && !empty($currentJid)): ?>
-                        <a class="btn-download" href="/rep/download_justificatif.php?jid=<?= urlencode((string)$currentJid) ?>">
+                        <a class="btn-download" href="<?= htmlspecialchars($base . '?route=rep/download_justificatif.php&jid=' . urlencode((string)$currentJid)) ?>">
                             Télécharger
                         </a>
                     <?php else: ?>
@@ -272,10 +272,11 @@ if (!isset($target)) {
                 <!-- Hidden text areas for actions (unique per justificatif) -->
                 <div id="zoneInfos_<?= $uniq ?>" style="display:none; margin-top:10px;">
 
-                    <form method="POST" action="/rep/demander_infos.php">
-                        <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
-                        <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
-                        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                    <?php $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php'; ?>
+                    <form method="POST" action="<?= htmlspecialchars($base . '?route=rep/demander_infos.php') ?>">
+                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
+                         <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
+                         <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
                         <label for="maZoneTexte_<?= $uniq ?>" class="sr-only">Commentaire de demande d'informations</label>
                         <textarea name="commentaire_infos" id="maZoneTexte_<?= $uniq ?>" rows="4" cols="50"
                                   placeholder="Demander plus d'informations..."></textarea><br>
@@ -284,7 +285,7 @@ if (!isset($target)) {
                 </div>
 
                 <div id="zoneValidate_<?= $uniq ?>" style="display:none; margin-top:10px;">
-                    <form method="POST" action="/rep/valider_absence.php">
+                    <form method="POST" action="<?= htmlspecialchars($base . '?route=rep/valider_absence.php') ?>">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
                         <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
@@ -296,7 +297,7 @@ if (!isset($target)) {
                 </div>
 
                 <div id="zoneRefuse_<?= $uniq ?>" style="display:none; margin-top:10px;">
-                    <form method="POST" action="/rep/refuser_absence.php">
+                    <form method="POST" action="<?= htmlspecialchars($base . '?route=rep/refuser_absence.php') ?>">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
                         <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
@@ -315,7 +316,7 @@ if (!isset($target)) {
     <p><a href="<?= $target ?>" class="btn-return">Retour</a></p>
 </main>
 
-<script src="../js/DemanderInfos.js"></script>
+<script src="<?= htmlspecialchars(asset('View/js/DemanderInfos.js')) ?>"></script>
 
 <?php
 // Capture et supprimer la flash côté serveur pour ne pas la réafficher sur un rechargement
@@ -362,7 +363,7 @@ if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['flash_message'])
             if (t <= 0) {
                 clearInterval(interval);
                 // clear server-side flash before redirecting
-                fetch('/rep/clear_flash.php', {method: 'POST', credentials: 'same-origin'})
+                fetch('<?= htmlspecialchars($base . '?route=rep/clear_flash.php') ?>', {method: 'POST', credentials: 'same-origin'})
                     .catch(() => {})
                     .finally(() => {
                         window.location.href = '<?= htmlspecialchars($target, ENT_QUOTES, 'UTF-8') ?>';
