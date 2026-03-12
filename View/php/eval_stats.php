@@ -47,26 +47,24 @@ require_once __DIR__ . '/components/header.php';
     </div>
 
     <div class="table-container">
-        <section>
-            <?php if (empty($countsByMatiere)): ?>
-                <p>Aucune évaluation trouvée pour la période sélectionnée.</p>
-            <?php else: ?>
-                <table class="absence-table">
-                    <thead><tr><th>Matière</th><th>Nombre d'évaluations</th><th>Actions</th></tr></thead>
-                    <tbody>
-                    <?php foreach ($countsByMatiere as $id_m => $data): ?>
-                        <tr>
-                            <td><?= htmlspecialchars($data['matiere']) ?></td>
-                            <td><?= (int)$data['count'] ?></td>
-                            <td>
-                                <a href="/rep/EvalStats?start=<?= urlencode($start ?? '') ?>&end=<?= urlencode($end ?? '') ?>&matiere=<?= $id_m ?>" class="btn">Voir cours</a>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            <?php endif; ?>
-        </section>
+        <?php if (empty($countsByMatiere)): ?>
+            <p>Aucune évaluation trouvée pour la période sélectionnée.</p>
+        <?php else: ?>
+            <table class="absence-table">
+                <thead><tr><th>Matière</th><th>Nombre d'évaluations</th><th>Actions</th></tr></thead>
+                <tbody>
+                <?php foreach ($countsByMatiere as $id_m => $data): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($data['matiere']) ?></td>
+                        <td><?= (int)$data['count'] ?></td>
+                        <td>
+                            <a href="/rep/EvalStats?start=<?= urlencode($start ?? '') ?>&end=<?= urlencode($end ?? '') ?>&matiere=<?= $id_m ?>" class="btn">Voir cours</a>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
 
         <section>
             <h2>Rattrapages</h2>
