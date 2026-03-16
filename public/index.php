@@ -131,7 +131,10 @@ if (!empty($_GET['route'])) {
     $parts = explode('/', $routeRaw);
 
     $prefix = $parts[0] ?? '';
-    $file = $parts[1] ?? ($parts[0] ?? '');
+    $fileRaw = $parts[1] ?? ($parts[0] ?? '');
+
+    // Normalize filename: strip a trailing .php if present
+    $file = preg_replace('/\.php$/i', '', $fileRaw);
 
     if ($file === '' || !is_valid_filename($file)) {
         respond(400, '400 Bad Request');
@@ -155,6 +158,13 @@ if (!empty($_GET['route'])) {
     $simpleView = __DIR__ . '/../View/' . $file . '.php';
     if (is_file($simpleView)) {
         require $simpleView;
+        exit;
+    }
+
+    // Fallback: some views live under View/php/ (clean URL handlers use that)
+    $simpleViewPhp = __DIR__ . '/../View/php/' . $file . '.php';
+    if (is_file($simpleViewPhp)) {
+        require $simpleViewPhp;
         exit;
     }
 
