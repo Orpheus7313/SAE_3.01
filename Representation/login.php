@@ -27,10 +27,29 @@ if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
 }
 unset($_SESSION['csrf_token']);
 
-// Protection brute-force
-$_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0) + 1;
-if ($_SESSION['login_attempts'] > 5) {
-    $_SESSION['flash'] = ['type' => 'error', 'text' => 'Trop de tentatives. Veuillez patienter.'];
+// ─────────────────────────────────────────────
+// Brute-force : fenêtre glissante de 15 minutes
+// ─────────────────────────────────────────────
+$now          = time();
+$attempts     = $_SESSION['login_attempts']      ?? 0;
+$firstAttempt = $_SESSION['login_first_attempt'] ?? $now;
+
+// Réinitialiser si la fenêtre de 15 min est expirée
+if (($now - $firstAttempt) > 15 * 60) {
+    $attempts     = 0;
+    $firstAttempt = $now;
+}
+
+$attempts++;
+$_SESSION['login_attempts']      = $attempts;
+$_SESSION['login_first_attempt'] = $firstAttempt;
+
+if ($attempts > 5) {
+    $waitMinutes = (int) ceil((15 * 60 - ($now - $firstAttempt)) / 60);
+    $_SESSION['flash'] = [
+        'type' => 'error',
+        'text' => "Trop de tentatives. Réessayez dans {$waitMinutes} minute(s).",
+    ];
     header('Location: ' . $loginUrl);
     exit;
 }

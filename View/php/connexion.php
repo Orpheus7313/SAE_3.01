@@ -28,8 +28,6 @@ unset($_SESSION['flash']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UPHF — Connexion</title>
-    <?php if (!function_exists('asset')) { require_once __DIR__ . '/components/header.php'; }
-    ?>
     <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/login.css')) ?>">
 </head>
 <body>
