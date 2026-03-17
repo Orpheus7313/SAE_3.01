@@ -54,7 +54,7 @@ $_SESSION['username']       = $user->getIdentifiant();
 $_SESSION['prenom']         = $user->getPrenom();
 $_SESSION['role']           = $user->getRole();
 
-$redirect = $_SESSION['redirect_after_login'] ?? '/accueil';
+$redirect = $_SESSION['redirect_after_login'] ?? '/../View/php/components/accueil';
 unset($_SESSION['redirect_after_login']);
 header('Location: ' . $redirect);
 exit;
