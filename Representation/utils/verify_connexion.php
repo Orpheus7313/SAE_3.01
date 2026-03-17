@@ -1,16 +1,31 @@
 <?php
 declare(strict_types=1);
 
-const LOGIN_URL = '/SAE_3.01/View/php/connexion.php';
 const INACTIVE_TIMEOUT    = 15 * 60;
 const REGENERATE_INTERVAL = 5 * 60;
 const PUBLIC_PAGES        = ['connexion.php'];
+
+
+$currentScript = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
+$isFrontController = (basename($currentScript) === 'index.php');
+
+
+if ($isFrontController) {
+    // Use the simple route accepted by public/index.php: ?route=connexion
+    define('LOGIN_URL', $currentScript . '?route=connexion');
+} else {
+    // Fallback to the original direct path used in development
+    define('LOGIN_URL', '/SAE_3.01/View/php/connexion.php');
+}
+
+
+$isSecure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
 
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
         'lifetime' => 0,
         'path'     => '/',
-        'secure'   => true,
+        'secure'   => $isSecure,
         'httponly' => true,
         'samesite' => 'Strict',
     ]);
@@ -18,8 +33,12 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+
 $currentPage = basename($_SERVER['SCRIPT_NAME']);
-if (in_array($currentPage, PUBLIC_PAGES, true)) {
+$route = $_GET['route'] ?? '';
+
+
+if (in_array($currentPage, PUBLIC_PAGES, true) || (is_string($route) && stripos($route, 'connexion') !== false)) {
     return;
 }
 

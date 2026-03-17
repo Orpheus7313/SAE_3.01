@@ -6,7 +6,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 if (!empty($_SESSION['user_id'])) {
-    header('Location: /accueil');
+    header('Location: ' . ($_SERVER['SCRIPT_NAME'] ?? '/index.php') . '?route=accueil');
     exit;
 }
 
@@ -28,7 +28,9 @@ unset($_SESSION['flash']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UPHF — Connexion</title>
-    <link rel="stylesheet" href="/View/css/login.css">
+    <?php if (!function_exists('asset')) { require_once __DIR__ . '/components/header.php'; }
+    ?>
+    <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/login.css')) ?>">
 </head>
 <body>
 
@@ -46,7 +48,7 @@ unset($_SESSION['flash']);
                 </div>
             <?php endif; ?>
 
-            <form class="login-form" action="/rep/login.php" method="post">
+            <form class="login-form" action="<?= htmlspecialchars(route_url('rep/login.php')) ?>" method="post">
                 <input type="hidden"
                        name="csrf_token"
                        value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
@@ -76,11 +78,11 @@ unset($_SESSION['flash']);
         </div>
 
         <div class="logo-container">
-            <img src="/images/UPHF_logo.png" alt="Logo UPHF" class="logo">
+            <img src="<?= htmlspecialchars(asset('images/UPHF_logo.png')) ?>" alt="Logo UPHF" class="logo">
         </div>
     </div>
 </div>
 
-<script src="/View/js/activePage.js" defer></script>
+<script src="<?= htmlspecialchars(asset('View/js/activePage.js')) ?>" defer></script>
 </body>
 </html>
