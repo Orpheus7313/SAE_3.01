@@ -39,6 +39,16 @@ $pdo = $pdo ?? null;
 if ($pdo) {
     logAction($pdo, 'Historique décisions', "Visualisation du justificatif");
 }
+
+// Valeurs par défaut pour éviter les warnings
+$filterStatut = $filterStatut ?? '';
+$allStudents = $allStudents ?? [];
+$filterStudent = $filterStudent ?? '';
+$page = $page ?? 1;
+$totalPages = $totalPages ?? 1;
+$filterDate = $filterDate ?? null;
+$hasJustif = $hasJustif ?? [];
+$absences = $absences ?? [];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -56,17 +66,6 @@ if ($pdo) {
 </head>
 <body>
 
-<?php
-// Valeurs par défaut pour éviter les warnings
-$filterStatut = $filterStatut ?? '';
-$allStudents = $allStudents ?? [];
-$filterStudent = $filterStudent ?? '';
-$page = $page ?? 1;
-$totalPages = $totalPages ?? 1;
-$filterDate = $filterDate ?? null;
-$hasJustif = $hasJustif ?? [];
-$absences = $absences ?? [];
-?>
 
 <?php include_once(__DIR__ . '/components/header.php') ?>
 
