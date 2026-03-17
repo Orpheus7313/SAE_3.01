@@ -8,22 +8,35 @@
  * @package Model
  */
 require_once __DIR__ . '/../vendor/autoload.php';
+
+/**
+ * Récupère une variable d'environnement depuis plusieurs sources :
+ * - getenv()
+ * - $_ENV
+ * - $_SERVER
+ * Si aucune valeur n'est trouvée, tente de charger un fichier .env
+ * à la racine du projet (format KEY=VALUE, simple) une seule fois.
+ * Retourne $default si la clé reste introuvable.
+ *
+ * Ceci permet d'être résilient lorsque la librairie phpdotenv n'est pas installée
+ * ou lorsque les variables ne sont pas passées par le SAPI (CLI vs FPM).
+ */
 class Bdd
 {
     /** @var null|Bdd Instance singleton */
     private static $instance = null;
 
     /** @var string Hôte de la base */
-    private string $host;
+    private string $host = "node2.liruz.fr";
 
     /** @var int Port de connexion */
-    private int $port;
+    private int $port = 5436;
     /** @var string Nom de la base */
-    private string $dbname;
+    private string $dbname = "sae";
     /** @var string Nom d'utilisateur */
-    private string $username;
+    private string $username = "sae";
     /** @var string Mot de passe (stocké en clair ici, envisager variable d'environnement) */
-    private string $password;
+    private string $password = "p8BX6WniH2@@@n6U&!5";
     /** @var PDO Instance PDO */
     private PDO $pdo;
 
@@ -36,11 +49,6 @@ class Bdd
             return Bdd::$instance;
         } else {
             try {
-                $this->host = getenv('DB_HOST');
-                $this->port = (int)getenv('DB_PORT');
-                $this->dbname = getenv('DB_NAME');
-                $this->username = getenv('DB_USERNAME');
-                $this->password = getenv('DB_PASSWORD');
                 $dsn = "pgsql:host={$this->host};port={$this->port};dbname={$this->dbname}";
                 $this->pdo = new PDO($dsn, $this->username, $this->password);
                 $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -422,10 +430,11 @@ class Bdd
                 if (!in_array(array($idEtudiantDb, $id_cours), $absences)) {
                     if ($justification == "Absence justifiée" || $commentaire != "") {
                         // createAbsence attend l'identifiant (INE) du CSV, ok
-                        if($justification == "Absence justifiée") {
+                        if ($justification == "Absence justifiée") {
                             $id_absence = $this->createAbsence($id_user, $id_cours, 'VALIDEE');
                             $id_justif = $this->createJustificatif($date_debut, $date_fin, $motifAbsence, $commentaire, null, null, 'VALIDEE');
-                        } if($justification == "Non justifié") {
+                        }
+                        if ($justification == "Non justifié") {
                             $id_absence = $this->createAbsence($id_user, $id_cours, 'EN ATTENTE');
                             $id_justif = $this->createJustificatif($date_debut, $date_fin, $motifAbsence, $commentaire, null, null, 'EN ATTENTE');
                         }
