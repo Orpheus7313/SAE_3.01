@@ -50,14 +50,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && isset($_
         if ($pdo->inTransaction()) $pdo->commit();
 
         // After processing, redirect back to the same page to avoid form re-submission
-        header('Location: ' . $_SERVER['PHP_SELF'] . '?success=1');
+        header('Location: ' . $_SERVER['PHP_SELF'] . '?route=rep/historiqueRP&success=1');
         exit();
 
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         // Log and redirect with error
         error_log('TraiterJustif action error: ' . $e->getMessage());
-        header('Location: ' . $_SERVER['PHP_SELF'] . '?error=1');
+        header('Location: ' . $_SERVER['PHP_SELF'] . '?route=rep/historiqueRP&error=1');
         exit();
     }
 }
@@ -136,7 +136,7 @@ foreach ($displayPage as $entry) {
 
 // helper to build pagination URLs used by the view
 function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null) {
-    $params = ['page' => $page];
+    $params = ['route' => 'rep/historiqueRP', 'page' => $page];
     if ($filterDate) $params['filter_date'] = $filterDate;
     if ($filterStatut) $params['filter_statut'] = $filterStatut;
     if ($filterStudent !== null && $filterStudent !== '') $params['filter_student'] = $filterStudent;

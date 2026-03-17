@@ -17,18 +17,18 @@ if (!function_exists('asset')) {
 
 /**
  * Construit une URL vers la même page avec pagination et filtres
+ * (définie dans HistoRP.php si appelée via le contrôleur)
  */
 if (!function_exists('buildPageUrl')) {
     function buildPageUrl(int $page, $filterDate = null, $filterStatut = '', $filterStudent = ''): string {
         $base = htmlspecialchars($_SERVER['SCRIPT_NAME']);
-        $params = [];
+        $params = ['route' => 'rep/historiqueRP'];
 
         if (!empty($filterDate)) $params['filter_date'] = $filterDate;
         if ($filterStatut !== '') $params['filter_statut'] = $filterStatut;
         if ($filterStudent !== '') $params['filter_student'] = $filterStudent;
 
         $params['page'] = $page;
-        $params['route'] = 'rep/historiqueRP';
 
         return $base . '?' . http_build_query($params);
     }
