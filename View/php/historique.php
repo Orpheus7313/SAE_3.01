@@ -87,7 +87,10 @@ if (isset($pdo) && $pdo instanceof PDO) {
                     <tr onclick="window.location.href='/rep/depot?id=<?= htmlspecialchars($absenceId) ?>';" style="cursor:pointer;">
                         <td><?= date('d/m H:i', strtotime(is_object($absence) ? $absence->date_debut : $absence['date_debut'])) ?></td>
                         <td><?= htmlspecialchars(is_object($absence) ? $absence->matiere : ($absence['matiere'] ?? 'Non défini')) ?></td>
-                        <td><?= htmlspecialchars(translateStatus(is_object($absence) ? $absence->statut : ($absence['status'] ?? ''))) ?></td>
+<!--                        <td>--><?php //= htmlspecialchars(translateStatus(is_object($absence) ? $absence->statut : ($absence['status'] ?? ''))) ?><!--</td>-->
+                        <td class="status <?= htmlspecialchars($etat) ?>">
+                            <?= htmlspecialchars(translateStatus($etat)) ?>
+                        </td>
                         <td>
                             <?php if ($has): ?>
                                 <a class="btn" href="/rep/Details?id=<?= urlencode($absenceId) ?>"
