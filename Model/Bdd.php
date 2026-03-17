@@ -8,6 +8,61 @@
  * @package Model
  */
 require_once __DIR__ . '/../vendor/autoload.php';
+
+/**
+ * Récupère une variable d'environnement depuis plusieurs sources :
+ * - getenv()
+ * - $_ENV
+ * - $_SERVER
+ * Si aucune valeur n'est trouvée, tente de charger un fichier .env
+ * à la racine du projet (format KEY=VALUE, simple) une seule fois.
+ * Retourne $default si la clé reste introuvable.
+ *
+ * Ceci permet d'être résilient lorsque la librairie phpdotenv n'est pas installée
+ * ou lorsque les variables ne sont pas passées par le SAPI (CLI vs FPM).
+ */
+function env_get(string $key, $default = null)
+{
+    $val = getenv($key);
+    if ($val !== false) {
+        return $val;
+    }
+
+    if (array_key_exists($key, $_ENV)) {
+        return $_ENV[$key];
+    }
+    if (array_key_exists($key, $_SERVER)) {
+        return $_SERVER[$key];
+    }
+
+    static $env_loaded = false;
+    if (!$env_loaded) {
+        $env_loaded = true;
+        $envFile = dirname(__DIR__) . '/.env';
+        if (is_readable($envFile)) {
+            $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if ($line === '' || $line[0] === '#') continue;
+                if (!str_contains($line, '=')) continue;
+                [$k, $v] = explode('=', $line, 2);
+                $k = trim($k);
+                $v = trim($v);
+                // Remove surrounding quotes if present
+                if ((str_starts_with($v, '"') && str_ends_with($v, '"')) || (str_starts_with($v, "'") && str_ends_with($v, "'"))) {
+                    $v = substr($v, 1, -1);
+                }
+                $_ENV[$k] = $v;
+                $_SERVER[$k] = $v;
+                putenv("$k=$v");
+            }
+        }
+    }
+
+    if (array_key_exists($key, $_ENV)) return $_ENV[$key];
+    if (array_key_exists($key, $_SERVER)) return $_SERVER[$key];
+    return $default;
+}
 class Bdd
 {
     /** @var null|Bdd Instance singleton */
@@ -36,11 +91,12 @@ class Bdd
             return Bdd::$instance;
         } else {
             try {
-                $this->host = getenv('DB_HOST');
-                $this->port = getenv('DB_PORT');
-                $this->dbname = getenv('DB_NAME');
-                $this->username = getenv('DB_USERNAME');
-                $this->password = getenv('DB_PASSWORD');
+                // Use env_get() to be robust across different SAPI and when no phpdotenv is installed
+                $this->host = (string)env_get('DB_HOST', '127.0.0.1');
+                $this->port = (int)env_get('DB_PORT', 5432);
+                $this->dbname = (string)env_get('DB_NAME', 'postgres');
+                $this->username = (string)env_get('DB_USERNAME', 'postgres');
+                $this->password = (string)env_get('DB_PASSWORD', '');
                 $dsn = "pgsql:host={$this->host};port={$this->port};dbname={$this->dbname}";
                 $this->pdo = new PDO($dsn, $this->username, $this->password);
                 $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
