@@ -1,6 +1,6 @@
-<?php
-require_once __DIR__ . '/../../../Representation/utils/verify_connexion.php';
 
+
+<?php
 $role = $_SESSION['role'] ?? null;
 $prenom = $_SESSION['prenom'] ?? null;
 
