@@ -93,7 +93,7 @@ class Bdd
             try {
                 // Use env_get() to be robust across different SAPI and when no phpdotenv is installed
                 $this->host = (string)env_get('DB_HOST', '127.0.0.1');
-                $this->port = (int)env_get('DB_PORT', 5432);
+                $this->port = (int)env_get('DB_PORT', 5436);
                 $this->dbname = (string)env_get('DB_NAME', 'postgres');
                 $this->username = (string)env_get('DB_USERNAME', 'postgres');
                 $this->password = (string)env_get('DB_PASSWORD', '');
