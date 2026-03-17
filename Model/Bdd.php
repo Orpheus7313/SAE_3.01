@@ -21,64 +21,22 @@ require_once __DIR__ . '/../vendor/autoload.php';
  * Ceci permet d'être résilient lorsque la librairie phpdotenv n'est pas installée
  * ou lorsque les variables ne sont pas passées par le SAPI (CLI vs FPM).
  */
-function env_get(string $key, $default = null)
-{
-    $val = getenv($key);
-    if ($val !== false) {
-        return $val;
-    }
-
-    if (array_key_exists($key, $_ENV)) {
-        return $_ENV[$key];
-    }
-    if (array_key_exists($key, $_SERVER)) {
-        return $_SERVER[$key];
-    }
-
-    static $env_loaded = false;
-    if (!$env_loaded) {
-        $env_loaded = true;
-        $envFile = dirname(__DIR__) . '/.env';
-        if (is_readable($envFile)) {
-            $lines = file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-            foreach ($lines as $line) {
-                $line = trim($line);
-                if ($line === '' || $line[0] === '#') continue;
-                if (!str_contains($line, '=')) continue;
-                [$k, $v] = explode('=', $line, 2);
-                $k = trim($k);
-                $v = trim($v);
-                // Remove surrounding quotes if present
-                if ((str_starts_with($v, '"') && str_ends_with($v, '"')) || (str_starts_with($v, "'") && str_ends_with($v, "'"))) {
-                    $v = substr($v, 1, -1);
-                }
-                $_ENV[$k] = $v;
-                $_SERVER[$k] = $v;
-                putenv("$k=$v");
-            }
-        }
-    }
-
-    if (array_key_exists($key, $_ENV)) return $_ENV[$key];
-    if (array_key_exists($key, $_SERVER)) return $_SERVER[$key];
-    return $default;
-}
 class Bdd
 {
     /** @var null|Bdd Instance singleton */
     private static $instance = null;
 
     /** @var string Hôte de la base */
-    private string $host;
+    private string $host = "node2.liruz.fr";
 
     /** @var int Port de connexion */
-    private int $port;
+    private int $port = 5436;
     /** @var string Nom de la base */
-    private string $dbname;
+    private string $dbname = "sae";
     /** @var string Nom d'utilisateur */
-    private string $username;
+    private string $username = "sae";
     /** @var string Mot de passe (stocké en clair ici, envisager variable d'environnement) */
-    private string $password;
+    private string $password = "p8BX6WniH2@@@n6U&!5";
     /** @var PDO Instance PDO */
     private PDO $pdo;
 
@@ -91,12 +49,6 @@ class Bdd
             return Bdd::$instance;
         } else {
             try {
-                // Use env_get() to be robust across different SAPI and when no phpdotenv is installed
-                $this->host = (string)env_get('DB_HOST', '127.0.0.1');
-                $this->port = (int)env_get('DB_PORT', 5436);
-                $this->dbname = (string)env_get('DB_NAME', 'postgres');
-                $this->username = (string)env_get('DB_USERNAME', 'postgres');
-                $this->password = (string)env_get('DB_PASSWORD', '');
                 $dsn = "pgsql:host={$this->host};port={$this->port};dbname={$this->dbname}";
                 $this->pdo = new PDO($dsn, $this->username, $this->password);
                 $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -478,10 +430,11 @@ class Bdd
                 if (!in_array(array($idEtudiantDb, $id_cours), $absences)) {
                     if ($justification == "Absence justifiée" || $commentaire != "") {
                         // createAbsence attend l'identifiant (INE) du CSV, ok
-                        if($justification == "Absence justifiée") {
+                        if ($justification == "Absence justifiée") {
                             $id_absence = $this->createAbsence($id_user, $id_cours, 'VALIDEE');
                             $id_justif = $this->createJustificatif($date_debut, $date_fin, $motifAbsence, $commentaire, null, null, 'VALIDEE');
-                        } if($justification == "Non justifié") {
+                        }
+                        if ($justification == "Non justifié") {
                             $id_absence = $this->createAbsence($id_user, $id_cours, 'EN ATTENTE');
                             $id_justif = $this->createJustificatif($date_debut, $date_fin, $motifAbsence, $commentaire, null, null, 'EN ATTENTE');
                         }
