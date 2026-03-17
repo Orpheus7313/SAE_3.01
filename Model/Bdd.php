@@ -13,16 +13,16 @@ class Bdd
     private static $instance = null;
 
     /** @var string Hôte de la base */
-    private string $host = "node2.liruz.fr";
+    private string $host;
 
     /** @var int Port de connexion */
-    private int $port = 5436;
+    private int $port;
     /** @var string Nom de la base */
-    private string $dbname = "sae";
+    private string $dbname;
     /** @var string Nom d'utilisateur */
-    private string $username = "sae";
+    private string $username;
     /** @var string Mot de passe (stocké en clair ici, envisager variable d'environnement) */
-    private string $password = "p8BX6WniH2@@@n6U&!5";
+    private string $password;
     /** @var PDO Instance PDO */
     private PDO $pdo;
 
@@ -35,6 +35,11 @@ class Bdd
             return Bdd::$instance;
         } else {
             try {
+                $this->host = getenv('DB_HOST');
+                $this->port = (int)getenv('DB_PORT');
+                $this->dbname = getenv('DB_NAME');
+                $this->username = getenv('DB_USERNAME');
+                $this->password = getenv('DB_PASSWORD');
                 $dsn = "pgsql:host={$this->host};port={$this->port};dbname={$this->dbname}";
                 $this->pdo = new PDO($dsn, $this->username, $this->password);
                 $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
