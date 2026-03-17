@@ -37,7 +37,7 @@ class Bdd
         } else {
             try {
                 $this->host = getenv('DB_HOST');
-                $this->port = (int)getenv('DB_PORT');
+                $this->port = getenv('DB_PORT');
                 $this->dbname = getenv('DB_NAME');
                 $this->username = getenv('DB_USERNAME');
                 $this->password = getenv('DB_PASSWORD');
