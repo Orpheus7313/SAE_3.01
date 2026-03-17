@@ -54,7 +54,7 @@ $_SESSION['username']       = $user->getIdentifiant();
 $_SESSION['prenom']         = $user->getPrenom();
 $_SESSION['role']           = $user->getRole();
 
-$redirect = $_SESSION['redirect_after_login'] ?? '/../View/php/components/accueil';
+$redirect = $_SESSION['redirect_after_login'] ?? '/SAE_3.01/View/php/accueil.php';
 unset($_SESSION['redirect_after_login']);
 header('Location: ' . $redirect);
 exit;

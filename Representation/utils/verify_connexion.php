@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const LOGIN_URL           = '/SAE_3.01/View/php/connexion.php';
+const LOGIN_URL = '/SAE_3.01/View/php/connexion.php';
 const INACTIVE_TIMEOUT    = 15 * 60;
 const REGENERATE_INTERVAL = 5 * 60;
 const PUBLIC_PAGES        = ['connexion.php'];
