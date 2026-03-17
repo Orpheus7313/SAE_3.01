@@ -1,7 +1,8 @@
 <?php
-// Inclusion des utilitaires backend (chemins corrects depuis /app/View)
+// Inclusion du header AU DÉBUT pour que session_start() soit appelé AVANT tout HTML
 require_once __DIR__ . '/../../Representation/utils/status_utils.php';
 require_once __DIR__ . '/../../Representation/logger.php';
+include_once __DIR__ . '/components/header.php';
 
 /**
  * Génère une URL publique vers un asset (CSS/JS/images)
@@ -67,8 +68,6 @@ $absences = $absences ?? [];
 <body>
 
 
-<?php include_once(__DIR__ . '/components/header.php') ?>
-
 <main class="main-content">
     <h1 class="page-title">Historique des décisions</h1>
 
@@ -91,6 +90,7 @@ $absences = $absences ?? [];
             </div>
 
             <input type="hidden" name="page" value="1">
+            <input type="hidden" name="route" value="rep/historiqueRP">
 
             <div class="filter-control">
                 <label for="student-filter">Étudiant :</label>
