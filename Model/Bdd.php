@@ -7,6 +7,7 @@
  *
  * @package Model
  */
+require_once __DIR__ . '/../vendor/autoload.php';
 class Bdd
 {
     /** @var null|Bdd Instance singleton */
