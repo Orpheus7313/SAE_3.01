@@ -4,9 +4,17 @@ declare(strict_types=1);
 require_once __DIR__ . '/../Model/userData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/loginAttempts.php';
-require_once __DIR__ . '/utils/helpers.php';
+require_once __DIR__ . '/../utils/helpers.php';
 
 if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'secure'   => true,
+        'httponly' => true,
+        'samesite' => 'Strict',
+    ]);
+    ini_set('session.use_only_cookies', '1');
     session_start();
 }
 
@@ -23,22 +31,27 @@ try {
     $pdo = $bdd->getConnection();
 
     // ─────────────────────────────────────────────
-    // Brute-force côté serveur par IP réelle
+    // Brute-force par IP + username
     // ─────────────────────────────────────────────
     $ip          = getClientIp();
+    $username    = $_POST['username'] ?? '';
     $window      = 15 * 60;
     $maxTries    = 5;
     $attemptRepo = new LoginAttempts($pdo);
 
     $attemptRepo->cleanExpired($window);
-    $row = $attemptRepo->getByIp($ip);
+    $rowIp   = $attemptRepo->getByIp($ip);
+    $rowUser = $attemptRepo->getByUsername($username);
 
-    if ($row && $row['attempts'] >= $maxTries) {
-        $remainingSeconds = (int) ($window - (time() - $row['first']));
+    if (($rowIp   && $rowIp['attempts']   >= $maxTries) ||
+        ($rowUser && $rowUser['attempts'] >= $maxTries)
+    ) {
+        $remaining = $rowIp ? ($window - (time() - $rowIp['first']))
+            : ($window - (time() - $rowUser['first']));
         $_SESSION['flash'] = [
             'type'    => 'error',
             'text'    => 'Trop de tentatives. Réessayez dans',
-            'seconds' => max(0, $remainingSeconds),
+            'seconds' => max(0, (int) $remaining),
         ];
         header('Location: ' . $loginUrl);
         exit;
@@ -57,7 +70,7 @@ try {
     // ─────────────────────────────────────────────
     // Champs manquants
     // ─────────────────────────────────────────────
-    if (empty($_POST['username']) || empty($_POST['password'])) {
+    if (empty($username) || empty($_POST['password'])) {
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Veuillez remplir tous les champs.'];
         header('Location: ' . $loginUrl);
         exit;
@@ -67,10 +80,10 @@ try {
     // Authentification
     // ─────────────────────────────────────────────
     $repo = new UserData($pdo);
-    $user = $repo->loginUser($_POST['username'], $_POST['password']);
+    $user = $repo->loginUser($username, $_POST['password']);
 
     if (!$user) {
-        $attemptRepo->increment($ip, $row);
+        $attemptRepo->increment($ip, $username, $rowIp, $rowUser);
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant ou mot de passe incorrect.'];
         header('Location: ' . $loginUrl);
         exit;
@@ -80,6 +93,7 @@ try {
     // Connexion réussie
     // ─────────────────────────────────────────────
     $attemptRepo->resetByIp($ip);
+    $attemptRepo->resetByUsername($username);
 
     session_regenerate_id(true);
     $_SESSION['CREATED']       = time();
