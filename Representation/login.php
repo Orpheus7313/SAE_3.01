@@ -4,6 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../Model/userData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/loginAttempts.php';
+require_once __DIR__ . '/../utils/helpers.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
@@ -35,16 +36,17 @@ try {
     $username    = filter_input(INPUT_POST, 'username',    FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
     $fingerprint = filter_input(INPUT_POST, 'fingerprint', FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
     $password    = filter_input(INPUT_POST, 'password',    FILTER_DEFAULT)                ?? '';
+    $ip          = getClientIp();
 
     // ─────────────────────────────────────────────
-    // Brute-force par username + fingerprint
+    // Brute-force par username + fingerprint + IP
     // ─────────────────────────────────────────────
     $window      = 15 * 60;
     $maxTries    = 5;
     $attemptRepo = new LoginAttempts($pdo);
 
     $attemptRepo->cleanExpired($window);
-    $row = $attemptRepo->getByUsernameOrFingerprint($username, $fingerprint);
+    $row = $attemptRepo->getByAny($username, $fingerprint, $ip);
 
     if ($row && $row['attempts'] >= $maxTries) {
         $remaining = (int) ($window - (time() - $row['first']));
@@ -83,7 +85,7 @@ try {
     $user = $repo->loginUser($username, $password);
 
     if (!$user) {
-        $attemptRepo->increment($username, $fingerprint, $row);
+        $attemptRepo->increment($username, $fingerprint, $ip, $row);
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant ou mot de passe incorrect.'];
         header('Location: ' . $loginUrl);
         exit;
@@ -92,7 +94,7 @@ try {
     // ─────────────────────────────────────────────
     // Connexion réussie
     // ─────────────────────────────────────────────
-    $attemptRepo->reset($username, $fingerprint);
+    $attemptRepo->reset($username, $fingerprint, $ip);
 
     session_regenerate_id(true);
     $_SESSION['CREATED']       = time();

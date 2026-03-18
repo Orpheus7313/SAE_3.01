@@ -3,14 +3,12 @@ declare(strict_types=1);
 
 function getClientIp(): string
 {
-    // Plage réseau Docker bridge — Nginx est le seul proxy de confiance
     $trustedProxies = ['172.16.0.0/12', '192.168.0.0/16', '10.0.0.0/8'];
-
-    $remoteAddr = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    $remoteAddr     = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 
     if (isFromTrustedProxy($remoteAddr, $trustedProxies)) {
         $forwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
-        $ip = trim(explode(',', $forwarded)[0]);
+        $ip        = trim(explode(',', $forwarded)[0]);
         if (filter_var($ip, FILTER_VALIDATE_IP)) {
             return $ip;
         }
