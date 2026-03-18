@@ -88,6 +88,7 @@ unset($_SESSION['flash']);
 </div>
 
 <script src="/View/js/activePage.js" defer></script>
+<script src="/View/js/fingerprint.js" defer></script>
 
 <?php if (!empty($message['seconds'])): ?>
     <script>

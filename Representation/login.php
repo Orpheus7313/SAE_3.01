@@ -30,18 +30,24 @@ try {
     $pdo = $bdd->getConnection();
 
     // ─────────────────────────────────────────────
-    // Brute-force par username
+    // Brute-force par username + fingerprint
     // ─────────────────────────────────────────────
-    $username    = $_POST['username'] ?? '';
+    $username    = filter_input(INPUT_POST, 'username',    FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
+    $fingerprint = filter_input(INPUT_POST, 'fingerprint', FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
+    $password    = filter_input(INPUT_POST, 'password',    FILTER_DEFAULT) ;
     $window      = 15 * 60;
     $maxTries    = 5;
     $attemptRepo = new LoginAttempts($pdo);
 
     $attemptRepo->cleanExpired($window);
     $rowUser = $attemptRepo->getByUsername($username);
+    $rowFp   = !empty($fingerprint) ? $attemptRepo->getByFingerprint($fingerprint) : false;
 
-    if ($rowUser && $rowUser['attempts'] >= $maxTries) {
-        $remaining = (int) ($window - (time() - $rowUser['first']));
+    if (($rowUser && $rowUser['attempts'] >= $maxTries) ||
+        ($rowFp   && $rowFp['attempts']   >= $maxTries)
+    ) {
+        $base      = $rowUser ?: $rowFp;
+        $remaining = (int) ($window - (time() - $base['first']));
         $_SESSION['flash'] = [
             'type'    => 'error',
             'text'    => 'Trop de tentatives. Réessayez dans',
@@ -77,7 +83,7 @@ try {
     $user = $repo->loginUser($username, $_POST['password']);
 
     if (!$user) {
-        $attemptRepo->increment($username, $rowUser);
+        $attemptRepo->increment($username, $fingerprint, $rowUser, $rowFp);
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant ou mot de passe incorrect.'];
         header('Location: ' . $loginUrl);
         exit;
@@ -87,6 +93,9 @@ try {
     // Connexion réussie
     // ─────────────────────────────────────────────
     $attemptRepo->resetByUsername($username);
+    if (!empty($fingerprint)) {
+        $attemptRepo->resetByFingerprint($fingerprint);
+    }
 
     session_regenerate_id(true);
     $_SESSION['CREATED']       = time();
