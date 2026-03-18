@@ -45,8 +45,7 @@ unset($_SESSION['flash']);
             <?php endif; ?>
 
             <form class="login-form"
-                  action="/index.php?route=rep/login"
-                  method="post">
+            <form class="login-form" action="/rep/login" method="post">
 
                 <input type="hidden"
                        name="csrf_token"
@@ -94,8 +93,8 @@ unset($_SESSION['flash']);
     <script>
         (function () {
             let remaining = <?= (int) $message['seconds'] ?>;
-            const el     = document.getElementById('countdown');
-            const fields = document.querySelectorAll('input, button[type="submit"]');
+            const el      = document.getElementById('countdown');
+            const fields  = document.querySelectorAll('input, button[type="submit"]');
 
             function format(s) {
                 const m   = Math.floor(s / 60);
