@@ -5,15 +5,21 @@ class Bdd
 {
     private static ?Bdd $instance = null;
 
-    private string $host     = "node2.liruz.fr";
-    private int    $port     = 5436;
-    private string $dbname   = "sae";
-    private string $username = "sae";
-    private string $password = "p8BX6WniH2@@@n6U&!5";
+    private string $host;
+    private int    $port;
+    private string $dbname;
+    private string $username;
+    private string $password;
     private PDO    $pdo;
 
     private function __construct()
     {
+        $this->host     = getenv('DB_HOST');
+        $this->port     = (int)getenv('DB_PORT');
+        $this->dbname   = getenv('DB_NAME');
+        $this->username = getenv('DB_USERNAME');
+        $this->password = getenv('DB_PASSWORD');
+
         $dsn = "pgsql:host={$this->host};port={$this->port};dbname={$this->dbname}";
         $this->pdo = new PDO($dsn, $this->username, $this->password);
         $this->pdo->setAttribute(PDO::ATTR_ERRMODE,    PDO::ERRMODE_EXCEPTION);
