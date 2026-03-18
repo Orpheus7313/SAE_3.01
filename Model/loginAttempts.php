@@ -12,47 +12,33 @@ class LoginAttempts
             ->execute([$windowSeconds]);
     }
 
-    public function upsert(string $username, string $fingerprint, string $ip): array
-    {
-        $stmt = $this->pdo->prepare(
-            "INSERT INTO login_attempts (username, fingerprint, ip, attempts, first_attempt)
-             VALUES (?, ?, ?, 1, NOW())
-             ON CONFLICT (username, fingerprint, ip)
-             DO UPDATE SET attempts = login_attempts.attempts + 1
-             RETURNING attempts, EXTRACT(EPOCH FROM first_attempt)::INT AS first"
-        );
-        $stmt->execute([
-            $username    ?: null,
-            $fingerprint ?: null,
-            $ip          ?: null,
-        ]);
-        return $stmt->fetch();
-    }
-
-    public function getByAny(string $username, string $fingerprint, string $ip): array|false
+    public function getByUsername(string $username): array|false
     {
         $stmt = $this->pdo->prepare(
             "SELECT attempts, EXTRACT(EPOCH FROM first_attempt)::INT AS first
              FROM login_attempts
-             WHERE username = ?
-                OR (fingerprint = ? AND fingerprint IS NOT NULL)
-                OR (ip = ? AND ip IS NOT NULL)
-             ORDER BY attempts DESC
-             LIMIT 1"
+             WHERE username = ?"
         );
-        $stmt->execute([$username, $fingerprint, $ip]);
+        $stmt->execute([$username]);
         return $stmt->fetch();
     }
 
-    public function reset(string $username, string $fingerprint, string $ip): void
+    public function upsert(string $username): void
     {
         $this->pdo
             ->prepare(
-                "DELETE FROM login_attempts
-                 WHERE username = ?
-                    OR (fingerprint = ? AND fingerprint IS NOT NULL)
-                    OR (ip = ? AND ip IS NOT NULL)"
+                "INSERT INTO login_attempts (username, attempts, first_attempt)
+                 VALUES (?, 1, NOW())
+                 ON CONFLICT (username)
+                 DO UPDATE SET attempts = login_attempts.attempts + 1"
             )
-            ->execute([$username, $fingerprint, $ip]);
+            ->execute([$username]);
+    }
+
+    public function reset(string $username): void
+    {
+        $this->pdo
+            ->prepare("DELETE FROM login_attempts WHERE username = ?")
+            ->execute([$username]);
     }
 }

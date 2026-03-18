@@ -4,7 +4,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/../Model/userData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/loginAttempts.php';
-require_once __DIR__ . '/../utils/helpers.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
@@ -31,22 +30,26 @@ try {
     $pdo = $bdd->getConnection();
 
     // ─────────────────────────────────────────────
-    // Sanitize des inputs
+    // Sanitize + validation des inputs
     // ─────────────────────────────────────────────
-    $username    = filter_input(INPUT_POST, 'username',    FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
-    $fingerprint = filter_input(INPUT_POST, 'fingerprint', FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
-    $password    = filter_input(INPUT_POST, 'password',    FILTER_DEFAULT)                ?? '';
-    $ip          = getClientIp();
+    $username = filter_input(INPUT_POST, 'username', FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
+    $password = filter_input(INPUT_POST, 'password', FILTER_DEFAULT)                ?? '';
+
+    if (!preg_match('/^[a-zA-Z0-9_\-\.@]{1,50}$/', $username)) {
+        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant invalide.'];
+        header('Location: ' . $loginUrl);
+        exit;
+    }
 
     // ─────────────────────────────────────────────
-    // Brute-force par username + fingerprint + IP
+    // Brute-force par username
     // ─────────────────────────────────────────────
     $window      = 15 * 60;
     $maxTries    = 5;
     $attemptRepo = new LoginAttempts($pdo);
 
     $attemptRepo->cleanExpired($window);
-    $row = $attemptRepo->getByAny($username, $fingerprint, $ip);
+    $row = $attemptRepo->getByUsername($username);
 
     if ($row && $row['attempts'] >= $maxTries) {
         $remaining = (int) ($window - (time() - $row['first']));
@@ -85,7 +88,7 @@ try {
     $user = $repo->loginUser($username, $password);
 
     if (!$user) {
-        $attemptRepo->upsert($username, $fingerprint, $ip);
+        $attemptRepo->upsert($username);
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant ou mot de passe incorrect.'];
         header('Location: ' . $loginUrl);
         exit;
@@ -94,7 +97,7 @@ try {
     // ─────────────────────────────────────────────
     // Connexion réussie
     // ─────────────────────────────────────────────
-    $attemptRepo->reset($username, $fingerprint, $ip);
+    $attemptRepo->reset($username);
 
     session_regenerate_id(true);
     $_SESSION['CREATED']       = time();
