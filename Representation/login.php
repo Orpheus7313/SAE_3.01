@@ -24,7 +24,7 @@ try {
     $pdo = $bdd->getConnection();
 
     $ip          = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
-    $window      = 15 * 60;
+    $window      = 5 * 60;
     $maxTries    = 5;
     $attemptRepo = new LoginAttempts($pdo);
 
