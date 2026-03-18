@@ -45,7 +45,7 @@ unset($_SESSION['flash']);
             <?php endif; ?>
 
             <form class="login-form"
-                  action="<?= htmlspecialchars($_SERVER['SCRIPT_NAME'] ?? '/index.php') ?>?route=login"
+                  action="/index.php?route=rep/login"
                   method="post">
 
                 <input type="hidden"
