@@ -1,11 +1,10 @@
 <?php
 declare(strict_types=1);
-ini_set('display_errors', '1');
-error_reporting(E_ALL);
 
 require_once __DIR__ . '/../Model/userData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/loginAttempts.php';
+require_once __DIR__ . '/../utils/helpers.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
@@ -23,8 +22,11 @@ try {
     $bdd = Bdd::getInstance();
     $pdo = $bdd->getConnection();
 
-    $ip          = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
-    $window      = 5 * 60;
+    // ─────────────────────────────────────────────
+    // Brute-force côté serveur par IP réelle
+    // ─────────────────────────────────────────────
+    $ip          = getClientIp();
+    $window      = 15 * 60;
     $maxTries    = 5;
     $attemptRepo = new LoginAttempts($pdo);
 
@@ -42,6 +44,9 @@ try {
         exit;
     }
 
+    // ─────────────────────────────────────────────
+    // Vérification CSRF
+    // ─────────────────────────────────────────────
     if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Requête invalide, veuillez réessayer.'];
         header('Location: ' . $loginUrl);
@@ -49,12 +54,18 @@ try {
     }
     unset($_SESSION['csrf_token']);
 
+    // ─────────────────────────────────────────────
+    // Champs manquants
+    // ─────────────────────────────────────────────
     if (empty($_POST['username']) || empty($_POST['password'])) {
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Veuillez remplir tous les champs.'];
         header('Location: ' . $loginUrl);
         exit;
     }
 
+    // ─────────────────────────────────────────────
+    // Authentification
+    // ─────────────────────────────────────────────
     $repo = new UserData($pdo);
     $user = $repo->loginUser($_POST['username'], $_POST['password']);
 
@@ -65,6 +76,9 @@ try {
         exit;
     }
 
+    // ─────────────────────────────────────────────
+    // Connexion réussie
+    // ─────────────────────────────────────────────
     $attemptRepo->resetByIp($ip);
 
     session_regenerate_id(true);
@@ -86,10 +100,9 @@ try {
     exit;
 
 } catch (Throwable $e) {
-    // Afficher l'erreur exacte au lieu de rediriger
     $_SESSION['flash'] = [
         'type' => 'error',
-        'text' => $e->getMessage() . ' dans ' . $e->getFile() . ' ligne ' . $e->getLine()
+        'text' => $e->getMessage() . ' dans ' . $e->getFile() . ' ligne ' . $e->getLine(),
     ];
     header('Location: ' . $loginUrl);
     exit;
