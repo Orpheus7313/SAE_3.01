@@ -11,14 +11,9 @@ if (!empty($_SESSION['user_id'])) {
 }
 
 if (empty($_SESSION['csrf_token'])) {
-    try {
-        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-    } catch (\Random\RandomException $e) {
-
-    }
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
 }
 
-// Lire et consommer le flash en une seule fois
 $message = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 ?>
@@ -28,9 +23,7 @@ unset($_SESSION['flash']);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UPHF — Connexion</title>
-    <?php if (!function_exists('asset')) { require_once __DIR__ . '/components/header.php'; }
-    ?>
-    <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/login.css')) ?>">
+    <link rel="stylesheet" href="/View/css/login.css">
 </head>
 <body>
 
@@ -45,10 +38,16 @@ unset($_SESSION['flash']);
             <?php if ($message): ?>
                 <div class="alert alert--<?= htmlspecialchars($message['type']) ?>">
                     <?= htmlspecialchars($message['text']) ?>
+                    <?php if (!empty($message['seconds'])): ?>
+                        <strong><span id="countdown"></span></strong>
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
 
-            <form class="login-form" action="<?= htmlspecialchars(route_url('rep/login.php')) ?>" method="post">
+            <form class="login-form"
+                  action="<?= htmlspecialchars($_SERVER['SCRIPT_NAME'] ?? '/index.php') ?>?route=login"
+                  method="post">
+
                 <input type="hidden"
                        name="csrf_token"
                        value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
@@ -60,7 +59,8 @@ unset($_SESSION['flash']);
                            name="username"
                            placeholder="Nom d'utilisateur*"
                            required
-                           autocomplete="username">
+                           autocomplete="username"
+                            <?= !empty($message['seconds']) ? 'disabled' : '' ?>>
                 </div>
 
                 <div class="form-group">
@@ -70,19 +70,55 @@ unset($_SESSION['flash']);
                            name="password"
                            placeholder="Mot de passe*"
                            required
-                           autocomplete="current-password">
+                           autocomplete="current-password"
+                            <?= !empty($message['seconds']) ? 'disabled' : '' ?>>
                 </div>
 
-                <button type="submit" class="btn-primary">Se connecter</button>
+                <button type="submit"
+                        class="btn-primary"
+                        <?= !empty($message['seconds']) ? 'disabled' : '' ?>>
+                    Se connecter
+                </button>
             </form>
         </div>
 
         <div class="logo-container">
-            <img src="<?= htmlspecialchars(asset('images/UPHF_logo.png')) ?>" alt="Logo UPHF" class="logo">
+            <img src="/images/UPHF_logo.png" alt="Logo UPHF" class="logo">
         </div>
     </div>
 </div>
 
-<script src="<?= htmlspecialchars(asset('View/js/activePage.js')) ?>" defer></script>
+<script src="/View/js/activePage.js" defer></script>
+
+<?php if (!empty($message['seconds'])): ?>
+    <script>
+        (function () {
+            let remaining = <?= (int) $message['seconds'] ?>;
+            const el      = document.getElementById('countdown');
+            const fields  = document.querySelectorAll('input, button[type="submit"]');
+
+            function format(s) {
+                const m   = Math.floor(s / 60);
+                const sec = String(s % 60).padStart(2, '0');
+                return m > 0 ? `${m}m ${sec}s` : `${sec}s`;
+            }
+
+            function tick() {
+                if (remaining <= 0) {
+                    fields.forEach(f => f.disabled = false);
+                    el.textContent = '';
+                    window.location.reload();
+                    return;
+                }
+                el.textContent = format(remaining);
+                remaining--;
+                setTimeout(tick, 1000);
+            }
+
+            tick();
+        })();
+    </script>
+<?php endif; ?>
+
 </body>
 </html>
