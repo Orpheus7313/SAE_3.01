@@ -70,6 +70,14 @@ class UserData
 
         return null;
     }
+    public function usernameExists(string $identifiant): bool
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT 1 FROM utilisateurs WHERE identifiant = ? LIMIT 1"
+        );
+        $stmt->execute([$identifiant]);
+        return $stmt->fetch() !== false;
+    }
 
     /**
      * Récupère la liste de tous les étudiants.

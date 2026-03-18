@@ -30,10 +30,16 @@ try {
     $pdo = $bdd->getConnection();
 
     // ─────────────────────────────────────────────
-    // Sanitize + validation des inputs
+    // Sanitize + validation format
     // ─────────────────────────────────────────────
     $username = filter_input(INPUT_POST, 'username', FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
     $password = filter_input(INPUT_POST, 'password', FILTER_DEFAULT)                ?? '';
+
+    if (empty($username) || empty($password)) {
+        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Veuillez remplir tous les champs.'];
+        header('Location: ' . $loginUrl);
+        exit;
+    }
 
     if (!preg_match('/^[a-zA-Z0-9_\-\.@]{1,50}$/', $username)) {
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant invalide.'];
@@ -73,10 +79,12 @@ try {
     unset($_SESSION['csrf_token']);
 
     // ─────────────────────────────────────────────
-    // Champs manquants
+    // Vérification existence username en BDD
     // ─────────────────────────────────────────────
-    if (empty($username) || empty($password)) {
-        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Veuillez remplir tous les champs.'];
+    $repo = new UserData($pdo);
+    if (!$repo->usernameExists($username)) {
+        $attemptRepo->upsert($username);
+        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant ou mot de passe incorrect.'];
         header('Location: ' . $loginUrl);
         exit;
     }
@@ -84,7 +92,6 @@ try {
     // ─────────────────────────────────────────────
     // Authentification
     // ─────────────────────────────────────────────
-    $repo = new UserData($pdo);
     $user = $repo->loginUser($username, $password);
 
     if (!$user) {
