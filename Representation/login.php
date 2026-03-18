@@ -30,24 +30,24 @@ try {
     $pdo = $bdd->getConnection();
 
     // ─────────────────────────────────────────────
-    // Brute-force par username + fingerprint
+    // Sanitize des inputs
     // ─────────────────────────────────────────────
     $username    = filter_input(INPUT_POST, 'username',    FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
     $fingerprint = filter_input(INPUT_POST, 'fingerprint', FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
-    $password    = filter_input(INPUT_POST, 'password',    FILTER_DEFAULT) ;
+    $password    = filter_input(INPUT_POST, 'password',    FILTER_DEFAULT)                ?? '';
+
+    // ─────────────────────────────────────────────
+    // Brute-force par username + fingerprint
+    // ─────────────────────────────────────────────
     $window      = 15 * 60;
     $maxTries    = 5;
     $attemptRepo = new LoginAttempts($pdo);
 
     $attemptRepo->cleanExpired($window);
-    $rowUser = $attemptRepo->getByUsername($username);
-    $rowFp   = !empty($fingerprint) ? $attemptRepo->getByFingerprint($fingerprint) : false;
+    $row = $attemptRepo->getByUsernameOrFingerprint($username, $fingerprint);
 
-    if (($rowUser && $rowUser['attempts'] >= $maxTries) ||
-        ($rowFp   && $rowFp['attempts']   >= $maxTries)
-    ) {
-        $base      = $rowUser ?: $rowFp;
-        $remaining = (int) ($window - (time() - $base['first']));
+    if ($row && $row['attempts'] >= $maxTries) {
+        $remaining = (int) ($window - (time() - $row['first']));
         $_SESSION['flash'] = [
             'type'    => 'error',
             'text'    => 'Trop de tentatives. Réessayez dans',
@@ -70,7 +70,7 @@ try {
     // ─────────────────────────────────────────────
     // Champs manquants
     // ─────────────────────────────────────────────
-    if (empty($username) || empty($_POST['password'])) {
+    if (empty($username) || empty($password)) {
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Veuillez remplir tous les champs.'];
         header('Location: ' . $loginUrl);
         exit;
@@ -80,10 +80,10 @@ try {
     // Authentification
     // ─────────────────────────────────────────────
     $repo = new UserData($pdo);
-    $user = $repo->loginUser($username, $_POST['password']);
+    $user = $repo->loginUser($username, $password);
 
     if (!$user) {
-        $attemptRepo->increment($username, $fingerprint, $rowUser, $rowFp);
+        $attemptRepo->increment($username, $fingerprint, $row);
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant ou mot de passe incorrect.'];
         header('Location: ' . $loginUrl);
         exit;
@@ -92,10 +92,7 @@ try {
     // ─────────────────────────────────────────────
     // Connexion réussie
     // ─────────────────────────────────────────────
-    $attemptRepo->resetByUsername($username);
-    if (!empty($fingerprint)) {
-        $attemptRepo->resetByFingerprint($fingerprint);
-    }
+    $attemptRepo->reset($username, $fingerprint);
 
     session_regenerate_id(true);
     $_SESSION['CREATED']       = time();

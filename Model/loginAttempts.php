@@ -12,66 +12,34 @@ class LoginAttempts
             ->execute([$windowSeconds]);
     }
 
-    public function getByUsername(string $username): array|false
+    public function getByUsernameOrFingerprint(string $username, string $fingerprint): array|false
     {
         $stmt = $this->pdo->prepare(
             "SELECT attempts, EXTRACT(EPOCH FROM first_attempt)::INT AS first
              FROM login_attempts
-             WHERE username = ? AND fingerprint IS NULL"
+             WHERE username = ? OR (fingerprint = ? AND fingerprint != '')"
         );
-        $stmt->execute([$username]);
+        $stmt->execute([$username, $fingerprint]);
         return $stmt->fetch();
     }
 
-    public function getByFingerprint(string $fingerprint): array|false
+    public function increment(string $username, string $fingerprint, array|false $existing): void
     {
-        $stmt = $this->pdo->prepare(
-            "SELECT attempts, EXTRACT(EPOCH FROM first_attempt)::INT AS first
-             FROM login_attempts
-             WHERE fingerprint = ? AND username IS NULL"
-        );
-        $stmt->execute([$fingerprint]);
-        return $stmt->fetch();
-    }
-
-    public function increment(string $username, string $fingerprint, array|false $existingUser, array|false $existingFp): void
-    {
-        // Par username
-        if ($existingUser) {
+        if ($existing) {
             $this->pdo
-                ->prepare("UPDATE login_attempts SET attempts = attempts + 1 WHERE username = ? AND fingerprint IS NULL")
-                ->execute([$username]);
+                ->prepare("UPDATE login_attempts SET attempts = attempts + 1 WHERE username = ? OR (fingerprint = ? AND fingerprint != '')")
+                ->execute([$username, $fingerprint]);
         } else {
             $this->pdo
-                ->prepare("INSERT INTO login_attempts (username, fingerprint, attempts, first_attempt) VALUES (?, NULL, 1, NOW())")
-                ->execute([$username]);
-        }
-
-        // Par fingerprint
-        if (!empty($fingerprint)) {
-            if ($existingFp) {
-                $this->pdo
-                    ->prepare("UPDATE login_attempts SET attempts = attempts + 1 WHERE fingerprint = ? AND username IS NULL")
-                    ->execute([$fingerprint]);
-            } else {
-                $this->pdo
-                    ->prepare("INSERT INTO login_attempts (username, fingerprint, attempts, first_attempt) VALUES (NULL, ?, 1, NOW())")
-                    ->execute([$fingerprint]);
-            }
+                ->prepare("INSERT INTO login_attempts (username, fingerprint, attempts, first_attempt) VALUES (?, ?, 1, NOW())")
+                ->execute([$username, $fingerprint ?: null]);
         }
     }
 
-    public function resetByUsername(string $username): void
+    public function reset(string $username, string $fingerprint): void
     {
         $this->pdo
-            ->prepare("DELETE FROM login_attempts WHERE username = ?")
-            ->execute([$username]);
-    }
-
-    public function resetByFingerprint(string $fingerprint): void
-    {
-        $this->pdo
-            ->prepare("DELETE FROM login_attempts WHERE fingerprint = ?")
-            ->execute([$fingerprint]);
+            ->prepare("DELETE FROM login_attempts WHERE username = ? OR (fingerprint = ? AND fingerprint != '')")
+            ->execute([$username, $fingerprint]);
     }
 }
