@@ -4,7 +4,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../Model/userData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/loginAttempts.php';
-require_once __DIR__ . '/../utils/helpers.php';
+require_once __DIR__ . '/utils/helpers.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
