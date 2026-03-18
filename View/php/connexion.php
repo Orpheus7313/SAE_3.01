@@ -45,8 +45,7 @@ unset($_SESSION['flash']);
             <?php endif; ?>
 
             <form class="login-form"
-                  action="<?= htmlspecialchars($_SERVER['SCRIPT_NAME'] ?? '/index.php') ?>?route=login"
-                  method="post">
+            <form class="login-form" action="/rep/login" method="post">
 
                 <input type="hidden"
                        name="csrf_token"
