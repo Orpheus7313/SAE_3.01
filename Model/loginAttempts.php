@@ -8,14 +8,14 @@ class LoginAttempts
     public function cleanExpired(int $windowSeconds): void
     {
         $this->pdo
-            ->prepare("DELETE FROM login_attempts WHERE UNIX_TIMESTAMP(first_attempt) < ?")
-            ->execute([time() - $windowSeconds]);
+            ->prepare("DELETE FROM login_attempts WHERE first_attempt < NOW() - (? * INTERVAL '1 second')")
+            ->execute([$windowSeconds]);
     }
 
     public function getByIp(string $ip): array|false
     {
         $stmt = $this->pdo->prepare(
-            "SELECT attempts, UNIX_TIMESTAMP(first_attempt) AS first
+            "SELECT attempts, EXTRACT(EPOCH FROM first_attempt)::INT AS first
              FROM login_attempts
              WHERE ip = ?"
         );
