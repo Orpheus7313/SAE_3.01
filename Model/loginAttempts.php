@@ -15,8 +15,8 @@ class LoginAttempts
     public function getByIp(string $ip): array|false
     {
         $stmt = $this->pdo->prepare(
-            "SELECT attempts, UNIX_TIMESTAMP(first_attempt) as first 
-             FROM login_attempts 
+            "SELECT attempts, UNIX_TIMESTAMP(first_attempt) AS first
+             FROM login_attempts
              WHERE ip = ?"
         );
         $stmt->execute([$ip]);

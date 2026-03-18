@@ -94,8 +94,8 @@ unset($_SESSION['flash']);
     <script>
         (function () {
             let remaining = <?= (int) $message['seconds'] ?>;
-            const el      = document.getElementById('countdown');
-            const fields  = document.querySelectorAll('input, button[type="submit"]');
+            const el     = document.getElementById('countdown');
+            const fields = document.querySelectorAll('input, button[type="submit"]');
 
             function format(s) {
                 const m   = Math.floor(s / 60);
