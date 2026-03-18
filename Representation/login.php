@@ -85,7 +85,7 @@ try {
     $user = $repo->loginUser($username, $password);
 
     if (!$user) {
-        $attemptRepo->increment($username, $fingerprint, $ip, $row);
+        $attemptRepo->upsert($username, $fingerprint, $ip);
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant ou mot de passe incorrect.'];
         header('Location: ' . $loginUrl);
         exit;
