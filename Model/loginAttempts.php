@@ -12,17 +12,6 @@ class LoginAttempts
             ->execute([$windowSeconds]);
     }
 
-    public function getByIp(string $ip): array|false
-    {
-        $stmt = $this->pdo->prepare(
-            "SELECT attempts, EXTRACT(EPOCH FROM first_attempt)::INT AS first
-             FROM login_attempts
-             WHERE ip = ? AND username IS NULL"
-        );
-        $stmt->execute([$ip]);
-        return $stmt->fetch();
-    }
-
     public function getByUsername(string $username): array|false
     {
         $stmt = $this->pdo->prepare(
@@ -34,36 +23,17 @@ class LoginAttempts
         return $stmt->fetch();
     }
 
-    public function increment(string $ip, string $username, array|false $existingIp, array|false $existingUser): void
+    public function increment(string $username, array|false $existing): void
     {
-        // Incrémenter ou créer l'entrée par IP
-        if ($existingIp) {
-            $this->pdo
-                ->prepare("UPDATE login_attempts SET attempts = attempts + 1 WHERE ip = ? AND username IS NULL")
-                ->execute([$ip]);
-        } else {
-            $this->pdo
-                ->prepare("INSERT INTO login_attempts (ip, username, attempts, first_attempt) VALUES (?, NULL, 1, NOW())")
-                ->execute([$ip]);
-        }
-
-        // Incrémenter ou créer l'entrée par username
-        if ($existingUser) {
+        if ($existing) {
             $this->pdo
                 ->prepare("UPDATE login_attempts SET attempts = attempts + 1 WHERE username = ?")
                 ->execute([$username]);
         } else {
             $this->pdo
-                ->prepare("INSERT INTO login_attempts (ip, username, attempts, first_attempt) VALUES (NULL, ?, 1, NOW())")
+                ->prepare("INSERT INTO login_attempts (username, attempts, first_attempt) VALUES (?, 1, NOW())")
                 ->execute([$username]);
         }
-    }
-
-    public function resetByIp(string $ip): void
-    {
-        $this->pdo
-            ->prepare("DELETE FROM login_attempts WHERE ip = ?")
-            ->execute([$ip]);
     }
 
     public function resetByUsername(string $username): void

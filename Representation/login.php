@@ -4,7 +4,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/../Model/userData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/loginAttempts.php';
-require_once __DIR__ . '/utils/helpers.php';
 
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
@@ -31,27 +30,22 @@ try {
     $pdo = $bdd->getConnection();
 
     // ─────────────────────────────────────────────
-    // Brute-force par IP + username
+    // Brute-force par username
     // ─────────────────────────────────────────────
-    $ip          = getClientIp();
     $username    = $_POST['username'] ?? '';
     $window      = 15 * 60;
     $maxTries    = 5;
     $attemptRepo = new LoginAttempts($pdo);
 
     $attemptRepo->cleanExpired($window);
-    $rowIp   = $attemptRepo->getByIp($ip);
     $rowUser = $attemptRepo->getByUsername($username);
 
-    if (($rowIp   && $rowIp['attempts']   >= $maxTries) ||
-        ($rowUser && $rowUser['attempts'] >= $maxTries)
-    ) {
-        $remaining = $rowIp ? ($window - (time() - $rowIp['first']))
-            : ($window - (time() - $rowUser['first']));
+    if ($rowUser && $rowUser['attempts'] >= $maxTries) {
+        $remaining = (int) ($window - (time() - $rowUser['first']));
         $_SESSION['flash'] = [
             'type'    => 'error',
             'text'    => 'Trop de tentatives. Réessayez dans',
-            'seconds' => max(0, (int) $remaining),
+            'seconds' => max(0, $remaining),
         ];
         header('Location: ' . $loginUrl);
         exit;
@@ -83,7 +77,7 @@ try {
     $user = $repo->loginUser($username, $_POST['password']);
 
     if (!$user) {
-        $attemptRepo->increment($ip, $username, $rowIp, $rowUser);
+        $attemptRepo->increment($username, $rowUser);
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant ou mot de passe incorrect.'];
         header('Location: ' . $loginUrl);
         exit;
@@ -92,7 +86,6 @@ try {
     // ─────────────────────────────────────────────
     // Connexion réussie
     // ─────────────────────────────────────────────
-    $attemptRepo->resetByIp($ip);
     $attemptRepo->resetByUsername($username);
 
     session_regenerate_id(true);
