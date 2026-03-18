@@ -2,6 +2,14 @@
 declare(strict_types=1);
 
 if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+            'lifetime' => 0,
+            'path'     => '/',
+            'secure'   => true,
+            'httponly' => true,
+            'samesite' => 'Strict',
+    ]);
+    ini_set('session.use_only_cookies', '1');
     session_start();
 }
 
@@ -44,9 +52,7 @@ unset($_SESSION['flash']);
                 </div>
             <?php endif; ?>
 
-            <form class="login-form"
             <form class="login-form" action="/rep/login" method="post">
-
                 <input type="hidden"
                        name="csrf_token"
                        value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
@@ -88,7 +94,6 @@ unset($_SESSION['flash']);
 </div>
 
 <script src="/View/js/activePage.js" defer></script>
-<script src="/View/js/fingerprint.js" defer></script>
 
 <?php if (!empty($message['seconds'])): ?>
     <script>
