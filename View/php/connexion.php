@@ -25,7 +25,7 @@ if (empty($_SESSION['csrf_token'])) {
 $message = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
 
-define('HCAPTCHA_SITE_KEY', '658a9206-87a4-40fe-84bc-d7f45de840ee ');
+define('HCAPTCHA_SITE_KEY', '658a9206-87a4-40fe-84bc-d7f45de840ee');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
