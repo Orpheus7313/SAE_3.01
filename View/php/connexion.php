@@ -24,6 +24,8 @@ if (empty($_SESSION['csrf_token'])) {
 
 $message = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
+
+define('HCAPTCHA_SITE_KEY', '658a9206-87a4-40fe-84bc-d7f45de840ee ');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -32,6 +34,7 @@ unset($_SESSION['flash']);
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UPHF — Connexion</title>
     <link rel="stylesheet" href="/View/css/login.css">
+    <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
 </head>
 <body>
 
@@ -77,6 +80,11 @@ unset($_SESSION['flash']);
                            required
                            autocomplete="current-password"
                             <?= !empty($message['seconds']) ? 'disabled' : '' ?>>
+                </div>
+
+                <!-- Widget hCaptcha -->
+                <div class="h-captcha"
+                     data-sitekey="<?= htmlspecialchars(HCAPTCHA_SITE_KEY) ?>">
                 </div>
 
                 <button type="submit"

@@ -5,6 +5,8 @@ require_once __DIR__ . '/../Model/userData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/loginAttempts.php';
 
+define('HCAPTCHA_SECRET', 'ES_9aac839fdf654715b6b2387444eaeaab');
+
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
         'lifetime' => 0,
@@ -48,6 +50,36 @@ try {
     }
 
     // ─────────────────────────────────────────────
+    // Vérification hCaptcha
+    // ─────────────────────────────────────────────
+    $hcaptchaToken = $_POST['h-captcha-response'] ?? '';
+
+    if (empty($hcaptchaToken)) {
+        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Veuillez compléter le captcha.'];
+        header('Location: ' . $loginUrl);
+        exit;
+    }
+
+    $verify = file_get_contents('https://hcaptcha.com/siteverify', false, stream_context_create([
+        'http' => [
+            'method'  => 'POST',
+            'header'  => 'Content-Type: application/x-www-form-urlencoded',
+            'content' => http_build_query([
+                'secret'   => HCAPTCHA_SECRET,
+                'response' => $hcaptchaToken,
+            ]),
+        ],
+    ]));
+
+    $result = json_decode($verify, true);
+
+    if (!$result || !$result['success']) {
+        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Captcha invalide, veuillez réessayer.'];
+        header('Location: ' . $loginUrl);
+        exit;
+    }
+
+    // ─────────────────────────────────────────────
     // Brute-force par username
     // ─────────────────────────────────────────────
     $window      = 15 * 60;
@@ -83,7 +115,6 @@ try {
     // ─────────────────────────────────────────────
     $repo = new UserData($pdo);
     if (!$repo->usernameExists($username)) {
-        $attemptRepo->upsert($username);
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant ou mot de passe incorrect.'];
         header('Location: ' . $loginUrl);
         exit;
@@ -132,3 +163,10 @@ try {
     header('Location: ' . $loginUrl);
     exit;
 }
+//sanitize + format username
+//2. hCaptcha ← bot éliminé ici
+//3. Brute-force par username
+//4. CSRF
+//5. Username existe en BDD
+//6. Mot de passe correct
+//7. Connexion réussie

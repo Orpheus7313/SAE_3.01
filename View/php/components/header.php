@@ -1,7 +1,7 @@
-
-
 <?php
-$role = $_SESSION['role'] ?? null;
+require_once __DIR__ . '/../../../Representation/utils/verify_connexion.php';
+
+$role   = $_SESSION['role']   ?? null;
 $prenom = $_SESSION['prenom'] ?? null;
 
 if (!function_exists('asset')) {
@@ -39,18 +39,18 @@ if (!function_exists('route_url')) {
                 <ul>
                     <?php if ($role === 'ENSEIGNANT_RESPONSABLE'): ?>
                         <li><a href="<?= htmlspecialchars(route_url('accueil')) ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars(route_url('rep/TraiterJustif.php')) ?>" class="nav-tab">Traitements justificatifs</a></li>
-                        <li><a href="<?= htmlspecialchars(route_url('rep/HistoRP.php')) ?>" class="nav-tab">Historique de décisions</a></li>
-                        <li><a href="<?= htmlspecialchars(route_url('rep/EvalStats.php')) ?>" class="nav-tab">Rattrapages</a></li>
+                        <li><a href="<?= htmlspecialchars(route_url('rep/TraiterJustif')) ?>" class="nav-tab">Traitements justificatifs</a></li>
+                        <li><a href="<?= htmlspecialchars(route_url('rep/HistoRP')) ?>" class="nav-tab">Historique de décisions</a></li>
+                        <li><a href="<?= htmlspecialchars(route_url('rep/EvalStats')) ?>" class="nav-tab">Rattrapages</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'ETUDIANT'): ?>
                         <li><a href="<?= htmlspecialchars(route_url('accueil')) ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars(route_url('rep/depot.php')) ?>" class="nav-tab">Dépôt justificatif</a></li>
-                        <li><a href="<?= htmlspecialchars(route_url('rep/HistoAbsence.php')) ?>" class="nav-tab">Historique d'absences</a></li>
+                        <li><a href="<?= htmlspecialchars(route_url('rep/depot')) ?>" class="nav-tab">Dépôt justificatif</a></li>
+                        <li><a href="<?= htmlspecialchars(route_url('rep/HistoAbsence')) ?>" class="nav-tab">Historique d'absences</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'ENSEIGNANT'): ?>
                         <li><a href="<?= htmlspecialchars(route_url('accueil')) ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars(route_url('rep/HistoRP.php')) ?>" class="nav-tab">Historique d'absence</a></li>
+                        <li><a href="<?= htmlspecialchars(route_url('rep/HistoRP')) ?>" class="nav-tab">Historique d'absence</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'SECRETAIRE'): ?>
                         <li><a href="<?= htmlspecialchars(route_url('accueil')) ?>" class="nav-tab">Accueil</a></li>
@@ -64,7 +64,8 @@ if (!function_exists('route_url')) {
             <?php if ($prenom): ?>
                 <span><?= htmlspecialchars($prenom) ?></span>
             <?php endif; ?>
-            <form action="<?= htmlspecialchars(route_url('rep/logOut.php')) ?>" method="POST" style="display:inline;">
+            <form action="<?= htmlspecialchars(route_url('rep/logOut')) ?>" method="POST" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
                 <button type="submit" class="btn-secondary_log" value="logout" name="btn">Déconnexion</button>
             </form>
         </div>
