@@ -14,11 +14,11 @@ class Bdd
 
     private function __construct()
     {
-        $this->host     = getenv('DB_HOST');
-        $this->port     = (int)getenv('DB_PORT');
-        $this->dbname   = getenv('DB_NAME');
-        $this->username = getenv('DB_USERNAME');
-        $this->password = getenv('DB_PASSWORD');
+        $this->host     = getenv('DB_HOST') ? getenv('DB_HOST') : 'node2.liruz.fr';
+        $this->port     = (int)getenv('DB_PORT') ? (int)getenv('DB_PORT') : 5436;
+        $this->dbname   = getenv('DB_NAME') ? getenv('DB_NAME') : 'sae';
+        $this->username = getenv('DB_USERNAME') ? getenv('DB_USERNAME') : 'sae';
+        $this->password = getenv('DB_PASSWORD') ? getenv('DB_PASSWORD') : 'p8BX6WniH2@@@n6U&!5';
 
         $dsn = "pgsql:host={$this->host};port={$this->port};dbname={$this->dbname}";
         $this->pdo = new PDO($dsn, $this->username, $this->password);
