@@ -34,7 +34,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
     <h1 class="page-title">Historique d'absence</h1>
 
 
-    <form method="get" class="controls" style="display:flex; gap:1rem; flex-wrap:wrap;">
+    <form method="get" class="controls" style="display:flex; gap:1rem; flex-wrap:wrap;" action="<?= htmlspecialchars(($_SERVER['SCRIPT_NAME'] ?? '/index.php') . '?route=rep/HistoAbsence') ?>">
         <div class="filter-control">
             <label for="date-filter">Date :</label>
             <input type="date" id="date-filter" name="filter_date"
@@ -58,7 +58,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
             <button type="submit" class="btn">Filtrer</button>
         </div>
         <div class="filter-control" style="align-self:flex-end;">
-            <a href="<?="/rep/HistoAbsence"?>" class="btn"
+            <a href="<?= htmlspecialchars(($_SERVER['SCRIPT_NAME'] ?? '/index.php') . '?route=rep/HistoAbsence') ?>" class="btn"
                style="background:white; border:1px solid #ccc; text-decoration:none;">
                 Réinitialiser
             </a>

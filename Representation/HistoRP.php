@@ -136,11 +136,13 @@ foreach ($displayPage as $entry) {
 
 // helper to build pagination URLs used by the view
 function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null) {
-    $params = ['route' => 'rep/historiqueRP', 'page' => $page];
+    $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
+    $route = 'rep/historiqueRP';
+    $params = ['page' => $page];
     if ($filterDate) $params['filter_date'] = $filterDate;
     if ($filterStatut) $params['filter_statut'] = $filterStatut;
     if ($filterStudent !== null && $filterStudent !== '') $params['filter_student'] = $filterStudent;
-    return '?' . http_build_query($params);
+    return $base . '?route=' . rawurlencode($route) . '&' . http_build_query($params);
 }
 
 require __DIR__ . '/../View/php/historiqueRP.php';

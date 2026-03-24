@@ -109,7 +109,10 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null) {
     $params = ['page' => $page];
     if ($filterDate) $params['filter_date'] = $filterDate;
     if ($filterStatut) $params['filter_statut'] = $filterStatut;
-    return '?' . http_build_query($params);
+    // return an absolute URL that points to the front controller and includes the route
+    $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
+    $route = 'rep/HistoAbsence';
+    return $base . '?route=' . rawurlencode($route) . '&' . http_build_query($params);
 }
 
 // render the historique view

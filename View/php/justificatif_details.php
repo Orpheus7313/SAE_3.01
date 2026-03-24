@@ -8,6 +8,8 @@ $isReadOnly = $isReadOnly ?? false;
 if (!isset($target)) {
     $target = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') ? '/rep/HistoRP.php' : '/rep/HistoAbsence.php';
 }
+// Base URL for front-controller actions
+$base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
 ?>
 <!DOCTYPE html>
 <html lang="fr">

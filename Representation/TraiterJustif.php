@@ -143,7 +143,9 @@ function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterSt
     if ($filterDate) $params['filter_date'] = $filterDate;
     if ($filterStatut) $params['filter_statut'] = $filterStatut;
     if ($filterStudent !== null && $filterStudent !== '') $params['filter_student'] = $filterStudent;
-    return '?' . http_build_query($params);
+    $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
+    $route = 'rep/TraiterJustif';
+    return $base . '?route=' . rawurlencode($route) . '&' . http_build_query($params);
 }
 
 require __DIR__ . '/../View/php/traiter_justificatifs.php';
