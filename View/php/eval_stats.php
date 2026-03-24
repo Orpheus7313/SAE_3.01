@@ -5,24 +5,23 @@
 
 // Charger des CSS additionnelles nécessaires pour le rendu (filtre / tableau)
 $extra_css = ['/View/css/histo.css'];
-require_once __DIR__ . '/components/header.php';
 ?>
-
+<!DOCTYPE html>
+<html lang="fr">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Rattrapages</title>
-
-    <!-- CSS -->
     <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/global.css')) ?>">
     <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/histo.css')) ?>">
-
 </head>
+<body>
+<?php include_once(__DIR__ . '/components/header.php') ?>
 
 <main class="main-content">
     <h1 class="page-title">Rattrapages</h1>
 
-    <form method="GET" class="controls" accept-charset="UTF-8" action="<?= htmlspecialchars(($_SERVER['SCRIPT_NAME'] ?? '/index.php') . '?route=rep/EvalStats') ?>" style="display:flex; gap:1rem; flex-wrap:wrap;">
+    <form method="GET" class="controls" accept-charset="UTF-8" action="<?= htmlspecialchars(($_SERVER['SCRIPT_NAME'] ?? '/index.php')) ?>" style="display:flex; gap:1rem; flex-wrap:wrap;">
         <div class="filter-control">
             <label for="start">Début :</label>
             <input type="date" id="start" name="start" value="<?= htmlspecialchars($start ?? '') ?>">
@@ -34,13 +33,14 @@ require_once __DIR__ . '/components/header.php';
         </div>
 
         <input type="hidden" name="page" value="1">
+        <input type="hidden" name="route" value="rep/EvalStats">
 
         <div class="filter-control" style="align-self:flex-end;">
             <button type="submit" class="btn">Filtrer</button>
         </div>
 
         <div class="filter-control" style="align-self:flex-end;">
-            <a href="<?= htmlspecialchars(($_SERVER['SCRIPT_NAME'] ?? '/index.php') . '?route=rep/EvalStats') ?>" class="btn" style="margin-left:0.5rem;">Réinitialiser</a>
+            <a href="<?= htmlspecialchars(route_url('rep/EvalStats')) ?>" class="btn" style="margin-left:0.5rem;">Réinitialiser</a>
         </div>
     </form>
 
@@ -65,14 +65,14 @@ require_once __DIR__ . '/components/header.php';
         <?php endif; ?>
     </div>
 
-    <section style="margin-top:0.5rem;">
+    <section style="margin-top:0;">
         <h2>Rattrapages</h2>
         <p>Total d'évaluations: <?= (int)($rattr['total_eval'] ?? 0) ?></p>
         <p>Évaluations avec au moins un absent (à rattraper): <?= (int)($rattr['eval_with_absents'] ?? 0) ?></p>
     </section>
 
     <?php if (!empty($evalCours)): ?>
-        <section style="margin-top:0.5rem;">
+        <section style="margin-top:0;">
             <h3>Cours évalués pour la matière sélectionnée</h3>
             <table class="absence-table">
                 <thead><tr><th>Date début</th><th>Date fin</th><th>Actions</th></tr></thead>

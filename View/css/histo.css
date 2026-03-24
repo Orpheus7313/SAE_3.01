@@ -3,7 +3,7 @@
     background: white;
     padding: 1.5rem 1.25rem; /* la carte garde un petit padding interne */
     border-radius: 8px;
-    margin: 0 0 2rem; /* colle aux bords du main */
+    margin: 0 0 1rem; /* réduit l'écart pour coller aux bords du main */
     display: flex;
     gap: 1rem;
     flex-wrap: wrap;
@@ -49,7 +49,7 @@
 /* Container de la table pour gérer les coins arrondis */
 .table-container {
     max-width: none;
-    margin: 0 0 2rem;
+    margin: 0; /* supprimer l'écart entre section et table pour aligner */
     width: 100%;
 }
 
