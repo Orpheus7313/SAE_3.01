@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
 ?>
 
 <?php require_once __DIR__ . '/components/header.php'; ?>
-
+<html lang="fr">
 <script src="/View/js/activePage.js" defer></script>
 
 <div class="switch-toggle">
@@ -105,3 +105,4 @@ require_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
         });
     });
 </script>
+</html>

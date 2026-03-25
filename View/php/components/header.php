@@ -49,4 +49,4 @@ if (!function_exists('route_url')) {
     <li><a href="<?= htmlspecialchars(route_url('rep/depot')) ?>" class="nav-tab">Dépôt justificatif</a></li>
     <li><a href="<?= htmlspecialchars(route_url('rep/HistoAbsence')) ?>" class="nav-tab">Historique d'absences</a></li>
 <?php endif; ?>
-<?php
+</html>
