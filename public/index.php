@@ -136,6 +136,11 @@ if (!empty($_GET['route'])) {
     // Normalize filename: strip a trailing .php if present
     $file = preg_replace('/\.php$/i', '', $fileRaw);
 
+    // Backward compatibility alias (Linux is case-sensitive)
+    if ($prefix === 'rep' && $file === 'historiqueRP') {
+        $file = 'HistoRP';
+    }
+
     if ($file === '' || !is_valid_filename($file)) {
         respond(400, '400 Bad Request');
     }

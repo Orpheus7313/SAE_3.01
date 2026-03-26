@@ -23,7 +23,7 @@ if (!function_exists('asset')) {
 if (!function_exists('buildPageUrl')) {
     function buildPageUrl(int $page, $filterDate = null, $filterStatut = '', $filterStudent = ''): string {
         $base = htmlspecialchars($_SERVER['SCRIPT_NAME']);
-        $params = ['route' => 'rep/historiqueRP'];
+        $params = ['route' => 'rep/HistoRP'];
 
         if (!empty($filterDate)) $params['filter_date'] = $filterDate;
         if ($filterStatut !== '') $params['filter_statut'] = $filterStatut;
@@ -44,7 +44,7 @@ if ($pdo) {
 // Valeurs par défaut pour éviter les warnings
 $filterStatut = $filterStatut ?? '';
 $allStudents = $allStudents ?? [];
-$filterStudent = $filterStudent ?? '';
+$filterStudent = isset($filterStudent) && $filterStudent !== null ? (string)$filterStudent : '';
 $page = $page ?? 1;
 $totalPages = $totalPages ?? 1;
 $filterDate = $filterDate ?? null;
@@ -73,7 +73,7 @@ $absences = $absences ?? [];
 
     <!-- Filtres -->
     <div class="controls">
-        <form method="GET" class="filters-form" style="display:flex; gap:1rem; flex-wrap:wrap;" accept-charset="UTF-8">
+        <form method="GET" class="filters-form" style="display:flex; gap:1rem; flex-wrap:wrap;" accept-charset="UTF-8" action="<?= htmlspecialchars(route_url('rep/HistoRP')) ?>">
             <div class="filter-control">
                 <label for="date-filter">Date :</label>
                 <input type="date" id="date-filter" name="filter_date" value="<?= htmlspecialchars($filterDate ?? '') ?>">
@@ -90,7 +90,7 @@ $absences = $absences ?? [];
             </div>
 
             <input type="hidden" name="page" value="1">
-            <input type="hidden" name="route" value="rep/historiqueRP">
+            <input type="hidden" name="route" value="rep/HistoRP">
 
             <div class="filter-control">
                 <label for="student-filter">Étudiant :</label>
@@ -98,7 +98,7 @@ $absences = $absences ?? [];
                     <option value="">Tous</option>
                     <?php foreach ($allStudents as $student): ?>
                         <option value="<?= $student->id ?>"
-                                <?= $filterStudent === (int)$student->id ? "selected" : "" ?>>
+                                <?= $filterStudent === (string)$student->id ? "selected" : "" ?>>
                             <?= htmlspecialchars($student->prenom . ' ' . $student->nom) ?>
                         </option>
                     <?php endforeach; ?>
@@ -110,7 +110,7 @@ $absences = $absences ?? [];
             </div>
 
             <div class="filter-control" style="align-self:end;">
-                <a href="<?="/rep/HistoRP"?>" class="btn"
+                <a href="<?= htmlspecialchars(route_url('rep/HistoRP')) ?>" class="btn"
                    style="margin-left:0.5rem;">
                     Réinitialiser
                 </a>
@@ -184,13 +184,13 @@ $absences = $absences ?? [];
     <!-- Pagination -->
     <div class="pagination">
         <?php if (isset($page) && $page > 1): ?>
-            <a href="<?= buildPageUrl($page - 1, $filterDate, $filterStatut) ?>" class="pagination-btn">← Précédent</a>
+            <a href="<?= buildPageUrl($page - 1, $filterDate, $filterStatut, $filterStudent) ?>" class="pagination-btn">← Précédent</a>
         <?php endif; ?>
 
         <span class="pagination-info">Page <?= htmlspecialchars(isset($page) ? $page : 1) ?> / <?= htmlspecialchars(isset($totalPages) ? $totalPages : 1) ?></span>
 
         <?php if (isset($page) && isset($totalPages) && $page < $totalPages): ?>
-            <a href="<?= buildPageUrl($page + 1, $filterDate, $filterStatut) ?>" class="pagination-btn">Suivant →</a>
+            <a href="<?= buildPageUrl($page + 1, $filterDate, $filterStatut, $filterStudent) ?>" class="pagination-btn">Suivant →</a>
         <?php endif; ?>
     </div>
 
@@ -200,3 +200,4 @@ $absences = $absences ?? [];
 
 </body>
 </html>
+
