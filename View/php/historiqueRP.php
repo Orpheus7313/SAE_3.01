@@ -183,14 +183,14 @@ $absences = $absences ?? [];
 
     <!-- Pagination -->
     <div class="pagination">
-        <?php if ($page > 1): ?>
-            <a href="<?= buildPageUrl($page - 1, $filterDate, $filterStatut, $filterStudent) ?>" class="pagination-btn">← Précédent</a>
+        <?php if (isset($page) && $page > 1): ?>
+            <a href="<?= buildPageUrl($page - 1, $filterDate, $filterStatut) ?>" class="pagination-btn">← Précédent</a>
         <?php endif; ?>
 
-        <span class="pagination-info">Page <?= $page ?> / <?= $totalPages ?></span>
+        <span class="pagination-info">Page <?= htmlspecialchars(isset($page) ? $page : 1) ?> / <?= htmlspecialchars(isset($totalPages) ? $totalPages : 1) ?></span>
 
-        <?php if ($page < $totalPages): ?>
-            <a href="<?= buildPageUrl($page + 1, $filterDate, $filterStatut, $filterStudent) ?>" class="pagination-btn">Suivant →</a>
+        <?php if (isset($page) && isset($totalPages) && $page < $totalPages): ?>
+            <a href="<?= buildPageUrl($page + 1, $filterDate, $filterStatut) ?>" class="pagination-btn">Suivant →</a>
         <?php endif; ?>
     </div>
 
