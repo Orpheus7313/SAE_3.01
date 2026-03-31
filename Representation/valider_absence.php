@@ -13,7 +13,7 @@ $absencesData = new AbsencesData($pdo);
 $justData = new JustificatifData($pdo);
 //redirect if idAbsence is not set
 if (!isset($_POST['idAbsence'])) {
-    header('Location: /rep/HistoRP.php?error=missing_id');
+    header('Location: /historique-decisions?error=missing_id');
     exit();
 }
 
@@ -22,7 +22,7 @@ $commentaire = isset($_POST['commentaire_infos']) ? trim($_POST['commentaire_inf
 
 // check if user is ENSEIGNANT_RESPONSABLE
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE') {
-    header('Location: /rep/HistoRP.php?error=forbidden');
+    header('Location: /historique-decisions?error=forbidden');
     exit();
 }
 
@@ -38,7 +38,7 @@ $absenceDetails = $absencesData->getAbsenceDetailsById($idAbsence);
 if ($absenceDetails !== null && isFinalEtat($absenceDetails['statut_absence'] ?? null)) {
     $_SESSION['flash_message'] = 'Impossible de traiter : l\'absence est déjà ' . ($absenceDetails['statut_absence'] ?? 'finale') . '.';
     $_SESSION['current_absence_id'] = $idAbsence;
-    header('Location: /rep/Details.php');
+    header('Location: /details-justificatif');
     exit();
 }
 
@@ -55,7 +55,7 @@ if ($postedJustifId) {
     if ($justObj !== null && isFinalEtat($justObj->getEtat())) {
         $_SESSION['flash_message'] = "Impossible de valider : le justificatif est déjà " . translateStatus($justObj->getEtat());
         $_SESSION['current_absence_id'] = $idAbsence;
-        header('Location: /rep/Details.php');
+        header('Location: /details-justificatif');
         exit();
     }
 
@@ -71,7 +71,7 @@ if ($postedJustifId) {
     if (empty($allToValidate)) {
         $_SESSION['flash_message'] = "Impossible de valider : aucune absence liée à ce justificatif.";
         $_SESSION['current_absence_id'] = $idAbsence;
-        header('Location: /rep/Details.php');
+        header('Location: /details-justificatif');
         exit();
     }
 } elseif (empty($justificatifs)) {
@@ -96,7 +96,7 @@ if ($postedJustifId) {
     if (empty($collected)) {
         $_SESSION['flash_message'] = 'Aucune absence traitable : tous les justificatifs sont déjà validés ou refusés.';
         $_SESSION['current_absence_id'] = $idAbsence;
-        header('Location: /rep/Details.php');
+        header('Location: /details-justificatif');
         exit();
     }
     $allToValidate = $collected;
@@ -150,7 +150,7 @@ try {
     try { $pdo->rollBack(); } catch (\Throwable $_) {}
     $_SESSION['flash_message'] = 'Erreur lors de la validation (transaction annulée): ' . $e->getMessage();
     $_SESSION['current_absence_id'] = $idAbsence;
-    header('Location: /rep/Details.php');
+    header('Location: /details-justificatif');
     exit();
 }
 
@@ -167,7 +167,6 @@ if ($okCount > 0) {
 // Persist the current absence id in session so Details.php can use it without needing it in the URL
 $_SESSION['current_absence_id'] = $idAbsence;
 
-//redirect to details page with status only
-$redirect = '/rep/Details.php?status=validated' . ($okCount > 0 ? '' : '&error=update_failed');
-header('Location: /rep/Details.php');
+// redirect to details page
+header('Location: /details-justificatif');
 exit();

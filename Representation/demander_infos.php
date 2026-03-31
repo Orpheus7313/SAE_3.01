@@ -1,6 +1,8 @@
 <?php
 // start the session and include necessary files
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
@@ -13,7 +15,7 @@ $pdo = $bdd->getConnection();
 
 $absencesData = new AbsencesData($pdo);
 if (!isset($_POST['idAbsence'])) {
-    header('Location: /rep/HistoRP?error=missing_id');
+    header('Location: /historique-decisions?error=missing_id');
     exit();
 }
 
@@ -22,7 +24,7 @@ $commentaire = isset($_POST['commentaire_infos']) ? trim($_POST['commentaire_inf
 
 // check if user has the right role if not redirect to forbidden page.
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE') {
-    header('Location: /rep/HistoRP.php?error=forbidden');
+    header('Location: /historique-decisions?error=forbidden');
     exit();
 }
 
@@ -38,7 +40,7 @@ if ($postedJustifId) {
     if ($justObj !== null && isFinalEtat($justObj->getEtat())) {
         $_SESSION['flash_message'] = "Impossible de demander des informations : le justificatif est déjà " . translateStatus($justObj->getEtat());
         $_SESSION['current_absence_id'] = $idAbsence;
-        header('Location: /rep/Details.php');
+        header('Location: /details-justificatif');
         exit();
     }
 }
@@ -57,7 +59,7 @@ if ($postedJustifId) {
     if (!$okJust) {
         $_SESSION['flash_message'] = "Impossible de demander des informations : le justificatif ciblé est déjà finalisé ou n\'a pas pu être modifié.";
         $_SESSION['current_absence_id'] = $idAbsence;
-        header('Location: /rep/Details.php');
+        header('Location: /details-justificatif');
         exit();
     }
 } else {
@@ -70,7 +72,7 @@ if ($postedJustifId) {
         if (!$okJust) {
             $_SESSION['flash_message'] = "Impossible de demander des informations : un justificatif lié est déjà finalisé ou n\'a pas pu être modifié.";
             $_SESSION['current_absence_id'] = $idAbsence;
-            header('Location: /rep/Details.php');
+            header('Location: /details-justificatif');
             exit();
         }
     }
@@ -86,5 +88,5 @@ if ($ok && $success) {
 // Persist current absence id for Details view
 $_SESSION['current_absence_id'] = $idAbsence;
 
-header('Location: /rep/Details.php');
+header('Location: /details-justificatif');
 exit();
