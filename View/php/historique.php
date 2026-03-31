@@ -90,8 +90,10 @@ if (isset($pdo) && $pdo instanceof PDO) {
                         <td><?= htmlspecialchars(translateStatus(is_object($absence) ? $absence->statut : ($absence['status'] ?? ''))) ?></td>
                         <td>
                             <?php if ($has): ?>
-                                <a class="btn" href="/details-justificatif?id=<?= urlencode($absenceId) ?>"
-                                   onclick="event.stopPropagation();">Voir justificatifs</a>
+                                <form method="POST" action="/details-justificatif" style="display:inline;" onclick="event.stopPropagation();">
+                                    <input type="hidden" name="id_absence" value="<?= (int)$absenceId ?>">
+                                    <button type="submit" class="btn">Voir justificatifs</button>
+                                </form>
                             <?php else: ?>
                                 <span style="color:#666;font-size:0.95rem;">Aucun</span>
                             <?php endif; ?>

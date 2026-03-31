@@ -1,5 +1,7 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
@@ -14,22 +16,53 @@ $pdo = $bdd->getConnection();
 error_log('Details.php role=' . ($_SESSION['role'] ?? ''));
 $absencesData = new AbsencesData($pdo);
 
+// URL canonique: ne pas exposer les ids en clair dans l'URL.
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+    $shouldRedirect = false;
 
-// If a GET request contains 'id', persist it in session and redirect to same page without the 'id' parameter.
-// This removes the id from the browser address bar while keeping the selected absence in session.
-if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['id'])) {
-    $idFromGet = (int)$_GET['id'];
-    if ($idFromGet > 0) {
-        $_SESSION['current_absence_id'] = $idFromGet;
-        // rebuild query string without 'id'
-        $params = $_GET;
-        unset($params['id']);
+    if (isset($_GET['id'])) {
+        $idFromGet = (int)$_GET['id'];
+        if ($idFromGet > 0) {
+            $_SESSION['current_absence_id'] = $idFromGet;
+            $shouldRedirect = true;
+        }
+    }
+
+    if (isset($_GET['id_absence'])) {
+        $idFromGet = (int)$_GET['id_absence'];
+        if ($idFromGet > 0) {
+            $_SESSION['current_absence_id'] = $idFromGet;
+            $shouldRedirect = true;
+        }
+    }
+
+    if (isset($_GET['justif_id'])) {
+        $jid = (int)$_GET['justif_id'];
+        if ($jid > 0) {
+            $_SESSION['current_justif_id'] = $jid;
+            $shouldRedirect = true;
+        }
+    }
+
+    if (isset($_GET['token'])) {
+        $resolved = validate_justif_token((string)$_GET['token']);
+        if ($resolved !== false) {
+            $_SESSION['current_justif_id'] = (int)$resolved;
+            $shouldRedirect = true;
+        }
+    }
+
+    if ($shouldRedirect) {
+        $params = [];
+        if (isset($_GET['mode']) && $_GET['mode'] !== '') {
+            $params['mode'] = (string)$_GET['mode'];
+        }
         $qs = http_build_query($params);
-        $redirect = '/details-justificatif' . ($qs ? ('?' . $qs) : '');
-        header('Location: ' . $redirect, true, 303);
+        header('Location: /details-justificatif' . ($qs !== '' ? ('?' . $qs) : ''), true, 303);
         exit();
     }
 }
+
 
 $rawId = null;
 $rawJustifId = null;
@@ -46,6 +79,11 @@ if (isset($_GET['id'])) {
 // Use session fallback if no id provided
 if (empty($rawId) && isset($_SESSION['current_absence_id']) && (int)$_SESSION['current_absence_id'] > 0) {
     $rawId = $_SESSION['current_absence_id'];
+}
+
+// Use session fallback for justificatif id when URL is cleaned.
+if ($rawJustifId === null && isset($_SESSION['current_justif_id']) && (int)$_SESSION['current_justif_id'] > 0) {
+    $rawJustifId = $_SESSION['current_justif_id'];
 }
 
 // Support for justif_id to show a specific justificatif directly
@@ -102,6 +140,10 @@ if ($justifId !== null && $justifId > 0) {
     if ($just !== null) {
         $justificatifs = [$just];
         $idAbsence = $just->getIdAbsence() ?? $idAbsence;
+        $_SESSION['current_justif_id'] = (int)$justifId;
+        if ($idAbsence > 0) {
+            $_SESSION['current_absence_id'] = (int)$idAbsence;
+        }
 
         if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE' && $idAbsence > 0) {
             $absenceDetails = $absencesData->getAbsenceDetailsById((int)$idAbsence);
@@ -112,6 +154,7 @@ if ($justifId !== null && $justifId > 0) {
 } else {
     // if there is no id justificatif, we have to use it with id_absence
     if ($idAbsence > 0) {
+        $_SESSION['current_absence_id'] = (int)$idAbsence;
         $justificatifs = $justData->getJustificatifsByAbsence($idAbsence);
         if (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') {
             $absenceDetails = $absencesData->getAbsenceDetailsById($idAbsence);
