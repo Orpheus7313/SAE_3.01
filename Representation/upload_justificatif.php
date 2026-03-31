@@ -524,7 +524,7 @@ try {
     }
 
     // if we reach here, send a regular escaped notification (no evaluations list was available)
-    notifyAndRedirect($notifMsg, 'success', '/rep/depot', 8000, false);
+    notifyAndRedirect($notifMsg, 'success', '/depot', 5000, false);
     exit;
     } catch (Exception $e) {
     //rollback DB only if we started the transaction
