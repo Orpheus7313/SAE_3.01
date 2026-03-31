@@ -11,12 +11,6 @@ if (!function_exists('asset')) {
     }
 }
 
-if (!function_exists('route_url')) {
-    function route_url(string $route): string {
-        $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
-        return $base . '?route=' . ltrim($route, '/');
-    }
-}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -39,15 +33,15 @@ if (!function_exists('route_url')) {
             <nav class="nav-tabs">
                 <ul>
                     <?php if ($role === ROLE_ENSEIGNANT_RESPONSABLE): ?>
-                        <li><a href="<?= htmlspecialchars(route_url('/accueil')) ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars(route_url('/TraiterJustif')) ?>" class="nav-tab">Traitements justificatifs</a></li>
-                        <li><a href="<?= htmlspecialchars(route_url('/HistoRP')) ?>" class="nav-tab">Historique de décisions</a></li>
-                        <li><a href="<?= htmlspecialchars(route_url('/EvalStats')) ?>" class="nav-tab">Rattrapages</a></li>
+                        <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab">Accueil</a></li>
+                        <li><a href="<?= htmlspecialchars('/TraiterJustif') ?>" class="nav-tab">Traitements justificatifs</a></li>
+                        <li><a href="<?= htmlspecialchars('/HistoRP') ?>" class="nav-tab">Historique de décisions</a></li>
+                        <li><a href="<?= htmlspecialchars('/EvalStats') ?>" class="nav-tab">Rattrapages</a></li>
                     <?php endif; ?>
                     <?php if ($role === ROLE_ETUDIANT): ?>
-                        <li><a href="<?= htmlspecialchars(route_url('/accueil')) ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars(route_url('/depot')) ?>" class="nav-tab">Dépôt justificatif</a></li>
-                        <li><a href="<?= htmlspecialchars(route_url('/historique')) ?>" class="nav-tab">Historique d'absences</a></li>
+                        <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab">Accueil</a></li>
+                        <li><a href="<?= htmlspecialchars('/depot') ?>" class="nav-tab">Dépôt justificatif</a></li>
+                        <li><a href="<?= htmlspecialchars('/historique') ?>" class="nav-tab">Historique d'absences</a></li>
                     <?php endif; ?>
                     <?php if ($role === ROLE_ENSEIGNANT): ?>
                         <li><a href="<?= htmlspecialchars(route_url('accueil')) ?>" class="nav-tab">Accueil</a></li>
