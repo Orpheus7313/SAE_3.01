@@ -114,7 +114,7 @@ $routes = [
     '/details-justificatif' => [
         'file'    => 'Representation/Details.php',
         'methods' => ['GET'],
-        'roles'   => [ROLE_ENSEIGNANT_RESPONSABLE],
+        'roles'   => ROLE_ALL,
     ],
     '/valider-absence' => [
         'file'    => 'Representation/valider_absence.php',

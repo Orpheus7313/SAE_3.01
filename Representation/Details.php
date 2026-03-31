@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && isset($_GET['id'])) {
         $params = $_GET;
         unset($params['id']);
         $qs = http_build_query($params);
-        $redirect = '/rep/Details.php' . ($qs ? ('?' . $qs) : '');
+        $redirect = '/details-justificatif' . ($qs ? ('?' . $qs) : '');
         header('Location: ' . $redirect, true, 303);
         exit();
     }
@@ -134,9 +134,39 @@ if ($justifId !== null && $justifId > 0) {
     }
 }
 
+// Sécurité: un étudiant ne peut consulter que ses propres absences/justificatifs.
+if (($_SESSION['role'] ?? '') === 'ETUDIANT') {
+    $currentUserId = (int)($_SESSION['user_id'] ?? 0);
+    $isOwner = false;
+
+    if ($currentUserId > 0 && $idAbsence > 0) {
+        $ownerId = $absencesData->getStudentIdByAbsenceId($idAbsence);
+        $isOwner = ($ownerId !== null && (int)$ownerId === $currentUserId);
+    }
+
+    if (!$isOwner && !empty($linkedAbsences)) {
+        foreach ($linkedAbsences as $linked) {
+            $linkedId = (int)($linked['id_absence'] ?? 0);
+            if ($linkedId <= 0) {
+                continue;
+            }
+            $ownerId = $absencesData->getStudentIdByAbsenceId($linkedId);
+            if ($ownerId !== null && (int)$ownerId === $currentUserId) {
+                $isOwner = true;
+                break;
+            }
+        }
+    }
+
+    if (!$isOwner) {
+        http_response_code(403);
+        exit('403 Forbidden');
+    }
+}
+
 // si pas de justificatif et pas d'absence, redirection propre
 if (($idAbsence <= 0) && empty($justificatifs)) {
-    $redirect = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') ? '/rep/HistoRP.php' : '/rep/HistoAbsence.php';
+    $redirect = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE') ? '/historique-decisions' : '/historique';
     header('Location: ' . $redirect . '?error=not_found');
     exit();
 }
@@ -145,8 +175,8 @@ $mode = isset($_GET['mode']) ? (string)$_GET['mode'] : null;
 $isReadOnly = ($mode === 'history');
 
 $target = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE')
-    ? '/rep/HistoRP.php'
-    : '/rep/HistoAbsence.php';
+    ? '/historique-decisions'
+    : '/historique';
 
 require( __DIR__ . '/../View/php/justificatif_details.php');
 
