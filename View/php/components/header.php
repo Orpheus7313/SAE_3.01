@@ -34,9 +34,9 @@ if (!function_exists('asset')) {
                 <ul>
                     <?php if ($role === ROLE_ENSEIGNANT_RESPONSABLE): ?>
                         <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars('/TraiterJustif') ?>" class="nav-tab">Traitements justificatifs</a></li>
-                        <li><a href="<?= htmlspecialchars('/HistoRP') ?>" class="nav-tab">Historique de décisions</a></li>
-                        <li><a href="<?= htmlspecialchars('/EvalStats') ?>" class="nav-tab">Rattrapages</a></li>
+                        <li><a href="<?= htmlspecialchars('/traiter-justificatifs') ?>" class="nav-tab">Traitements justificatifs</a></li>
+                        <li><a href="<?= htmlspecialchars('/historique-decisions') ?>" class="nav-tab">Historique de décisions</a></li>
+                        <li><a href="<?= htmlspecialchars('/rattrapages') ?>" class="nav-tab">Rattrapages</a></li>
                     <?php endif; ?>
                     <?php if ($role === ROLE_ETUDIANT): ?>
                         <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab">Accueil</a></li>
@@ -44,12 +44,12 @@ if (!function_exists('asset')) {
                         <li><a href="<?= htmlspecialchars('/historique') ?>" class="nav-tab">Historique d'absences</a></li>
                     <?php endif; ?>
                     <?php if ($role === ROLE_ENSEIGNANT): ?>
-                        <li><a href="<?= htmlspecialchars('accueil') ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars('HistoRP') ?>" class="nav-tab">Historique d'absence</a></li>
+                        <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab">Accueil</a></li>
+                        <li><a href="<?= htmlspecialchars('/historique-decisions') ?>" class="nav-tab">Historique d'absence</a></li>
                     <?php endif; ?>
                     <?php if ($role === ROLE_SECRETAIRE): ?>
-                        <li><a href="<?= htmlspecialchars('accueil') ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars('depotSec') ?>" class="nav-tab">Dépôt des absences</a></li>
+                        <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab">Accueil</a></li>
+                        <li><a href="<?= htmlspecialchars('/depot-absences') ?>" class="nav-tab">Dépôt des absences</a></li>
                     <?php endif; ?>
                 </ul>
             </nav>
@@ -59,7 +59,7 @@ if (!function_exists('asset')) {
             <?php if ($prenom): ?>
                 <span><?= htmlspecialchars($prenom) ?></span>
             <?php endif; ?>
-            <form action="<?= htmlspecialchars('/logOut') ?>" method="POST" style="display:inline;">
+            <form action="<?= htmlspecialchars('/logout') ?>" method="POST" style="display:inline;">
                 <input type="hidden"
                        name="csrf_token"
                        value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">

@@ -34,7 +34,7 @@ logAction($pdo, 'Depot de justificatifs', 'Affichage du formulaire de dépôt');
 
     <?php
     $base      = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
-    $actionUrl = '/upload_justificatif';
+    $actionUrl = '/upload-justificatif';
     ?>
 
     <form id="absence-form"

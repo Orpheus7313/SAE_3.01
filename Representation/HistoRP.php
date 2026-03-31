@@ -18,9 +18,6 @@ $absencesData = new AbsencesData($pdo);
 $userData = new UserData($pdo);
 $justData = new JustificatifData($pdo);
 
-// Route canonique pour cette page
-$route = 'rep/HistoRP';
-
 // POST handling: process actions valider/refuser/demander_infos
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && isset($_POST['jid'])) {
     // only RP can perform actions
@@ -53,14 +50,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && isset($_
         if ($pdo->inTransaction()) $pdo->commit();
 
         // After processing, redirect back to the same page to avoid form re-submission
-        header('Location: ' . $_SERVER['PHP_SELF'] . '?' . http_build_query(['route' => $route, 'success' => 1]));
+        header('Location: /historique-decisions?success=1');
         exit();
 
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         // Log and redirect with error
         error_log('TraiterJustif action error: ' . $e->getMessage());
-        header('Location: ' . $_SERVER['PHP_SELF'] . '?' . http_build_query(['route' => $route, 'error' => 1]));
+        header('Location: /historique-decisions?error=1');
         exit();
     }
 }
@@ -143,15 +140,11 @@ foreach ($displayPage as $entry) {
 
 // helper to build pagination URLs used by the view
 function buildPageUrl($page, $filterDate = null, $filterStatut = null, $filterStudent = null) {
-    $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
-    $params = [
-        'route' => 'rep/HistoRP',
-        'page' => $page,
-    ];
+    $params = ['page' => $page];
     if ($filterDate) $params['filter_date'] = $filterDate;
     if ($filterStatut) $params['filter_statut'] = $filterStatut;
     if ($filterStudent !== null && $filterStudent !== '') $params['filter_student'] = $filterStudent;
-    return $base . '?' . http_build_query($params);
+    return '/historique-decisions?' . http_build_query($params);
 }
 
 require __DIR__ . '/../View/php/historiqueRP.php';

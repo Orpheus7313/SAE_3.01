@@ -21,7 +21,7 @@ $extra_css = ['/View/css/histo.css'];
 <main class="main-content">
     <h1 class="page-title">Rattrapages</h1>
 
-    <form method="GET" class="controls" accept-charset="UTF-8" action="<?= htmlspecialchars(($_SERVER['SCRIPT_NAME'] ?? '/index.php')) ?>" style="display:flex; gap:1rem; flex-wrap:wrap;">
+    <form method="GET" class="controls" accept-charset="UTF-8" action="/rattrapages" style="display:flex; gap:1rem; flex-wrap:wrap;">
         <div class="filter-control">
             <label for="start">Début :</label>
             <input type="date" id="start" name="start" value="<?= htmlspecialchars($start ?? '') ?>">
@@ -33,14 +33,13 @@ $extra_css = ['/View/css/histo.css'];
         </div>
 
         <input type="hidden" name="page" value="1">
-        <input type="hidden" name="route" value="rep/EvalStats">
 
         <div class="filter-control" style="align-self:flex-end;">
             <button type="submit" class="btn">Filtrer</button>
         </div>
 
         <div class="filter-control" style="align-self:flex-end;">
-            <a href="<?= htmlspecialchars(route_url('rep/EvalStats')) ?>" class="btn" style="margin-left:0.5rem;">Réinitialiser</a>
+            <a href="/rattrapages" class="btn" style="margin-left:0.5rem;">Réinitialiser</a>
         </div>
     </form>
 
@@ -56,7 +55,7 @@ $extra_css = ['/View/css/histo.css'];
                         <td><?= htmlspecialchars($data['matiere']) ?></td>
                         <td><?= (int)$data['count'] ?></td>
                         <td>
-                            <a href="<?= htmlspecialchars(($_SERVER['SCRIPT_NAME'] ?? '/index.php') . '?route=rep/EvalStats&start=' . urlencode($start ?? '') . '&end=' . urlencode($end ?? '') . '&matiere=' . urlencode((string)$id_m)) ?>" class="btn">Voir cours</a>
+                            <a href="<?= htmlspecialchars('/rattrapages?start=' . urlencode($start ?? '') . '&end=' . urlencode($end ?? '') . '&matiere=' . urlencode((string)$id_m)) ?>" class="btn">Voir cours</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>
@@ -82,7 +81,7 @@ $extra_css = ['/View/css/histo.css'];
                         <td><?= htmlspecialchars($c['date_debut']) ?></td>
                         <td><?= htmlspecialchars($c['date_fin']) ?></td>
                         <td>
-                            <a href="<?= htmlspecialchars(($_SERVER['SCRIPT_NAME'] ?? '/index.php') . '?route=rep/EvalStudents&id_cours=' . (int)$c['id_cours']) ?>" class="btn btn-primary">Liste absents</a>
+                            <a href="<?= htmlspecialchars('/rattrapages?id_cours=' . (int)$c['id_cours']) ?>" class="btn btn-primary">Liste absents</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

@@ -19,7 +19,7 @@ if (isset($_GET['send_recap']) && (string)$_GET['send_recap'] === '1') {
     if (!hash_equals($_SESSION['csrf_token'] ?? '', $_GET['csrf_token'] ?? '')) {
         http_response_code(403);
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Requête invalide.'];
-        header('Location: ' . ($_SERVER['SCRIPT_NAME'] ?? '/index.php') . '?route=rep/depot');
+        header('Location: /depot');
         exit;
     }
     $mailRecap = new Mail($pdo);

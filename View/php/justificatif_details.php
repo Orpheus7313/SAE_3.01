@@ -229,7 +229,7 @@ $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
                         $hasFile = ($fileName !== '' || $filePath !== '');
                     ?>
                     <?php if ($hasFile && !empty($currentJid)): ?>
-                        <a class="btn-download" href="<?= htmlspecialchars($base . '?route=rep/download_justificatif.php&jid=' . urlencode((string)$currentJid)) ?>">
+                        <a class="btn-download" href="<?= htmlspecialchars('/telecharger-justificatif?jid=' . urlencode((string)$currentJid)) ?>">
                             Télécharger
                         </a>
                     <?php else: ?>
@@ -274,8 +274,7 @@ $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
                 <!-- Hidden text areas for actions (unique per justificatif) -->
                 <div id="zoneInfos_<?= $uniq ?>" style="display:none; margin-top:10px;">
 
-                    <?php $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php'; ?>
-                    <form method="POST" action="<?= htmlspecialchars($base . '?route=rep/demander_infos.php') ?>">
+                    <form method="POST" action="/demander-infos">
                          <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                          <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
                          <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
@@ -287,7 +286,7 @@ $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
                 </div>
 
                 <div id="zoneValidate_<?= $uniq ?>" style="display:none; margin-top:10px;">
-                    <form method="POST" action="<?= htmlspecialchars($base . '?route=rep/valider_absence.php') ?>">
+                    <form method="POST" action="/valider-absence">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
                         <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
@@ -299,7 +298,7 @@ $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
                 </div>
 
                 <div id="zoneRefuse_<?= $uniq ?>" style="display:none; margin-top:10px;">
-                    <form method="POST" action="<?= htmlspecialchars($base . '?route=rep/refuser_absence.php') ?>">
+                    <form method="POST" action="/refuser-absence">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
                         <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
@@ -364,12 +363,7 @@ if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['flash_message'])
             t -= 1;
             if (t <= 0) {
                 clearInterval(interval);
-                // clear server-side flash before redirecting
-                fetch('<?= htmlspecialchars($base . '?route=rep/clear_flash.php') ?>', {method: 'POST', credentials: 'same-origin'})
-                    .catch(() => {})
-                    .finally(() => {
-                        window.location.href = '<?= htmlspecialchars($target, ENT_QUOTES, 'UTF-8') ?>';
-                    });
+                window.location.href = '<?= htmlspecialchars($target, ENT_QUOTES, 'UTF-8') ?>';
             } else {
                 countdownEl.textContent = t;
                 pluralEl.textContent = (t > 1) ? 's' : '';

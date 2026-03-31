@@ -22,8 +22,7 @@ if (!function_exists('asset')) {
  */
 if (!function_exists('buildPageUrl')) {
     function buildPageUrl(int $page, $filterDate = null, $filterStatut = '', $filterStudent = ''): string {
-        $base = htmlspecialchars($_SERVER['SCRIPT_NAME']);
-        $params = ['route' => 'rep/HistoRP'];
+        $params = [];
 
         if (!empty($filterDate)) $params['filter_date'] = $filterDate;
         if ($filterStatut !== '') $params['filter_statut'] = $filterStatut;
@@ -31,7 +30,7 @@ if (!function_exists('buildPageUrl')) {
 
         $params['page'] = $page;
 
-        return $base . '?' . http_build_query($params);
+        return '/historique-decisions?' . http_build_query($params);
     }
 }
 
@@ -73,7 +72,7 @@ $absences = $absences ?? [];
 
     <!-- Filtres -->
     <div class="controls">
-        <form method="GET" class="filters-form" style="display:flex; gap:1rem; flex-wrap:wrap;" accept-charset="UTF-8" action="<?= htmlspecialchars(route_url('rep/HistoRP')) ?>">
+        <form method="GET" class="filters-form" style="display:flex; gap:1rem; flex-wrap:wrap;" accept-charset="UTF-8" action="/historique-decisions">
             <div class="filter-control">
                 <label for="date-filter">Date :</label>
                 <input type="date" id="date-filter" name="filter_date" value="<?= htmlspecialchars($filterDate ?? '') ?>">
@@ -90,7 +89,6 @@ $absences = $absences ?? [];
             </div>
 
             <input type="hidden" name="page" value="1">
-            <input type="hidden" name="route" value="rep/HistoRP">
 
             <div class="filter-control">
                 <label for="student-filter">Étudiant :</label>
@@ -110,7 +108,7 @@ $absences = $absences ?? [];
             </div>
 
             <div class="filter-control" style="align-self:end;">
-                <a href="<?= htmlspecialchars(route_url('rep/HistoRP')) ?>" class="btn"
+                <a href="/historique-decisions" class="btn"
                    style="margin-left:0.5rem;">
                     Réinitialiser
                 </a>
@@ -165,8 +163,7 @@ $absences = $absences ?? [];
                         <td><?= htmlspecialchars($motif) ?></td>
                         <td>
                             <?php
-                            $detailUrl = htmlspecialchars($_SERVER['SCRIPT_NAME']) . '?' .
-                                    http_build_query(['route' => 'rep/Details', 'justif_id' => $jid]);
+                            $detailUrl = '/details-justificatif?' . http_build_query(['justif_id' => $jid]);
                             ?>
                             <a class="btn" href="<?= $detailUrl ?>">Voir justificatif</a>
                         </td>
