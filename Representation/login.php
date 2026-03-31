@@ -19,8 +19,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$scriptName = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
-$loginUrl   = $scriptName . '?route=connexion';
+$loginUrl = '/connexion';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . $loginUrl);
@@ -149,7 +148,7 @@ try {
     unset($_SESSION['redirect_after_login']);
 
     if (empty($redirect)) {
-        $redirect = $scriptName . '?route=accueil';
+        $redirect = '/accueil';
     }
 
     header('Location: ' . $redirect);

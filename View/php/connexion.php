@@ -14,7 +14,7 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 if (!empty($_SESSION['user_id'])) {
-    header('Location: ' . ($_SERVER['SCRIPT_NAME'] ?? '/index.php') . '?route=accueil');
+    header('Location: /accueil');
     exit;
 }
 
@@ -55,7 +55,7 @@ define('HCAPTCHA_SITE_KEY', '658a9206-87a4-40fe-84bc-d7f45de840ee');
                 </div>
             <?php endif; ?>
 
-            <form class="login-form" action="/rep/login" method="post">
+            <form class="login-form" action="/login" method="post">
                 <input type="hidden"
                        name="csrf_token"
                        value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">

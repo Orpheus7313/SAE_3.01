@@ -1,7 +1,5 @@
 <?php
 declare(strict_types=1);
-
-require_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
 require_once __DIR__ . '/../../Representation/logger.php';
 require_once __DIR__ . '/../../Model/Bdd.php';
 
@@ -36,7 +34,7 @@ logAction($pdo, 'Depot de justificatifs', 'Affichage du formulaire de dépôt');
 
     <?php
     $base      = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
-    $actionUrl = $base . '?route=rep/upload_justificatif';
+    $actionUrl = '/upload_justificatif';
     ?>
 
     <form id="absence-form"

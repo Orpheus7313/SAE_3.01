@@ -1,5 +1,4 @@
 <?php
-require_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
 ?>
 
 <?php require_once __DIR__ . '/components/header.php'; ?>

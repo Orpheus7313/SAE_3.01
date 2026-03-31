@@ -1,218 +1,252 @@
 <?php
 declare(strict_types=1);
 
-// On se place dans le répertoire racine du projet (un niveau au-dessus de /public)
 chdir(dirname(__DIR__));
+require __DIR__ . '/../vendor/autoload.php';
 
-// Autoload Composer si présent
-$autoload = __DIR__ . '/../vendor/autoload.php';
-if (file_exists($autoload)) {
-    require $autoload;
+// ─────────────────────────────────────────────
+// Session sécurisée
+// ─────────────────────────────────────────────
+if (session_status() === PHP_SESSION_NONE) {
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'secure'   => true,
+        'httponly' => true,
+        'samesite' => 'Strict',
+    ]);
+    ini_set('session.use_only_cookies', '1');
+    session_start();
 }
 
-// Debug en développement (APP_DEBUG=1)
-$appDebug = (getenv('APP_DEBUG') ?: ($_SERVER['APP_DEBUG'] ?? '0')) === '1';
-if ($appDebug) {
-    ini_set('display_errors', '1');
-    ini_set('display_startup_errors', '1');
-    error_reporting(E_ALL);
-}
-
-// Handler global d'exceptions
-set_exception_handler(function (Throwable $e) use ($appDebug) {
-    error_log('Unhandled exception: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
-    http_response_code(500);
-
-    if ($appDebug) {
-        echo '<h1>Erreur interne (debug)</h1>';
-        echo '<pre>' . htmlspecialchars(
-                $e->getMessage() . "\n" . $e->getFile() . ':' . $e->getLine() . "\n" . $e->getTraceAsString(),
-                ENT_QUOTES | ENT_SUBSTITUTE,
-                'UTF-8'
-            ) . '</pre>';
-    } else {
-        echo 'Erreur interne';
-    }
-    exit;
-});
-
-function respond(int $code, string $message = ''): void
+// ─────────────────────────────────────────────
+// Helpers
+// ─────────────────────────────────────────────
+function respond(int $code, string $message = ''): never
 {
     http_response_code($code);
-    echo $message !== '' ? $message : (string)$code;
+    echo $message !== '' ? $message : (string) $code;
     exit;
 }
 
-function is_valid_filename(string $name): bool
-{
-    return (bool)preg_match('/^[A-Za-z0-9_.-]+$/', $name);
-}
+// ─────────────────────────────────────────────
+// Rôles
+// ─────────────────────────────────────────────
+const ROLE_ETUDIANT               = 'ETUDIANT';
+const ROLE_ENSEIGNANT             = 'ENSEIGNANT';
+const ROLE_ENSEIGNANT_RESPONSABLE = 'ENSEIGNANT_RESPONSABLE';
+const ROLE_SECRETAIRE             = 'SECRETAIRE';
+const ROLE_ALL                    = [
+    ROLE_ETUDIANT,
+    ROLE_ENSEIGNANT,
+    ROLE_ENSEIGNANT_RESPONSABLE,
+    ROLE_SECRETAIRE,
+];
 
-function try_require_rep(string $file): bool
-{
-    $base = __DIR__ . '/../Representation/' . $file;
-    if (is_file($base)) {
-        require $base;
-        return true;
-    }
-    if (is_file($base . '.php')) {
-        require $base . '.php';
-        return true;
-    }
-    return false;
-}
+// ─────────────────────────────────────────────
+// Table de routage
+// ─────────────────────────────────────────────
+$routes = [
+    // ── Publiques ────────────────────────────
+    '/connexion' => [
+        'file'    => 'View/php/connexion.php',
+        'methods' => ['GET'],
+        'roles'   => null,
+    ],
+    '/login' => [
+        'file'    => 'Representation/login.php',
+        'methods' => ['POST'],
+        'roles'   => null,
+    ],
 
-function try_require_view(string $file): bool
-{
-    $base = __DIR__ . '/../View/' . $file;
-    if (is_file($base)) {
-        require $base;
-        return true;
-    }
-    if (is_file($base . '.php')) {
-        require $base . '.php';
-        return true;
-    }
-    return false;
-}
+    // ── Tous rôles connectés ─────────────────
+    '/accueil' => [
+        'file'    => 'View/php/accueil.php',
+        'methods' => ['GET'],
+        'roles'   => ROLE_ALL,
+    ],
+    '/accueil_en' => [
+        'file'    => 'View/php/accueil_en.php',
+        'methods' => ['GET'],
+        'roles'   => ROLE_ALL,
+    ],
+    '/logout' => [
+        'file'    => 'Representation/logOut.php',
+        'methods' => ['POST'],
+        'roles'   => ROLE_ALL,
+    ],
 
-// -------------------------
-// ASSET ROUTING (?asset=...)
-// -------------------------
+    // ── Étudiant ─────────────────────────────
+    '/depot' => [
+        'file'    => 'View/php/depot.php',
+        'methods' => ['GET'],
+        'roles'   => [ROLE_ETUDIANT],
+    ],
+    '/upload-justificatif' => [
+        'file'    => 'Representation/upload_justificatif.php',
+        'methods' => ['POST'],
+        'roles'   => [ROLE_ETUDIANT],
+    ],
+    '/historique' => [
+        'file'    => 'Representation/HistoAbsence.php',
+        'methods' => ['GET'],
+        'roles'   => [ROLE_ETUDIANT],
+    ],
+
+    // ── Enseignant ───────────────────────────
+    '/historique-decisions' => [
+        'file'    => 'Representation/HistoRP.php',
+        'methods' => ['GET'],
+        'roles'   => [ROLE_ENSEIGNANT, ROLE_ENSEIGNANT_RESPONSABLE],
+    ],
+
+    // ── Enseignant responsable ───────────────
+    '/traiter-justificatifs' => [
+        'file'    => 'Representation/TraiterJustif.php',
+        'methods' => ['GET', 'POST'],
+        'roles'   => [ROLE_ENSEIGNANT_RESPONSABLE],
+    ],
+    '/rattrapages' => [
+        'file'    => 'Representation/EvalStats.php',
+        'methods' => ['GET'],
+        'roles'   => [ROLE_ENSEIGNANT_RESPONSABLE],
+    ],
+    '/details-justificatif' => [
+        'file'    => 'Representation/Details.php',
+        'methods' => ['GET'],
+        'roles'   => [ROLE_ENSEIGNANT_RESPONSABLE],
+    ],
+    '/valider-absence' => [
+        'file'    => 'Representation/valider_absence.php',
+        'methods' => ['POST'],
+        'roles'   => [ROLE_ENSEIGNANT_RESPONSABLE],
+    ],
+    '/refuser-absence' => [
+        'file'    => 'Representation/refuser_absence.php',
+        'methods' => ['POST'],
+        'roles'   => [ROLE_ENSEIGNANT_RESPONSABLE],
+    ],
+    '/demander-infos' => [
+        'file'    => 'Representation/demander_infos.php',
+        'methods' => ['POST'],
+        'roles'   => [ROLE_ENSEIGNANT_RESPONSABLE],
+    ],
+    '/telecharger-justificatif' => [
+        'file'    => 'Representation/download_justificatif.php',
+        'methods' => ['GET'],
+        'roles'   => [ROLE_ENSEIGNANT_RESPONSABLE, ROLE_SECRETAIRE],
+    ],
+
+    // ── Secrétaire ───────────────────────────
+    '/depot-absences' => [
+        'file'    => 'View/php/depotSec.php',
+        'methods' => ['GET'],
+        'roles'   => [ROLE_SECRETAIRE],
+    ],
+    '/upload-absences' => [
+        'file'    => 'Representation/upload_vt.php',
+        'methods' => ['POST'],
+        'roles'   => [ROLE_SECRETAIRE],
+    ],
+];
+
+// ─────────────────────────────────────────────
+// Assets statiques (?asset=...)
+// ─────────────────────────────────────────────
 if (!empty($_GET['asset'])) {
-    $assetRaw = (string)$_GET['asset'];
+    $assetRaw  = (string) $_GET['asset'];
+    $assetPath = ltrim(str_replace('\\', '/', $assetRaw), '/');
 
-    // Normalisation + protection traversal
-    $assetPath = str_replace('\\', '/', $assetRaw);
-    $assetPath = ltrim($assetPath, '/');
     if (str_contains($assetPath, '..')) {
         respond(400, '400 Bad Request');
     }
 
     $projectRoot = realpath(__DIR__ . '/..');
-    if ($projectRoot === false) {
-        respond(500, 'Erreur interne');
-    }
+    $candidate   = realpath($projectRoot . DIRECTORY_SEPARATOR . $assetPath);
 
-    $candidate = realpath($projectRoot . DIRECTORY_SEPARATOR . $assetPath);
-    if ($candidate === false || !str_starts_with($candidate, $projectRoot) || !is_file($candidate)) {
+    if ($candidate === false
+        || !str_starts_with($candidate, $projectRoot)
+        || !is_file($candidate)
+    ) {
         respond(404, '404 Not Found');
     }
 
-    $ext = strtolower(pathinfo($candidate, PATHINFO_EXTENSION));
     $mimeMap = [
-        'css' => 'text/css; charset=UTF-8',
-        'js' => 'application/javascript; charset=UTF-8',
-        'png' => 'image/png',
-        'jpg' => 'image/jpeg',
-        'jpeg' => 'image/jpeg',
-        'gif' => 'image/gif',
-        'svg' => 'image/svg+xml',
-        'woff' => 'font/woff',
+        'css'   => 'text/css; charset=UTF-8',
+        'js'    => 'application/javascript; charset=UTF-8',
+        'png'   => 'image/png',
+        'jpg'   => 'image/jpeg',
+        'jpeg'  => 'image/jpeg',
+        'gif'   => 'image/gif',
+        'svg'   => 'image/svg+xml',
+        'woff'  => 'font/woff',
         'woff2' => 'font/woff2',
-        'ttf' => 'font/ttf',
-        'eot' => 'application/vnd.ms-fontobject',
-        'pdf' => 'application/pdf',
-        'txt' => 'text/plain; charset=UTF-8',
+        'ttf'   => 'font/ttf',
+        'pdf'   => 'application/pdf',
     ];
 
+    $ext = strtolower(pathinfo($candidate, PATHINFO_EXTENSION));
     header('Content-Type: ' . ($mimeMap[$ext] ?? 'application/octet-stream'));
-    header('Content-Length: ' . (string)filesize($candidate));
+    header('Content-Length: ' . (string) filesize($candidate));
     header('Cache-Control: public, max-age=3600');
     readfile($candidate);
     exit;
 }
 
-// ------------------------------------
-// ROUTAGE PAR PARAMETRE : ?route=...
-// ------------------------------------
-if (!empty($_GET['route'])) {
-    $routeRaw = ltrim((string)$_GET['route'], "/\\");
-    $parts = explode('/', $routeRaw);
+// ─────────────────────────────────────────────
+// Routing par path
+// ─────────────────────────────────────────────
+$path = '/' . ltrim(
+        parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/',
+        '/'
+    );
 
-    $prefix = $parts[0] ?? '';
-    $fileRaw = $parts[1] ?? ($parts[0] ?? '');
-
-    // Normalize filename: strip a trailing .php if present
-    $file = preg_replace('/\.php$/i', '', $fileRaw);
-
-    // Backward compatibility alias (Linux is case-sensitive)
-    if ($prefix === 'rep' && $file === 'historiqueRP') {
-        $file = 'HistoRP';
-    }
-
-    if ($file === '' || !is_valid_filename($file)) {
-        respond(400, '400 Bad Request');
-    }
-
-    // Routes vers Representation
-    if ($prefix === 'rep') {
-        if (try_require_rep($file)) {
-            exit;
-        }
-    }
-
-    // Routes vers View
-    if ($prefix === 'view' || $prefix === 'page') {
-        if (try_require_view($file)) {
-            exit;
-        }
-    }
-
-    // Route simple: ?route=connexion => View/connexion.php
-    $simpleView = __DIR__ . '/../View/' . $file . '.php';
-    if (is_file($simpleView)) {
-        require $simpleView;
-        exit;
-    }
-
-    // Fallback: some views live under View/php/ (clean URL handlers use that)
-    $simpleViewPhp = __DIR__ . '/../View/php/' . $file . '.php';
-    if (is_file($simpleViewPhp)) {
-        require $simpleViewPhp;
-        exit;
-    }
-
-    respond(404, '404 Not Found');
-}
-
-// ------------------------------------
-// ROUTAGE PAR URL PROPRE
-// ------------------------------------
-$path = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
-
-// Accueil
-if ($path === '/' || $path === '') {
-    require __DIR__ . '/../View/php/connexion.php';
+// Racine → redirection
+if ($path === '/') {
+    $redirect = empty($_SESSION['user_id']) ? '/connexion' : '/accueil';
+    header('Location: ' . $redirect);
     exit;
 }
 
-// Pages simples
-$directPages = ['accueil', 'accueil_en', 'depotSec'];
-foreach ($directPages as $page) {
-    if ($path === '/' . $page) {
-        $file = __DIR__ . '/../View/php/' . $page . '.php';
-        if (is_file($file)) {
-            require $file;
-            exit;
-        }
-    }
+// Route inconnue
+if (!isset($routes[$path])) {
+    respond(404, '404 Not Found');
 }
 
-// /rep/...
-if (str_starts_with($path, '/rep/')) {
-    $file = basename($path);
-    $file = preg_replace('/\.php$/', '', $file);
+$route  = $routes[$path];
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
-    if (!is_valid_filename($file)) {
-        respond(400, '400 Bad Request');
-    }
+// Méthode non autorisée
+if (!in_array($method, $route['methods'], true)) {
+    http_response_code(405);
+    header('Allow: ' . implode(', ', $route['methods']));
+    respond(405, '405 Method Not Allowed');
+}
 
-    $target = __DIR__ . '/../Representation/' . $file . '.php';
-    if (is_file($target)) {
-        require $target;
+// ─────────────────────────────────────────────
+// Vérification des droits
+// ─────────────────────────────────────────────
+if ($route['roles'] !== null) {
+    if (empty($_SESSION['user_id'])) {
+        $_SESSION['flash']                = ['type' => 'error', 'text' => 'Veuillez vous connecter.'];
+        $_SESSION['redirect_after_login'] = $_SERVER['REQUEST_URI'] ?? '';
+        header('Location: /connexion');
         exit;
     }
+
+    if (!in_array($_SESSION['role'] ?? '', $route['roles'], true)) {
+        respond(403, '403 Forbidden');
+    }
 }
 
-respond(404, '404 Not Found');
+// ─────────────────────────────────────────────
+// Inclusion du fichier
+// ─────────────────────────────────────────────
+$file = __DIR__ . '/../' . $route['file'];
+
+if (!is_file($file)) {
+    error_log("Route '{$path}' pointe vers un fichier introuvable : {$file}");
+    respond(500, '500 Internal Server Error');
+}
+
+require $file;
