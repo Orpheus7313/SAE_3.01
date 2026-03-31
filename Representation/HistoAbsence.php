@@ -1,6 +1,5 @@
 <?php
 // start the session and include necessary files
-session_start();
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
