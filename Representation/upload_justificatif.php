@@ -515,7 +515,7 @@ try {
             $items = array_map(function($label){ return '<li>' . htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</li>'; }, $flatten);
             $notifHtml = 'Le justificatif a été enregistré avec succès.' . '<br><strong>Attention : des évaluations ont lieu pendant vos absences :</strong><br><ul>' . implode('', $items) . '</ul>';
             // use the HTML-mode notify which will not escape the already-escaped fragments
-            notifyAndRedirect($notifHtml, 'success', '/depot', 8000, true);
+            notifyAndRedirect($notifHtml, 'success', '/depot', 8000, false);
             exit;
         } else {
             // fallback small message if format unexpected
