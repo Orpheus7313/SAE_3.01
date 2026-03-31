@@ -1,7 +1,6 @@
 <?php
 global $bdd;
 global $pdo;
-session_start();
 
 // Correction des chemins d'inclusion (chemins relatifs depuis Representation)
 require_once __DIR__ . '/../Model/Bdd.php';

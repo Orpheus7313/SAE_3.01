@@ -1,4 +1,3 @@
-<?php if (session_status() !== PHP_SESSION_ACTIVE) { session_start(); } ?>
 <?php require_once __DIR__ . '/../../Representation/utils/status_utils.php'; ?>
 <?php
 $idAbsence = $idAbsence ?? null;

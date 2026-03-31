@@ -1,6 +1,5 @@
 <?php
 // Start the session and include necessary files
-session_start();
 global $pdo;
 
 require_once __DIR__ . '/../Model/AbsencesData.php';
