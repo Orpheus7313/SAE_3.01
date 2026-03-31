@@ -45,7 +45,7 @@ function saveOldInput()
 }
 
 // helper: show notification and redirect
-function notifyAndRedirect($message, $type = 'error', $redirectUrl = '/depot', $delayMs = 8000, $isHtml = false)
+function notifyAndRedirect($message, $type = 'error', $redirectUrl = 'rep/depot', $delayMs = 5000, $isHtml = false)
 {
     //for errors, save old input
     if ($type !== 'success') {
@@ -279,7 +279,7 @@ try {
 
     // if no absences found between those dates (or all already have justificatifs)
     if (empty($idsBetween)) {
-        notifyAndRedirect('Aucune absence éligible trouvée entre ces dates (absences déjà justifiées ou inexistantes).', 'error', '/depot', 5000, true);
+        notifyAndRedirect('Aucune absence éligible trouvée entre ces dates (absences déjà justifiées ou inexistantes).', 'error', '/rep/depot', 5000, false);
     }
 
     // start operation only if none started
@@ -515,7 +515,7 @@ try {
             $items = array_map(function($label){ return '<li>' . htmlspecialchars($label, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</li>'; }, $flatten);
             $notifHtml = 'Le justificatif a été enregistré avec succès.' . '<br><strong>Attention : des évaluations ont lieu pendant vos absences :</strong><br><ul>' . implode('', $items) . '</ul>';
             // use the HTML-mode notify which will not escape the already-escaped fragments
-            notifyAndRedirect($notifHtml, 'success', '/depot', 5000, true);
+            notifyAndRedirect($notifHtml, 'success', '/rep/depot', 5000, false);
             exit;
         } else {
             // fallback small message if format unexpected
@@ -524,7 +524,7 @@ try {
     }
 
     // if we reach here, send a regular escaped notification (no evaluations list was available)
-    notifyAndRedirect($notifMsg, 'success', '/depot', 5000, true);
+    notifyAndRedirect($notifMsg, 'success', '/rep/depot', 5000, false);
     exit;
     } catch (Exception $e) {
     //rollback DB only if we started the transaction
