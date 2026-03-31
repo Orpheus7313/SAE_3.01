@@ -91,7 +91,7 @@ $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
         </div>
     </div>
 
-    <h1>Détails des justificatifs pour l'absence #<?= htmlspecialchars($idAbsence) ?></h1>
+    <h1>Détails des justificatifs pour l'absence </h1>
 
     <?php if (isset($_GET['status'])): ?>
         <!-- The JavaScript popup will handle the display; the message can be kept inline for non-JS compatibility if desired -->

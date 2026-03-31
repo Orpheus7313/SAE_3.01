@@ -2,24 +2,16 @@
 <?php
 // View/php/eval_stats.php
 // $countsByMatiere, $rattr, $start, $end, $evalCours, $selectMatiere disponibles
-
-// Charger des CSS additionnelles nécessaires pour le rendu (filtre / tableau)
-$extra_css = ['/View/css/histo.css'];
 ?>
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rattrapages</title>
-    <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/global.css')) ?>">
-    <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/histo.css')) ?>">
-</head>
-<body>
 <?php include_once(__DIR__ . '/components/header.php') ?>
+<link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/histo.css')) ?>">
 
 <main class="main-content">
     <h1 class="page-title">Rattrapages</h1>
+
+    <?php if (!empty($statsError)): ?>
+        <p style="color:#b00020; font-weight:600; margin-bottom:1rem;"><?= htmlspecialchars($statsError) ?></p>
+    <?php endif; ?>
 
     <form method="GET" class="controls" accept-charset="UTF-8" action="/rattrapages" style="display:flex; gap:1rem; flex-wrap:wrap;">
         <div class="filter-control">
@@ -93,3 +85,7 @@ $extra_css = ['/View/css/histo.css'];
 
 
 <?php include_once(__DIR__ . '/components/footer.php') ?>
+
+</body>
+</html>
+

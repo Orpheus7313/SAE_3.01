@@ -28,24 +28,24 @@ $prenom = $_SESSION['prenom'] ?? null;
             <nav class="nav-tabs">
                 <ul>
                     <?php if ($role === 'ENSEIGNANT_RESPONSABLE'): ?>
-                        <li><a href="/accueil" class="nav-tab">Home</a></li>
-                        <li><a href="/rep/TraiterJustif.php" class="nav-tab">Justification treatments</a></li>
-                        <li><a href="/rep/HistoRP.php" class="nav-tab">History of decisions</a></li>
-                        <li><a href="/rep/EvalStats.php" class="nav-tab">Evaluation statistics</a></li>
+                        <li><a href="/accueil_en" class="nav-tab">Home</a></li>
+                        <li><a href="/traiter-justificatifs" class="nav-tab">Justification treatments</a></li>
+                        <li><a href="/historique-decisions" class="nav-tab">History of decisions</a></li>
+                        <li><a href="/rattrapages" class="nav-tab">Evaluation statistics</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'ETUDIANT'): ?>
-                        <li><a href="/accueil" class="nav-tab">Home</a></li>
-                        <li><a href="/rep/depot.php" class="nav-tab">Supporting documentation</a></li>
+                        <li><a href="/accueil_en" class="nav-tab">Home</a></li>
+                        <li><a href="/depot" class="nav-tab">Supporting documentation</a></li>
                         <!-- lien relatif vers Representation (depuis View/php) -->
-                        <li><a href="/rep/HistoAbsence.php" class="nav-tab">Absence history</a></li>
+                        <li><a href="/historique" class="nav-tab">Absence history</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'ENSEIGNANT'): ?>
-                        <li><a href="/accueil" class="nav-tab">Home</a></li>
-                        <li><a href="/rep/HistoRP.php" class="nav-tab">Absence history</a></li>
+                        <li><a href="/accueil_en" class="nav-tab">Home</a></li>
+                        <li><a href="/historique-decisions" class="nav-tab">Absence history</a></li>
                     <?php endif; ?>
                     <?php if ($role === 'SECRETAIRE'): ?>
-                        <li><a href="/accueil" class="nav-tab">Home</a></li>
-                        <li><a href="/depotSec" class="nav-tab">Submitting absences</a></li>
+                        <li><a href="/accueil_en" class="nav-tab">Home</a></li>
+                        <li><a href="/depot-absences" class="nav-tab">Submitting absences</a></li>
                     <?php endif; ?>
                 </ul>
             </nav>
@@ -58,7 +58,8 @@ $prenom = $_SESSION['prenom'] ?? null;
 
 
             <!-- action de déconnexion relative depuis View/php -->
-            <form action="/rep/logOut.php" method="POST" style="display:inline;">
+            <form action="/logout" method="POST" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
 
                 <button type="submit" class="btn-secondary_log" value="logout" name="btn">Logout</button>
             </form>
@@ -131,19 +132,11 @@ $prenom = $_SESSION['prenom'] ?? null;
         const langueSwitch = document.getElementById('langueSwitch');
         if (!langueSwitch) return;
 
-        const currentURL = window.location.pathname;
-
-        if(currentURL.includes('accueil_en.php')){
-            langueSwitch.checked = true;
-        }
+        langueSwitch.checked = window.location.pathname.includes('/accueil_en');
 
         langueSwitch.addEventListener('change', () => {
-            if(langueSwitch.checked){
-                window.location.href = '/accueil';
-            } else {
-                window.location.href = '/accueil_en';
-            }
-        })
+            window.location.href = langueSwitch.checked ? '/accueil_en' : '/accueil';
+        });
     });
 </script>
 
