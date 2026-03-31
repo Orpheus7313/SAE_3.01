@@ -25,7 +25,7 @@ if (!function_exists('asset')) {
 
 <header class="header">
     <div class="header-wrapper">
-        <a href="<?= htmlspecialchars(route_url('/accueil')) ?>" class="logo-section">
+        <a href="<?= htmlspecialchars('/accueil') ?>" class="logo-section">
             <img src="<?= htmlspecialchars(asset('images/UPHF_logo.png')) ?>" alt="logo UPHF">
         </a>
 
@@ -44,12 +44,12 @@ if (!function_exists('asset')) {
                         <li><a href="<?= htmlspecialchars('/historique') ?>" class="nav-tab">Historique d'absences</a></li>
                     <?php endif; ?>
                     <?php if ($role === ROLE_ENSEIGNANT): ?>
-                        <li><a href="<?= htmlspecialchars(route_url('accueil')) ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars(route_url('HistoRP')) ?>" class="nav-tab">Historique d'absence</a></li>
+                        <li><a href="<?= htmlspecialchars('accueil') ?>" class="nav-tab">Accueil</a></li>
+                        <li><a href="<?= htmlspecialchars('HistoRP') ?>" class="nav-tab">Historique d'absence</a></li>
                     <?php endif; ?>
                     <?php if ($role === ROLE_SECRETAIRE): ?>
-                        <li><a href="<?= htmlspecialchars(route_url('accueil')) ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars(route_url('depotSec')) ?>" class="nav-tab">Dépôt des absences</a></li>
+                        <li><a href="<?= htmlspecialchars('accueil') ?>" class="nav-tab">Accueil</a></li>
+                        <li><a href="<?= htmlspecialchars('depotSec') ?>" class="nav-tab">Dépôt des absences</a></li>
                     <?php endif; ?>
                 </ul>
             </nav>
@@ -59,7 +59,7 @@ if (!function_exists('asset')) {
             <?php if ($prenom): ?>
                 <span><?= htmlspecialchars($prenom) ?></span>
             <?php endif; ?>
-            <form action="<?= htmlspecialchars(route_url('logOut')) ?>" method="POST" style="display:inline;">
+            <form action="<?= htmlspecialchars('/logOut') ?>" method="POST" style="display:inline;">
                 <input type="hidden"
                        name="csrf_token"
                        value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
