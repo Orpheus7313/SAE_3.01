@@ -1,5 +1,4 @@
 <?php
-session_start();
 require_once __DIR__ . '/utils/verify_connexion.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/EvaluationData.php';
