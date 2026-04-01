@@ -1,7 +1,5 @@
-<?php
-?>
-
 <?php require_once __DIR__ . '/components/header.php'; ?>
+
 <script src="/View/js/activePage.js" defer></script>
 
 <main class="main-content">
