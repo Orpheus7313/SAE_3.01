@@ -45,7 +45,7 @@ function saveOldInput()
 }
 
 // helper: show notification and redirect
-function notifyAndRedirect($message, $type = 'notif-error', $redirectUrl = 'rep/depot', $delayMs = 5000, $isHtml = false)
+function notifyAndRedirect($message, $type = 'error', $redirectUrl = 'rep/depot', $delayMs = 5000, $isHtml = false)
 {
     //for errors, save old input
     if ($type !== 'success') {
@@ -279,7 +279,7 @@ try {
 
     // if no absences found between those dates (or all already have justificatifs)
     if (empty($idsBetween)) {
-        notifyAndRedirect('Aucune absence éligible trouvée entre ces dates (absences déjà justifiées ou inexistantes).', 'notif-error', '/depot', 5, false);
+        notifyAndRedirect('Aucune absence éligible trouvée entre ces dates (absences déjà justifiées ou inexistantes).', 'notif-error', '/depot', 5, true);
     }
 
     // start operation only if none started
