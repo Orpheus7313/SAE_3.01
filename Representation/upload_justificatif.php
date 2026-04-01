@@ -72,7 +72,7 @@ function notifyAndRedirect($message, $type = 'error', $redirectUrl = '/depot', $
         echo '<div class="notif ' . $class . '">' . nl2br($safeMsg) . '</div>';
     }
 
-    echo '<script>setTimeout(function(){window.location.href=' . json_encode($redirectUrl) . ';},' . (int)$delayMs . ')</script>';    echo '</body></html>';
+    echo '<script>setTimeout(function(){window.location.href="' . addslashes($redirectUrl) . '";},' . (int)$delayMs . ')</script>';    echo '</body></html>';
     exit;
 }
 
