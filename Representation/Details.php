@@ -5,7 +5,8 @@
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
-require_once __DIR__ . '/utils/token_utils.php';
+// require_once __DIR__ . '/utils/token_utils.php';
+require_once __DIR__ . '/utils/token.php';
 
 include_once __DIR__ . '/utils/verify_connexion.php';
 
@@ -44,8 +45,21 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
         }
     }
 
+//    if (isset($_GET['token'])) {
+//        $resolved = validate_justif_token((string)$_GET['token']);
+//        if ($resolved !== false) {
+//            $_SESSION['current_justif_id'] = (int)$resolved;
+//            $shouldRedirect = true;
+//        }
+//    }
+
     if (isset($_GET['token'])) {
-        $resolved = validate_justif_token((string)$_GET['token']);
+        $resolved = validate_justif_token(
+            (string)$_GET['token'],
+            'details',
+            ['ETUDIANT', 'ENSEIGNANT', 'ENSEIGNANT_RESPONSABLE', 'SECRETAIRE']
+        );
+
         if ($resolved !== false) {
             $_SESSION['current_justif_id'] = (int)$resolved;
             $shouldRedirect = true;
@@ -87,16 +101,34 @@ if ($rawJustifId === null && isset($_SESSION['current_justif_id']) && (int)$_SES
 }
 
 // Support for justif_id to show a specific justificatif directly
+//if (isset($_GET['token'])) {
+//    $token = $_GET['token'];
+//    $resolved = validate_justif_token($token);
+//    if ($resolved !== false) {
+//        $rawJustifId = $resolved;
+//    } else {
+//        // invalid token: optional fallback to numeric justif_id
+//        if (isset($_GET['justif_id'])) $rawJustifId = $_GET['justif_id'];
+//    }
+//}
 if (isset($_GET['token'])) {
-    $token = $_GET['token'];
-    $resolved = validate_justif_token($token);
+    $token = (string)$_GET['token'];
+
+    $resolved = validate_justif_token(
+        $token,
+        'details',
+        ['ETUDIANT', 'ENSEIGNANT', 'ENSEIGNANT_RESPONSABLE', 'SECRETAIRE']
+    );
+
     if ($resolved !== false) {
         $rawJustifId = $resolved;
     } else {
-        // invalid token: optional fallback to numeric justif_id
-        if (isset($_GET['justif_id'])) $rawJustifId = $_GET['justif_id'];
+        if (isset($_GET['justif_id'])) {
+            $rawJustifId = $_GET['justif_id'];
+        }
     }
-} elseif (isset($_GET['justif_id'])) {
+}
+elseif (isset($_GET['justif_id'])) {
     $rawJustifId = $_GET['justif_id'];
 } elseif (isset($_POST['justif_id'])) {
     $rawJustifId = $_POST['justif_id'];

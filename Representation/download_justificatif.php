@@ -16,10 +16,26 @@ $pdo = $bdd->getConnection();
 $justData = new JustificatifData($pdo);
 
 // Paramètre obligatoire
-$jid = isset($_GET['jid']) ? (int)$_GET['jid'] : 0;
-if ($jid <= 0) {
+//$jid = isset($_GET['jid']) ? (int)$_GET['jid'] : 0;
+//if ($jid <= 0) {
+//    header('HTTP/1.1 400 Bad Request');
+//    exit('Missing justificatif id');
+//}
+$token = (string)($_GET['token'] ?? '');
+if ($token === '') {
     header('HTTP/1.1 400 Bad Request');
-    exit('Missing justificatif id');
+    exit('Missing token');
+}
+
+$jid = validate_justif_token(
+    $token,
+    'download',
+    ['ETUDIANT', 'ENSEIGNANT_RESPONSABLE', 'SECRETAIRE']
+);
+
+if ($jid === false) {
+    header('HTTP/1.1 403 Forbidden');
+    exit('Invalid or expired token');
 }
 
 // Sécurité: RP peut télécharger tout; étudiant peut télécharger seulement ses justificatifs

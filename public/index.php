@@ -134,7 +134,7 @@ $routes = [
     '/telecharger-justificatif' => [
         'file'    => 'Representation/download_justificatif.php',
         'methods' => ['GET'],
-        'roles'   => [ROLE_ENSEIGNANT_RESPONSABLE, ROLE_SECRETAIRE],
+        'roles'   => [ROLE_ETUDIANT, ROLE_ENSEIGNANT_RESPONSABLE, ROLE_SECRETAIRE],
     ],
 
     // ── Secrétaire ───────────────────────────

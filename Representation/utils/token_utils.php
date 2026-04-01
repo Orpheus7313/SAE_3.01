@@ -17,7 +17,7 @@ if (!defined('JUSTIF_TOKEN_SECRET')) {
 function generate_justif_token(int $id, int $ttl = 3600): string
 {
     $expiry = time() + $ttl;
-    $payload = $id . '|' . $expiry;
+    $payload = $id . '|' . $scope . '|' . $_SESSION['user_id'] . '|' . $expiry;
     $hmac = hash_hmac('sha256', $payload, JUSTIF_TOKEN_SECRET);
     $raw = $payload . '|' . $hmac;
     return rtrim(strtr(base64_encode($raw), '+/', '-_'), '=');
