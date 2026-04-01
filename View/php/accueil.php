@@ -4,15 +4,6 @@
 <?php require_once __DIR__ . '/components/header.php'; ?>
 <script src="/View/js/activePage.js" defer></script>
 
-<div class="switch-toggle">
-    <span class="lang-label">FR</span>
-    <label class="switch">
-        <input type="checkbox" id="langueSwitch" onchange="window.location.href = this.checked ? '/accueil_en' : '/accueil';">
-        <span class="slider round"></span>
-    </label>
-    <span id="lang-label">EN</span>
-</div>
-
 <main class="main-content">
     <h1 class="welcome-title">
         Bienvenue <?= htmlspecialchars($_SESSION['prenom'] ?? '') ?> sur votre page d'accueil
