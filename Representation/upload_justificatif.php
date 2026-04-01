@@ -72,8 +72,7 @@ function notifyAndRedirect($message, $type = 'error', $redirectUrl = '/depot', $
         echo '<div class="notif ' . $class . '">' . nl2br($safeMsg) . '</div>';
     }
 
-    echo '<script>setTimeout(function(){window.location.href="' . addslashes($redirectUrl) . '";},' . (int)$delayMs . ')</script>';
-    echo '</body></html>';
+    echo '<script>setTimeout(function(){window.location.href="' . json_encode($redirectUrl) . '";},' . (int)$delayMs . ')</script>';    echo '</body></html>';
     exit;
 }
 
@@ -88,7 +87,7 @@ if (!is_dir($uploadsRoot)) {
 //We dont use idAbsence from the form anymore. We upload based on dates and logged in user.
 $userId = $_SESSION['user_id'] ?? null;
 if ($userId === null) {
-    header('Location: /rep/depot');
+    header('Location: /depot');
     die();
 }
 
