@@ -1,8 +1,8 @@
 <?php
 // start the session and include necessary files
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+//if (session_status() === PHP_SESSION_NONE) {
+//    session_start();
+//}
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
