@@ -2,7 +2,7 @@
 // Inclusion du header AU DÉBUT pour que session_start() soit appelé AVANT tout HTML
 require_once __DIR__ . '/../../Representation/utils/status_utils.php';
 require_once __DIR__ . '/../../Representation/logger.php';
-require_once __DIR__ . '/../../Representation/utils/token_utils.php';
+require_once __DIR__ . '/../../Representation/utils/token.php';
 include_once __DIR__ . '/components/header.php';
 
 /**
@@ -164,9 +164,9 @@ $absences = $absences ?? [];
                         <td><?= htmlspecialchars($motif) ?></td>
                         <td>
                             <?php
-                            $detailUrl = '/details-justificatif?' . http_build_query(['token' => generate_justif_token($jid)]);
+                            $detailUrl = '/details-justificatif?' . http_build_query(['token' => generate_justif_token($jid, 'details', 1800)]);
                             ?>
-                            <a class="btn" href="<?= $detailUrl ?>">Voir justificatif</a>
+                            <a class="btn" href="<?= htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8') ?>">Voir justificatif</a>
                         </td>
                         <td class="status <?= htmlspecialchars($etat) ?>">
                             <?= htmlspecialchars(translateStatus($etat)) ?>
