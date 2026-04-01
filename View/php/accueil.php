@@ -74,7 +74,7 @@
 
             <p>
                 <strong>Voir le règlement complet :</strong><br>
-                <a href="<?= htmlspecialchars(asset('RI_IUT.pdf')) ?>" class="btn btn-primary"download>Télécharger le PDF</a>
+                <a href="<?= htmlspecialchars(asset('RI_IUT.pdf')) ?>" class="btn btn-primary">Télécharger le PDF</a>
             </p>
         </div>
     </section>
