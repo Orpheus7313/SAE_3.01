@@ -10,6 +10,7 @@
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/utils/verify_connexion.php';
+require_once __DIR__ . '/utils/token.php';
 
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
