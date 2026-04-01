@@ -58,6 +58,12 @@ function notifyAndRedirect($message, $type = 'error', $redirectUrl = '/depot', $
         unset($_SESSION['old_input']);
     }
 
+    // Convert delay from milliseconds to seconds for the Refresh header
+    $delaySeconds = (int)ceil($delayMs / 1000);
+
+    // Set HTTP Refresh header - this is NOT blocked by CSP and is more reliable
+    header('Refresh: ' . $delaySeconds . '; url=' . $redirectUrl);
+
     $class = $type === 'success' ? 'notif-success' : 'notif-error';
     echo '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Notification</title>';
     echo '<style>.notif{position:fixed;top:20px;right:20px;padding:15px;border-radius:6px;color:#fff;font-family:Arial,Helvetica,sans-serif;z-index:9999;max-width:520px;word-wrap:break-word} .notif-success{background:#4caf50} .notif-error{background:#f44336} .notif ul{margin:8px 0 0 18px;padding:0} .notif li{margin:6px 0;color:#fff}</style>';
@@ -72,7 +78,7 @@ function notifyAndRedirect($message, $type = 'error', $redirectUrl = '/depot', $
         echo '<div class="notif ' . $class . '">' . nl2br($safeMsg) . '</div>';
     }
 
-    echo '<script>setTimeout(function(){window.location.href="' . addslashes($redirectUrl) . '";},' . (int)$delayMs . ')</script>';    echo '</body></html>';
+    echo '</body></html>';
     exit;
 }
 
