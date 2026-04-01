@@ -247,6 +247,9 @@ $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
                             <a class="btn-download" href="<?= htmlspecialchars($downloadUrl, ENT_QUOTES, 'UTF-8') ?>">
                             Télécharger
                             </a>
+                        <?php else: ?>
+                            <span style="color:#666;">(lien indisponible)</span>
+                        <?php endif; ?>
 
                     <?php else: ?>
                         <span style="color:#666;">(pas de fichier)</span>
