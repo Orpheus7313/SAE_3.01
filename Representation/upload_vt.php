@@ -18,6 +18,19 @@ $response = [
     'messages' => []
 ];
 
+// Vérification CSRF
+if (
+    !isset($_POST['_csrf_token'], $_SESSION['csrf_token']) ||
+    !hash_equals((string)$_SESSION['csrf_token'], (string)$_POST['_csrf_token'])
+) {
+    http_response_code(403);
+    echo json_encode([
+        'success' => false,
+        'messages' => ['Jeton CSRF invalide.']
+    ], JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 // Connexion à la base de données
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();

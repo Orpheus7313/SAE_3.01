@@ -18,6 +18,10 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 // Pages publiques — aucune vérification requise
 $currentPage = basename($_SERVER['SCRIPT_NAME']);
 if (in_array($currentPage, PUBLIC_PAGES, true)) {

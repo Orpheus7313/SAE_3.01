@@ -33,7 +33,8 @@ if ($pdo instanceof PDO) {
     <main class="main-content">
         <h1 class="page-title">Déposer les fichiers de VT</h1>
 
-        <form id="uploadForm" method="POST" action="/rep/upload_vt.php" enctype="multipart/form-data">
+        <form id="uploadForm" method="POST" action="/upload-absences" enctype="multipart/form-data">
+            <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
 
         <div class="file-upload-sec">
             <input type="file" id="file-upload-sec" name="file-upload-sec[]" style="display:none;" accept=".csv" multiple>
