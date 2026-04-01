@@ -6,7 +6,7 @@ require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/userData.php';
-require_once __DIR__ . '/utils/token_utils.php';
+require_once __DIR__ . '/utils/token.php';
 // Get database connection
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();

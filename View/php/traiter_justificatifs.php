@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../Representation/utils/status_utils.php';
 require_once __DIR__ . '/../../Representation/logger.php';
-require_once __DIR__ . '/../../Representation/utils/token_utils.php';
+require_once __DIR__ . '/../../Representation/utils/token.php';
 
 // La vue reçoit normalement $pdo depuis le contrôleur. Sécurisation pour l'analyse statique.
 $pdo = $pdo ?? null;
@@ -131,7 +131,7 @@ $absences = $absences ?? [];
                         <td><?= htmlspecialchars($dateDisplay, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string)$motif, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
-                            <a class="btn" href="/details-justificatif?token=<?= urlencode(generate_justif_token((int)$jid)) ?>">Voir justificatif</a>
+                            <a class="btn" href="/details-justificatif?token=<?= urlencode(generate_justif_token((int)$jid, 'details', 1800)) ?>">Voir justificatif</a>
                         </td>
                         <td class="status <?= htmlspecialchars($etat, ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars(translateStatus($etat), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
