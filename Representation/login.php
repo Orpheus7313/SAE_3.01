@@ -49,6 +49,16 @@ try {
     }
 
     // ─────────────────────────────────────────────
+    // Vérification CSRF
+    // ─────────────────────────────────────────────
+    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Requête invalide, veuillez réessayer.'];
+        header('Location: ' . $loginUrl);
+        exit;
+    }
+    unset($_SESSION['csrf_token']);
+
+    // ─────────────────────────────────────────────
     // Vérification hCaptcha
     // ─────────────────────────────────────────────
     $hcaptchaToken = $_POST['h-captcha-response'] ?? '';
@@ -98,16 +108,6 @@ try {
         header('Location: ' . $loginUrl);
         exit;
     }
-
-    // ─────────────────────────────────────────────
-    // Vérification CSRF
-    // ─────────────────────────────────────────────
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
-        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Requête invalide, veuillez réessayer.'];
-        header('Location: ' . $loginUrl);
-        exit;
-    }
-    unset($_SESSION['csrf_token']);
 
     // ─────────────────────────────────────────────
     // Vérification existence username en BDD
