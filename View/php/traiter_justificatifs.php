@@ -93,14 +93,13 @@ $absences = $absences ?? [];
                 <th>Date début/fin</th>
                 <th>Motif</th>
                 <th>Justificatif</th>
-                <th>Statut</th>
-                <!-- colonne Actions supprimée -->
+                <!-- colonne Statut supprimée -->
             </tr>
             </thead>
             <tbody>
             <?php if (empty($absences)): ?>
                 <tr>
-                    <td colspan="5" style="text-align:center; padding:1rem;">Aucun justificatif trouvé.</td>
+                    <td colspan="4" style="text-align:center; padding:1rem;">Aucun justificatif trouvé.</td>
                 </tr>
             <?php else: ?>
                 <?php foreach ($absences as $justif): ?>
@@ -135,9 +134,6 @@ $absences = $absences ?? [];
                                 <input type="hidden" name="token" value="<?= htmlspecialchars(generate_justif_token((int)$jid, 'details', 1800), ENT_QUOTES, 'UTF-8') ?>">
                                 <button type="submit" class="btn">Voir justificatif</button>
                             </form>
-                        </td>
-                        <td class="status <?= htmlspecialchars($etat, ENT_QUOTES, 'UTF-8') ?>">
-                            <?= htmlspecialchars(translateStatus($etat), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>
