@@ -81,9 +81,13 @@
 /* Status cell (dernier column) mise en forme comme sur la maquette */
 .absence-table tbody td .status,
 .absence-table tbody td.status {
-    display: inline-block;
+    /* Utiliser flex pour centrer le contenu verticalement et horizontalement */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle; /* assure le centrage vertical dans la cellule */
     min-width: 90px;
-    padding: 0.75rem 0.9rem;
+    padding: 0.6rem 0.9rem;
     border-radius: 6px;
     text-align: center;
     font-weight: 700;
@@ -125,8 +129,9 @@
 }
 
 .status.EN_ATTENTE {
-    background-color: #fff3cd;
-    color: #856404;
+    /* Statut en attente : fond gris visible et texte blanc */
+    background-color: #6c757d;
+    color: #ffffff;
 }
 
 .status.VALIDEE {

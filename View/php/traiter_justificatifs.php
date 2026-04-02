@@ -131,7 +131,10 @@ $absences = $absences ?? [];
                         <td><?= htmlspecialchars($dateDisplay, ENT_QUOTES, 'UTF-8') ?></td>
                         <td><?= htmlspecialchars((string)$motif, ENT_QUOTES, 'UTF-8') ?></td>
                         <td>
-                            <a class="btn" href="/details-justificatif?token=<?= urlencode(generate_justif_token((int)$jid, 'details', 1800)) ?>">Voir justificatif</a>
+                            <form method="GET" action="/details-justificatif" style="display:inline; margin:0;" accept-charset="UTF-8">
+                                <input type="hidden" name="token" value="<?= htmlspecialchars(generate_justif_token((int)$jid, 'details', 1800), ENT_QUOTES, 'UTF-8') ?>">
+                                <button type="submit" class="btn">Voir justificatif</button>
+                            </form>
                         </td>
                         <td class="status <?= htmlspecialchars($etat, ENT_QUOTES, 'UTF-8') ?>">
                             <?= htmlspecialchars(translateStatus($etat), ENT_QUOTES, 'UTF-8') ?: 'Non' ?>
