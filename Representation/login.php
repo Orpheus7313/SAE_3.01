@@ -33,7 +33,19 @@ try {
     // ─────────────────────────────────────────────
     // Vérification CSRF
     // ─────────────────────────────────────────────
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+//    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+//        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Requête invalide, veuillez réessayer.'];
+//        header('Location: ' . $loginUrl);
+//        exit;
+//    }
+//    unset($_SESSION['csrf_token']);
+    if (
+        !isset($_SESSION['csrf_token']) ||
+        !isset($_POST['csrf_token']) ||
+        !is_string($_POST['csrf_token']) ||
+        $_POST['csrf_token'] === '' ||
+        !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])
+    ) {
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Requête invalide, veuillez réessayer.'];
         header('Location: ' . $loginUrl);
         exit;
