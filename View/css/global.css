@@ -123,6 +123,22 @@ nav a.active {
     background-color: var(--uphf-dark-teal);
     color: var(--uphf-light-teal);
 }
+
+/* Accent visuel pour l'élément de navigation actif : trait bas et couleur */
+nav a.active {
+    position: relative;
+}
+
+nav a.active::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 6px;
+    height: 3px;
+    background: var(--uphf-accent);
+    border-radius: 2px;
+}
 .btn-secondary_log {
     all: unset;
     display: block;

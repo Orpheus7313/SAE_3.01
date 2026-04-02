@@ -4,6 +4,20 @@ require_once __DIR__ . '/../../../Representation/utils/verify_connexion.php';
 $role   = $_SESSION['role']   ?? null;
 $prenom = $_SESSION['prenom'] ?? null;
 
+// Déterminer le chemin courant (normalisé sans slash final sauf pour la racine)
+$currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$currentPath = $currentPath === '' ? '/' : rtrim($currentPath, '/');
+
+if (!function_exists('nav_active_class')) {
+    function nav_active_class(string $linkPath) : string {
+        // Normaliser le lien fourni
+        $link = $linkPath === '' ? '/' : rtrim($linkPath, '/');
+        $cur = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        $cur = $cur === '' ? '/' : rtrim($cur, '/');
+        return $link === $cur ? ' active' : '';
+    }
+}
+
 if (!function_exists('asset')) {
     function asset(string $path): string {
         $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
@@ -33,23 +47,23 @@ if (!function_exists('asset')) {
             <nav class="nav-tabs">
                 <ul>
                     <?php if ($role === ROLE_ENSEIGNANT_RESPONSABLE): ?>
-                        <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars('/traiter-justificatifs') ?>" class="nav-tab">Traitements justificatifs</a></li>
-                        <li><a href="<?= htmlspecialchars('/historique-decisions') ?>" class="nav-tab">Historique de décisions</a></li>
-                        <li><a href="<?= htmlspecialchars('/rattrapages') ?>" class="nav-tab">Rattrapages</a></li>
+                        <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab<?= nav_active_class('/accueil') ?>">Accueil</a></li>
+                        <li><a href="<?= htmlspecialchars('/traiter-justificatifs') ?>" class="nav-tab<?= nav_active_class('/traiter-justificatifs') ?>">Traitements justificatifs</a></li>
+                        <li><a href="<?= htmlspecialchars('/historique-decisions') ?>" class="nav-tab<?= nav_active_class('/historique-decisions') ?>">Historique de décisions</a></li>
+                        <li><a href="<?= htmlspecialchars('/rattrapages') ?>" class="nav-tab<?= nav_active_class('/rattrapages') ?>">Rattrapages</a></li>
                     <?php endif; ?>
                     <?php if ($role === ROLE_ETUDIANT): ?>
-                        <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars('/depot') ?>" class="nav-tab">Dépôt justificatif</a></li>
-                        <li><a href="<?= htmlspecialchars('/historique') ?>" class="nav-tab">Historique d'absences</a></li>
+                        <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab<?= nav_active_class('/accueil') ?>">Accueil</a></li>
+                        <li><a href="<?= htmlspecialchars('/depot') ?>" class="nav-tab<?= nav_active_class('/depot') ?>">Dépôt justificatif</a></li>
+                        <li><a href="<?= htmlspecialchars('/historique') ?>" class="nav-tab<?= nav_active_class('/historique') ?>">Historique d'absences</a></li>
                     <?php endif; ?>
                     <?php if ($role === ROLE_ENSEIGNANT): ?>
-                        <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars('/historique-decisions') ?>" class="nav-tab">Historique d'absence</a></li>
+                        <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab<?= nav_active_class('/accueil') ?>">Accueil</a></li>
+                        <li><a href="<?= htmlspecialchars('/historique-decisions') ?>" class="nav-tab<?= nav_active_class('/historique-decisions') ?>">Historique d'absence</a></li>
                     <?php endif; ?>
                     <?php if ($role === ROLE_SECRETAIRE): ?>
-                        <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab">Accueil</a></li>
-                        <li><a href="<?= htmlspecialchars('/depot-absences') ?>" class="nav-tab">Dépôt des absences</a></li>
+                        <li><a href="<?= htmlspecialchars('/accueil') ?>" class="nav-tab<?= nav_active_class('/accueil') ?>">Accueil</a></li>
+                        <li><a href="<?= htmlspecialchars('/depot-absences') ?>" class="nav-tab<?= nav_active_class('/depot-absences') ?>">Dépôt des absences</a></li>
                     <?php endif; ?>
                 </ul>
             </nav>
