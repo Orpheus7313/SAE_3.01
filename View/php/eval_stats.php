@@ -1,9 +1,8 @@
-
 <?php
 // View/php/eval_stats.php
 // $countsByMatiere, $rattr, $start, $end, $evalCours, $selectMatiere disponibles
+include_once __DIR__ . '/components/header.php';
 ?>
-<?php include_once(__DIR__ . '/components/header.php') ?>
 <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/histo.css')) ?>">
 
 <main class="main-content">
@@ -31,7 +30,7 @@
         </div>
 
         <div class="filter-control" style="align-self:flex-end;">
-            <a href="/rattrapages" class="btn" style="margin-left:0.5rem;">Réinitialiser</a>
+            <button type="button" class="btn btn-reset" style="margin-left:0.5rem;" onclick="window.location.href='/rattrapages';">Réinitialiser</button>
         </div>
     </form>
 
@@ -89,7 +88,11 @@
 </main>
 
 
-<?php include_once(__DIR__ . '/components/footer.php') ?>
+
+<footer class="footer">
+    <div><a href="https://www.uphf.fr/contacts-uphf">Contacts</a></div>
+    <div class="footer-copyright">Copyright © 2025 UPHF Maubeuge.</div>
+</footer>
 
 </body>
 </html>

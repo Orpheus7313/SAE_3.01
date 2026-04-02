@@ -58,11 +58,7 @@ if (isset($pdo) && $pdo instanceof PDO) {
             <button type="submit" class="btn">Filtrer</button>
         </div>
         <div class="filter-control" style="align-self:flex-end;">
-            <form method="GET" action="/historique" style="display:inline;">
-                <button type="submit" class="btn" style="background:white; border:1px solid #ccc;">
-                    Réinitialiser
-                </button>
-            </form>
+            <button type="button" class="btn btn-reset" style="margin-left:0.25rem;" onclick="window.location.href='/historique';">Réinitialiser</button>
         </div>
     </form>
 

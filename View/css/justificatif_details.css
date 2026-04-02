@@ -150,6 +150,39 @@ main.main-content h1 {
     color: white;
 }
 
+/* Boutons de confirmation : mêmes couleurs que les boutons d'action */
+.btn-validate-submit {
+    background-color: #2ecc71; /* vert */
+    color: #ffffff;
+}
+
+.btn-refuse-submit {
+    background-color: #e74c3c; /* rouge */
+    color: #ffffff;
+}
+
+/* Hover / focus states pour les boutons de confirmation */
+.btn-validate-submit:hover,
+.btn-validate-submit:focus {
+    background-color: #28b765;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(46,204,113,0.18);
+}
+
+.btn-refuse-submit:hover,
+.btn-refuse-submit:focus {
+    background-color: #d6453a;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(231,76,60,0.18);
+}
+
+.btn-info-submit:hover,
+.btn-info-submit:focus {
+    background-color: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(52,152,219,0.18);
+}
+
 
 @media (max-width: 768px) {
     main.main-content h1 {

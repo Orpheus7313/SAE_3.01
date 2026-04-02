@@ -413,6 +413,23 @@ label {
     background-color: #7f8c8d;
 }
 
+/* Bouton Réinitialiser : utilise le même dégradé que le header pour un rendu cohérent */
+.btn-reset {
+    background: linear-gradient(135deg, var(--uphf-teal) 0%, var(--uphf-dark-teal) 100%);
+    color: var(--uphf-white);
+    padding: 0.55rem 1rem;
+    border-radius: 6px;
+    border: none;
+    font-weight: 600;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-reset:hover,
+.btn-reset:focus {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+}
+
 .boutons-decision {
     display: flex;
     justify-content: center;
