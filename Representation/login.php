@@ -31,6 +31,16 @@ try {
     $pdo = $bdd->getConnection();
 
     // ─────────────────────────────────────────────
+    // Vérification CSRF
+    // ─────────────────────────────────────────────
+    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Requête invalide, veuillez réessayer.'];
+        header('Location: ' . $loginUrl);
+        exit;
+    }
+    unset($_SESSION['csrf_token']);
+
+    // ─────────────────────────────────────────────
     // Sanitize + validation format
     // ─────────────────────────────────────────────
     $username = filter_input(INPUT_POST, 'username', FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
@@ -47,16 +57,6 @@ try {
         header('Location: ' . $loginUrl);
         exit;
     }
-
-    // ─────────────────────────────────────────────
-    // Vérification CSRF
-    // ─────────────────────────────────────────────
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
-        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Requête invalide, veuillez réessayer.'];
-        header('Location: ' . $loginUrl);
-        exit;
-    }
-    unset($_SESSION['csrf_token']);
 
     // ─────────────────────────────────────────────
     // Vérification hCaptcha
