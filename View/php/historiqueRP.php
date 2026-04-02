@@ -163,10 +163,11 @@ $absences = $absences ?? [];
                         <td><?= htmlspecialchars($dateDisplay) ?></td>
                         <td><?= htmlspecialchars($motif) ?></td>
                         <td>
-                            <?php
-                            $detailUrl = '/details-justificatif?' . http_build_query(['token' => generate_justif_token($jid, 'details', 1800)]);
-                            ?>
-                            <a class="btn" href="<?= htmlspecialchars($detailUrl, ENT_QUOTES, 'UTF-8') ?>">Voir justificatif</a>
+                            <?php // Formulaire pour afficher le détail du justificatif (token envoyé en GET) ?>
+                            <form method="GET" action="/details-justificatif" style="display:inline; margin:0;" accept-charset="UTF-8">
+                                <input type="hidden" name="token" value="<?= htmlspecialchars(generate_justif_token($jid, 'details', 1800), ENT_QUOTES, 'UTF-8') ?>">
+                                <button type="submit" class="btn">Voir justificatif</button>
+                            </form>
                         </td>
                         <td class="status <?= htmlspecialchars($etat) ?>">
                             <?= htmlspecialchars(translateStatus($etat)) ?>

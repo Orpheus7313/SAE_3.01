@@ -81,8 +81,11 @@
 /* Status cell (dernier column) mise en forme comme sur la maquette */
 .absence-table tbody td .status,
 .absence-table tbody td.status {
-    /* Utiliser flex pour centrer le contenu verticalement et horizontalement */
-    display: inline-flex;
+    /* Utiliser flex pour centrer le contenu verticalement et horizontalement.
+       on privilégie `flex` ici pour assurer un centrage fiable des boutons
+       quand la classe `status` est appliquée sur la cellule (td) elle-même
+       ou sur un élément interne. */
+    display: flex;
     align-items: center;
     justify-content: center;
     vertical-align: middle; /* assure le centrage vertical dans la cellule */
@@ -91,6 +94,18 @@
     border-radius: 6px;
     text-align: center;
     font-weight: 700;
+}
+
+/* Si un bouton ou un formulaire est placé dans une cellule de statut,
+   s'assurer qu'il est centré et sans marges parasites qui poussent le contenu vers le haut. */
+.absence-table tbody td.status button,
+.absence-table tbody td.status form,
+.absence-table tbody td .status button,
+.absence-table tbody td .status form {
+    margin: 0;
+    padding: 0.45rem 0.9rem; /* conserver un padding cohérent avec les badges */
+    display: inline-block;
+    align-self: center; /* centrer verticalement si parent est flex */
 }
 
 /* Ajustement responsive */
