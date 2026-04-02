@@ -417,8 +417,19 @@ if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['flash_message'])
             try {
                 var zone = document.getElementById(id);
                 if (!zone) return;
+
+                // Trouver la section parente qui contient les boutons d'action
+                var section = btn && btn.closest ? btn.closest('section') : null;
+                if (section) {
+                    var actions = section.querySelectorAll('.actions-container .btn-action');
+                    actions.forEach(function(a){
+                        // cacher tous les boutons d'action (Valider/Refuser/Demander)
+                        a.style.display = 'none';
+                    });
+                }
+
+                // afficher la zone de saisie et focus
                 zone.style.display = 'block';
-                if (btn) btn.style.display = 'none';
                 var ta = zone.querySelector('textarea');
                 if (ta) ta.focus();
             } catch (e) {
@@ -428,19 +439,25 @@ if (session_status() === PHP_SESSION_ACTIVE && isset($_SESSION['flash_message'])
 
         function cancelZone(showSelector, btn) {
             try {
+                // zone : div contenant le form (id commençant par zone...)
                 var zone = btn && btn.closest ? btn.closest('div[id^="zone"]') : null;
                 if (zone) zone.style.display = 'none';
+
+                // Restaurer tous les boutons d'action présents dans la même section
+                var section = zone && zone.closest ? zone.closest('section') : (btn && btn.closest ? btn.closest('section') : null);
+                if (section) {
+                    var actions = section.querySelectorAll('.actions-container .btn-action');
+                    actions.forEach(function(a){
+                        a.style.display = '';
+                    });
+                }
+
+                // Si un sélecteur spécifique est fourni, essayer de montrer l'élément déclencheur
                 if (showSelector) {
                     try {
                         var trigger = document.querySelector(showSelector);
                         if (trigger) trigger.style.display = '';
                     } catch (e) { /* ignore invalid selector */ }
-                } else {
-                    var section = btn && btn.closest ? btn.closest('section') : null;
-                    if (section) {
-                        var hiddenBtn = section.querySelector('.btn-action[style*="display: none"]');
-                        if (hiddenBtn) hiddenBtn.style.display = '';
-                    }
                 }
             } catch (e) {
                 console.error('cancelZone error', e);
