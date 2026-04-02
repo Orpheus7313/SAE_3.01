@@ -47,7 +47,12 @@
                         <td><?= htmlspecialchars($data['matiere']) ?></td>
                         <td><?= (int)$data['count'] ?></td>
                         <td>
-                            <a href="<?= htmlspecialchars('/rattrapages?start=' . urlencode($start ?? '') . '&end=' . urlencode($end ?? '') . '&matiere=' . urlencode((string)$id_m)) ?>" class="btn">Voir cours</a>
+                            <form method="GET" action="/rattrapages" style="display:inline; margin:0;" accept-charset="UTF-8">
+                                <input type="hidden" name="start" value="<?= htmlspecialchars($start ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                <input type="hidden" name="end" value="<?= htmlspecialchars($end ?? '', ENT_QUOTES, 'UTF-8') ?>">
+                                <input type="hidden" name="matiere" value="<?= htmlspecialchars((string)$id_m, ENT_QUOTES, 'UTF-8') ?>">
+                                <button type="submit" class="btn">Voir cours</button>
+                            </form>
                         </td>
                     </tr>
                 <?php endforeach; ?>
