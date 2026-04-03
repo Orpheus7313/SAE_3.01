@@ -3,21 +3,12 @@ declare(strict_types=1);
 
 chdir(dirname(__DIR__));
 require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../Representation/utils/SecurityHeaders.php';
 
-// ─────────────────────────────────────────────
-// Session sécurisée
-// ─────────────────────────────────────────────
-if (session_status() === PHP_SESSION_NONE) {
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path'     => '/',
-        'secure'   => true,
-        'httponly' => true,
-        'samesite' => 'Strict',
-    ]);
-    ini_set('session.use_only_cookies', '1');
-    session_start();
-}
+SecurityHeaders::configureSecureSession();
+SecurityHeaders::applySecurityHeaders();
+
+// Session securisee geree par SecurityHeaders
 
 // ─────────────────────────────────────────────
 // Helpers
@@ -196,10 +187,9 @@ if (!empty($_GET['asset'])) {
 // ─────────────────────────────────────────────
 // Routing par path
 // ─────────────────────────────────────────────
-$path = '/' . ltrim(
-        parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/',
-        '/'
-    );
+$requestUri = $_SERVER['REQUEST_URI'] ?? '/';
+$path = parse_url($requestUri, PHP_URL_PATH) ?: '/';
+$path = '/' . ltrim($path, '/');
 
 // Racine → redirection
 if ($path === '/') {

@@ -1,23 +1,16 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/utils/SecurityHeaders.php';
+SecurityHeaders::configureSecureSession();
+SecurityHeaders::applySecurityHeaders();
 require_once __DIR__ . '/../Model/userData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/loginAttempts.php';
 
 define('HCAPTCHA_SECRET', 'ES_9aac839fdf654715b6b2387444eaeaab');
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path'     => '/',
-        'secure'   => true,
-        'httponly' => true,
-        'samesite' => 'Strict',
-    ]);
-    ini_set('session.use_only_cookies', '1');
-    session_start();
-}
+// session deja initialisee par SecurityHeaders::configureSecureSession()
 
 $loginUrl = '/connexion';
 

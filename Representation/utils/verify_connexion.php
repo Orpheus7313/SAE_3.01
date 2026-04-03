@@ -1,22 +1,14 @@
 <?php
 declare(strict_types=1);
 
-const LOGIN_URL           = '/SAE_3.01/View/php/connexion.php';
+require_once __DIR__ . '/SecurityHeaders.php';
+
+const LOGIN_URL           = '/connexion';
 const INACTIVE_TIMEOUT    = 15 * 60;
 const REGENERATE_INTERVAL = 5 * 60;
 const PUBLIC_PAGES        = ['connexion.php'];
 
-if (session_status() === PHP_SESSION_NONE) {
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path'     => '/',
-        'secure'   => true,
-        'httponly' => true,
-        'samesite' => 'Strict',
-    ]);
-    ini_set('session.use_only_cookies', '1');
-    session_start();
-}
+SecurityHeaders::configureSecureSession();
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));

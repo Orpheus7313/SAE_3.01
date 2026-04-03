@@ -1,0 +1,115 @@
+<?php
+declare(strict_types=1);
+
+class SecurityHeaders
+{
+    /**
+     * Applique les headers de securite HTTP.
+     *
+     * @param bool $withHsts    Active HSTS. Mettre false en dev ou sur sous-domaine sans HTTPS garanti.
+     * @param bool $withPreload Active le flag preload sur HSTS. ATTENTION : engage le domaine
+     *                         dans la preload list des navigateurs (irreversible pendant des mois).
+     *                         N'activer que si vous etes certain de maintenir HTTPS indefiniment.
+     */
+    public static function applySecurityHeaders(bool $withHsts = true, bool $withPreload = false): void
+    {
+        // Empecher MIME type sniffing
+        header('X-Content-Type-Options: nosniff');
+
+        // Empecher clickjacking
+        header('X-Frame-Options: DENY');
+
+        // Protection XSS (navigateurs legacy)
+        header('X-XSS-Protection: 1; mode=block');
+
+        // HSTS -- optionnel selon l'environnement
+        // preload retire par defaut : il soumet le domaine a la preload list des navigateurs,
+        // ce qui est irreversible pendant des mois. A activer manuellement en connaissance de cause.
+        if ($withHsts) {
+            $hsts = 'Strict-Transport-Security: max-age=31536000; includeSubDomains';
+            if ($withPreload) {
+                $hsts .= '; preload';
+            }
+            header($hsts);
+        }
+
+        // Referrer Policy
+        header('Referrer-Policy: strict-origin-when-cross-origin');
+
+        // Content Security Policy
+        header('Content-Security-Policy: '
+            . "default-src 'self'; "
+            . "script-src 'self'; "
+            . "style-src 'self' 'unsafe-inline'; "
+            . "img-src 'self' data:; "
+            . "font-src 'self'; "
+            . "connect-src 'self'; "
+            . "frame-ancestors 'none'; "
+            . "form-action 'self'; "
+            . "base-uri 'self'; "
+            . "upgrade-insecure-requests"
+        );
+
+        // Permissions Policy
+        header('Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()');
+
+        // Desactiver le cache pour les pages sensibles
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+        header('Pragma: no-cache');
+        header('Expires: 0');
+
+        // FIX -- Content-Type retire : il ecrase les headers deja envoyes
+        // (application/json, application/zip, etc.) dans les contextes non-HTML.
+        // L'appelant doit definir son propre Content-Type si necessaire.
+    }
+
+    /**
+     * Configure la session de maniere securisee et demarre la session.
+     * A appeler AVANT tout acces a $_SESSION.
+     *
+     * @param bool $regenerate  Si true, regenere l'ID de session immediatement apres start().
+     *                         Passer true apres une authentification reussie pour eviter
+     *                         la session fixation.
+     */
+    public static function configureSecureSession(bool $regenerate = false): void
+    {
+        if (session_status() !== PHP_SESSION_NONE) {
+            // Session deja active : on peut quand meme regenerer si demande
+            if ($regenerate) {
+                session_regenerate_id(true);
+            }
+            return;
+        }
+
+        session_set_cookie_params([
+            'lifetime' => 0,
+            'path'     => '/',
+            'domain'   => '',
+            'secure'   => true,
+            'httponly' => true,
+            'samesite' => 'Strict',
+        ]);
+
+        ini_set('session.use_only_cookies', '1');
+        ini_set('session.use_strict_mode', '1');
+        ini_set('session.cookie_httponly', '1');
+
+        session_start();
+
+        // FIX -- regeneration de l'ID demandee (ex: juste apres login)
+        // Empeche la session fixation : un attaquant qui aurait injecte un
+        // session ID avant l'authentification ne peut plus l'utiliser.
+        if ($regenerate) {
+            session_regenerate_id(true);
+        }
+    }
+
+    /**
+     * Regenere l'ID de session de maniere securisee.
+     * Raccourci explicite pour les points d'authentification.
+     */
+    public static function regenerateSessionId(): void
+    {
+        session_regenerate_id(true);
+    }
+}
