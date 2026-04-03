@@ -37,13 +37,15 @@ class SecurityHeaders
         header('Referrer-Policy: strict-origin-when-cross-origin');
 
         // Content Security Policy
+        // Autorise explicitement hCaptcha (script + iframe + requetes reseau)
         header('Content-Security-Policy: '
             . "default-src 'self'; "
-            . "script-src 'self'; "
-            . "style-src 'self' 'unsafe-inline'; "
-            . "img-src 'self' data:; "
-            . "font-src 'self'; "
-            . "connect-src 'self'; "
+            . "script-src 'self' https://hcaptcha.com https://*.hcaptcha.com https://js.hcaptcha.com; "
+            . "style-src 'self' 'unsafe-inline' https://hcaptcha.com https://*.hcaptcha.com; "
+            . "img-src 'self' data: https://hcaptcha.com https://*.hcaptcha.com; "
+            . "font-src 'self' https://hcaptcha.com https://*.hcaptcha.com; "
+            . "connect-src 'self' https://hcaptcha.com https://*.hcaptcha.com; "
+            . "frame-src 'self' https://hcaptcha.com https://*.hcaptcha.com; "
             . "frame-ancestors 'none'; "
             . "form-action 'self'; "
             . "base-uri 'self'; "
