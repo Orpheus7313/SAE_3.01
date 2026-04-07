@@ -56,12 +56,8 @@ $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
         }
 
         .btn-download {
-            display: inline-block;
-            padding: 0.4rem 0.6rem;
-            background: #007bff;
-            color: #fff;
-            border-radius: 4px;
-            text-decoration: none;
+            background-color: var(--uphf-teal);
+            color: var(--uphf-white);
         }
 
         /* Debug floating button (temporary) */
