@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+// Bufferiser la sortie pour éviter les problèmes de headers
+ob_start();
+
 require_once __DIR__ . '/utils/SecurityHeaders.php';
 SecurityHeaders::configureSecureSession();
 SecurityHeaders::applySecurityHeaders();
@@ -22,11 +25,13 @@ $role   = $_SESSION['role']    ?? null;
 $userId = (int)($_SESSION['user_id'] ?? 0);
 
 if ($userId <= 0) {
+    ob_end_clean();
     header('Location: /depot');
     exit;
 }
 
 if ($role !== 'ETUDIANT') {
+    ob_end_clean();
     header('HTTP/1.1 403 Forbidden');
     exit('Reserve aux etudiants');
 }
@@ -77,6 +82,11 @@ function notifyAndRedirect(string $message, string $type = 'error', string $redi
         unset($_SESSION['old_input']);
     }
 
+    // Nettoyer le buffer de sortie pour éviter les erreurs de headers
+    if (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+
     $delaySeconds = (int)ceil($delayMs / 1000);
     header('Refresh: ' . $delaySeconds . '; url=' . $redirectUrl);
 
@@ -98,9 +108,19 @@ function notifyAndRedirect(string $message, string $type = 'error', string $redi
 
 $uploadsRoot = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR;
 if (!is_dir($uploadsRoot)) {
-    if (!mkdir($uploadsRoot, 0775, true) && !is_dir($uploadsRoot)) {
-        notifyAndRedirect('Impossible de creer le dossier d\'upload.', 'error');
+    if (!mkdir($uploadsRoot, 0777, true) && !is_dir($uploadsRoot)) {
+        notifyAndRedirect('Impossible de creer le dossier d\'upload. Vérifiez les permissions du serveur.', 'error');
     }
+    // Vérifier que le dossier est accessible en écriture
+    if (!is_writable($uploadsRoot)) {
+        notifyAndRedirect('Le dossier uploads n\'est pas accessible en écriture. Vérifiez les permissions.', 'error');
+    }
+}
+
+// Vérifier l'espace disque disponible
+$freeSpace = @disk_free_space($uploadsRoot);
+if ($freeSpace === false || $freeSpace < 10485760) { // 10 MB minimum
+    notifyAndRedirect('Espace disque insuffisant sur le serveur. Contact l\'administrateur.', 'error');
 }
 
 if (!hash_equals((string)($_SESSION['csrf_token'] ?? ''), (string)($_POST['csrf_token'] ?? ''))) {
@@ -110,8 +130,12 @@ if (!hash_equals((string)($_SESSION['csrf_token'] ?? ''), (string)($_POST['csrf_
 $safeUser  = preg_replace('/[^a-zA-Z0-9_\-]/', '_', (string)$userId);
 $uploadDir = $uploadsRoot . 'user_' . $safeUser . DIRECTORY_SEPARATOR;
 if (!is_dir($uploadDir)) {
-    if (!mkdir($uploadDir, 0775, true) && !is_dir($uploadDir)) {
-        notifyAndRedirect('Impossible de creer le dossier d\'upload utilisateur.', 'error');
+    if (!mkdir($uploadDir, 0777, true) && !is_dir($uploadDir)) {
+        notifyAndRedirect('Impossible de creer le dossier d\'upload utilisateur. Vérifiez les permissions du serveur.', 'error');
+    }
+    // Vérifier que le dossier est accessible en écriture
+    if (!is_writable($uploadDir)) {
+        notifyAndRedirect('Le dossier utilisateur n\'est pas accessible en écriture. Vérifiez les permissions.', 'error');
     }
 }
 
@@ -315,7 +339,16 @@ try {
             } while (file_exists($destPath));
 
             if (!move_uploaded_file($fileTmpPath, $destPath)) {
-                throw new \Exception('Erreur lors du deplacement du fichier uploade.');
+                // Vérifier si c'est un problème de permissions
+                $uploadDirPerms = @fileperms($uploadDir);
+                if ($uploadDirPerms === false || !is_writable($uploadDir)) {
+                    throw new \Exception('Le dossier d\'upload n\'a pas les permissions d\'écriture. Contact l\'administrateur.');
+                }
+                // Vérifier l'espace disque
+                if (disk_free_space($uploadDir) === false || disk_free_space($uploadDir) < $fileSize) {
+                    throw new \Exception('Espace disque insuffisant pour déposer ce fichier.');
+                }
+                throw new \Exception('Erreur lors du deplacement du fichier uploade. Vérifiez les permissions du dossier uploads.');
             }
 
             // FIX -- second scan apres move_uploaded_file pour s'assurer
