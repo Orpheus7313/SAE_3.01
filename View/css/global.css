@@ -413,14 +413,16 @@ label {
     background-color: #7f8c8d;
 }
 
-/* Bouton Réinitialiser : utilise le même dégradé que le header pour un rendu cohérent */
 .btn-reset {
+    /* aligner la taille et le style avec .btn */
     background: linear-gradient(135deg, var(--uphf-teal) 0%, var(--uphf-dark-teal) 100%);
     color: var(--uphf-white);
-    padding: 0.55rem 1rem;
-    border-radius: 6px;
+    padding: 0.75rem 1.5rem; /* même padding que .btn */
+    border-radius: 4px; /* même rayon que .btn */
     border: none;
     font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
     transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 

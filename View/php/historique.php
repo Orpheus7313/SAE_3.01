@@ -84,7 +84,12 @@ if (isset($pdo) && $pdo instanceof PDO) {
                     <tr onclick="window.location.href='/depot?id=<?= htmlspecialchars($absenceId) ?>';" style="cursor:pointer;">
                         <td><?= date('d/m H:i', strtotime(is_object($absence) ? $absence->date_debut : $absence['date_debut'])) ?></td>
                         <td><?= htmlspecialchars(is_object($absence) ? $absence->matiere : ($absence['matiere'] ?? 'Non défini')) ?></td>
-                        <td><?= htmlspecialchars(translateStatus(is_object($absence) ? $absence->statut : ($absence['status'] ?? ''))) ?></td>
+                        <?php
+                        $rawStatut = is_object($absence) ? ($absence->statut ?? '') : ($absence['status'] ?? '');
+                        $statutClass = strtoupper(str_replace(' ', '_', trim((string)$rawStatut)));
+                        if ($statutClass === 'PENDING') $statutClass = 'EN_ATTENTE';
+                        ?>
+                        <td class="status <?= htmlspecialchars($statutClass) ?>"><?= htmlspecialchars(translateStatus($rawStatut)) ?></td>
                         <td>
                             <?php if ($has): ?>
                                 <form method="POST" action="/details-justificatif" style="display:inline;" onclick="event.stopPropagation();">

@@ -6,21 +6,26 @@ if (!function_exists('translateStatus')) {
     {
         if ($status === null || $status === '') return '';
         $s = strtoupper(trim($status));
-        switch ($s) {
-            case 'EN ATTENTE':
-                return 'En attente';
-            case 'VALIDEE':
-                return 'Justifié';
-            case 'REFUSEE':
-                return 'Refusé';
-            case 'RETOURNEE':
-                return 'À revoir';
-            case 'NON':
-                return 'Non';
-            default:
-                // fallback: pas de traduction connue -> renvoyer la version originale (avec ucfirst)
-                return mb_convert_case(strtolower($status), MB_CASE_TITLE, 'UTF-8');
+
+        // accept common DB variants
+        if ($s === 'PENDING' || $s === 'EN_ATTENTE' || $s === 'EN ATTENTE') {
+            return 'En attente';
         }
+        if ($s === 'VALIDEE' || strpos($s, 'VALID') === 0 || $s === 'VALIDATE') {
+            return 'Justifié';
+        }
+        if ($s === 'REFUSEE' || strpos($s, 'REFUS') === 0 || $s === 'DECLINED') {
+            return 'Refusé';
+        }
+        if ($s === 'RETOURNEE' || strpos($s, 'RETOUR') === 0) {
+            return 'À revoir';
+        }
+        if ($s === 'NON') {
+            return 'Non';
+        }
+
+        // fallback: pas de traduction connue -> renvoyer la version originale (avec ucfirst)
+        return mb_convert_case(strtolower($status), MB_CASE_TITLE, 'UTF-8');
     }
 }
 
