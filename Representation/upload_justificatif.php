@@ -358,7 +358,7 @@ try {
             }
 
             $movedFiles[]  = $destPath;
-            $relativePath  = 'uploads/user_' . $safeUser . '/' . $newFileName;
+            $relativePath  = 'user_' . $safeUser . '/' . $newFileName;
             $fileEntries[] = [
                 'original_name' => $fileName,
                 'stored_name'   => $newFileName,

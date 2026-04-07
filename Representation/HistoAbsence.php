@@ -4,6 +4,7 @@ require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 include_once __DIR__ . '/utils/verify_connexion.php';
+$_SESSION['details_return_url'] = $_SERVER['REQUEST_URI'] ?? '/historique';
 
 // get database connection
 $bdd = Bdd::getInstance();

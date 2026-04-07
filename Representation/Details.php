@@ -248,9 +248,17 @@ if (($idAbsence <= 0) && empty($justificatifs)) {
 $mode = isset($_GET['mode']) ? (string)$_GET['mode'] : null;
 $isReadOnly = ($mode === 'history');
 
-$target = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE')
-    ? '/historique-decisions'
-    : '/historique';
+$target = null;
+if (!empty($_SESSION['details_return_url']) && is_string($_SESSION['details_return_url'])) {
+    $target = $_SESSION['details_return_url'];
+    unset($_SESSION['details_return_url']);
+}
+
+if (empty($target)) {
+    $target = (isset($_SESSION['role']) && $_SESSION['role'] === 'ENSEIGNANT_RESPONSABLE')
+        ? '/historique-decisions'
+        : '/historique';
+}
 
 require( __DIR__ . '/../View/php/justificatif_details.php');
 

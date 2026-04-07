@@ -6,12 +6,13 @@ require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/userData.php';
-require_once __DIR__ . '/utils/token_utils.php';
+
 // Get database connection
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
 // Verify that user is logged in
 include_once __DIR__ . '/utils/verify_connexion.php';
+$_SESSION['details_return_url'] = $_SERVER['REQUEST_URI'] ?? '/historique-decisions';
 // Object instantiation
 $absencesData = new AbsencesData($pdo);
 $userData = new UserData($pdo);

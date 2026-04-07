@@ -75,6 +75,11 @@ function resolveUploadPath(string $storedPath, string $uploadsRoot): array
     $p = str_replace('\\', '/', trim($storedPath));
     $p = ltrim($p, '/');
 
+    // Compatibilité ascendante: les anciens enregistrements stockent parfois déjà 'uploads/...'
+    if (str_starts_with($p, 'uploads/')) {
+        $p = substr($p, strlen('uploads/'));
+    }
+
     if ($p === '' || str_contains($p, '..') || str_contains($p, "\0")) {
         return [null, null];
     }
