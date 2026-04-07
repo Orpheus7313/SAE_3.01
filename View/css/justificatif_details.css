@@ -62,18 +62,13 @@ main.main-content h1 {
 }
 
 .btn-download {
-    display: inline-block;
-    padding: 0.75rem 1.5rem;
-    background-color: #0088a0;
-    color: white;
-    text-decoration: none;
-    border-radius: 4px;
-    font-weight: 600;
-    transition: all 0.3s ease;
+    background-color: var(--uphf-teal);
+    color: var(--uphf-white);
 }
 
 .btn-download:hover {
-    background-color: #006b7e;
+    background-color: var(--uphf-dark-teal);
+    color: var(--uphf-white);
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 136, 160, 0.3);
 }
