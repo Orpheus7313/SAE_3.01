@@ -59,6 +59,12 @@ $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
             background-color: var(--uphf-teal);
             color: var(--uphf-white);
         }
+        .btn-download:hover {
+            background-color: var(--uphf-dark-teal);
+            color: var(--uphf-white);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 136, 160, 0.3);
+        }
 
         /* Debug floating button (temporary) */
         #debugClickBtn {
