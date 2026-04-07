@@ -108,6 +108,7 @@ function notifyAndRedirect(string $message, string $type = 'error', string $redi
 
 $uploadsRoot = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR;
 @mkdir($uploadsRoot, 0777, true);
+@chmod($uploadsRoot, 0777);
 
 if (!hash_equals((string)($_SESSION['csrf_token'] ?? ''), (string)($_POST['csrf_token'] ?? ''))) {
     notifyAndRedirect('Requete invalide (CSRF). Merci de recharger la page puis reessayer.', 'error');
@@ -116,6 +117,7 @@ if (!hash_equals((string)($_SESSION['csrf_token'] ?? ''), (string)($_POST['csrf_
 $safeUser  = preg_replace('/[^a-zA-Z0-9_\-]/', '_', (string)$userId);
 $uploadDir = $uploadsRoot . 'user_' . $safeUser . DIRECTORY_SEPARATOR;
 @mkdir($uploadDir, 0777, true);
+@chmod($uploadDir, 0777);
 
 $startTimestamp = trim((string)(filter_input(INPUT_POST, 'start-date',   FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? ''));
 $endTimestamp   = trim((string)(filter_input(INPUT_POST, 'end-date',     FILTER_SANITIZE_FULL_SPECIAL_CHARS) ?? ''));
@@ -317,7 +319,33 @@ try {
             } while (file_exists($destPath));
 
             if (!move_uploaded_file($fileTmpPath, $destPath)) {
-                throw new \Exception('Erreur lors du deplacement du fichier uploade.');
+                // Diagnostic détaillé
+                $diagMsg = 'Erreur lors du deplacement du fichier uploade.';
+                
+                // Vérifier si le fichier temporaire existe
+                if (!file_exists($fileTmpPath)) {
+                    $diagMsg .= ' [DIAG: tmp file not found]';
+                }
+                
+                // Vérifier si le dossier destination existe
+                if (!is_dir($uploadDir)) {
+                    $diagMsg .= ' [DIAG: upload dir missing]';
+                }
+                
+                // Vérifier les permissions du dossier
+                if (is_dir($uploadDir) && !is_writable($uploadDir)) {
+                    $diagMsg .= ' [DIAG: upload dir not writable]';
+                }
+                
+                // Vérifier l'espace disque
+                $freeSpace = @disk_free_space($uploadDir);
+                if ($freeSpace !== false && $freeSpace < $fileSize) {
+                    $diagMsg .= ' [DIAG: disk full - need ' . $fileSize . ' B, have ' . $freeSpace . ' B]';
+                }
+                
+                error_log('upload_justificatif: move_uploaded_file failed - tmp=' . $fileTmpPath . ' dest=' . $destPath . ' dir_ok=' . is_dir($uploadDir));
+                
+                throw new \Exception($diagMsg);
             }
 
             // FIX -- second scan apres move_uploaded_file pour s'assurer
