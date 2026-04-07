@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../Representation/utils/csrf.php';
+
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
             'lifetime' => 0,
@@ -18,9 +20,7 @@ if (!empty($_SESSION['user_id'])) {
     exit;
 }
 
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
+$loginCsrfToken = csrf_token('login_form');
 
 $message = $_SESSION['flash'] ?? null;
 unset($_SESSION['flash']);
@@ -58,7 +58,7 @@ define('HCAPTCHA_SITE_KEY', '658a9206-87a4-40fe-84bc-d7f45de840ee');
             <form class="login-form" action="/login" method="post">
                 <input type="hidden"
                        name="csrf_token"
-                       value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+                       value="<?= htmlspecialchars($loginCsrfToken, ENT_QUOTES, 'UTF-8') ?>">
 
                 <div class="form-group">
                     <label for="username">Utilisateur</label>

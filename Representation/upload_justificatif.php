@@ -16,6 +16,7 @@ require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/Mail.php';
 require_once __DIR__ . '/utils/file_security_utils.php';
+require_once __DIR__ . '/utils/csrf.php';
 
 $bdd = Bdd::getInstance();
 $pdo = $bdd->getConnection();
@@ -110,7 +111,7 @@ $uploadsRoot = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SE
 @mkdir($uploadsRoot, 0777, true);
 @chmod($uploadsRoot, 0777);
 
-if (!hash_equals((string)($_SESSION['csrf_token'] ?? ''), (string)($_POST['csrf_token'] ?? ''))) {
+if (!csrf_validate(csrf_post_token(), 'upload_justif_form')) {
     notifyAndRedirect('Requete invalide (CSRF). Merci de recharger la page puis reessayer.', 'error');
 }
 

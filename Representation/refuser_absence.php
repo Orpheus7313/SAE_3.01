@@ -3,6 +3,7 @@ require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/AbsencesData.php';
 require_once __DIR__ . '/../Model/JustificatifData.php';
 require_once __DIR__ . '/../Model/Mail.php';
+require_once __DIR__ . '/utils/csrf.php';
 
 include_once __DIR__ . '/utils/verify_connexion.php';
 
@@ -23,6 +24,13 @@ $commentaire = isset($_POST['commentaire_infos']) ? trim($_POST['commentaire_inf
 // check if user is ENSEIGNANT_RESPONSABLE
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'ENSEIGNANT_RESPONSABLE') {
     header('Location: /historique-decisions?error=forbidden');
+    exit();
+}
+
+if (!csrf_validate(csrf_post_token(), 'refuser_absence_form')) {
+    $_SESSION['flash_message'] = 'Requete invalide (CSRF).';
+    $_SESSION['current_absence_id'] = $idAbsence;
+    header('Location: /details-justificatif');
     exit();
 }
 

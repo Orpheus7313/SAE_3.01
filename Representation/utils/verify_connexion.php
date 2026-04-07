@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/SecurityHeaders.php';
+require_once __DIR__ . '/csrf.php';
 
 const LOGIN_URL           = '/connexion';
 const INACTIVE_TIMEOUT    = 15 * 60;
@@ -9,10 +10,7 @@ const REGENERATE_INTERVAL = 5 * 60;
 const PUBLIC_PAGES        = ['connexion.php'];
 
 SecurityHeaders::configureSecureSession();
-
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
+csrf_bootstrap();
 
 // Pages publiques — aucune vérification requise
 $currentPage = basename($_SERVER['SCRIPT_NAME']);

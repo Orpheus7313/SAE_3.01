@@ -10,6 +10,7 @@ error_reporting(E_ALL);
 ob_start();
 
 include_once __DIR__ . '/utils/verify_connexion.php';
+require_once __DIR__ . '/utils/csrf.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 
 // Initialisation de la réponse JSON pour le popup
@@ -19,10 +20,7 @@ $response = [
 ];
 
 // Vérification CSRF
-if (
-    !isset($_POST['_csrf_token'], $_SESSION['csrf_token']) ||
-    !hash_equals((string)$_SESSION['csrf_token'], (string)$_POST['_csrf_token'])
-) {
+if (!csrf_validate(csrf_post_token(), 'upload_vt_form')) {
     http_response_code(403);
     echo json_encode([
         'success' => false,

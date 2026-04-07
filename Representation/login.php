@@ -4,11 +4,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/utils/SecurityHeaders.php';
 SecurityHeaders::configureSecureSession();
 SecurityHeaders::applySecurityHeaders();
+require_once __DIR__ . '/utils/csrf.php';
 require_once __DIR__ . '/../Model/userData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/loginAttempts.php';
 
-define('HCAPTCHA_SECRET', 'ES_9aac839fdf654715b6b2387444eaeaab');
+const HCAPTCHA_SECRET = 'ES_9aac839fdf654715b6b2387444eaeaab';
 
 // session deja initialisee par SecurityHeaders::configureSecureSession()
 
@@ -26,12 +27,11 @@ try {
     // ─────────────────────────────────────────────
     // Vérification CSRF
     // ─────────────────────────────────────────────
-    if (!hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'] ?? '')) {
+    if (!csrf_validate(csrf_post_token(), 'login_form')) {
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Requête invalide, veuillez réessayer.'];
         header('Location: ' . $loginUrl);
         exit;
     }
-    unset($_SESSION['csrf_token']);
 
     // ─────────────────────────────────────────────
     // Sanitize + validation format

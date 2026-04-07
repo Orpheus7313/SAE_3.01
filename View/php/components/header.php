@@ -1,8 +1,10 @@
 <?php
 require_once __DIR__ . '/../../../Representation/utils/verify_connexion.php';
+require_once __DIR__ . '/../../../Representation/utils/csrf.php';
 
 $role   = $_SESSION['role']   ?? null;
 $prenom = $_SESSION['prenom'] ?? null;
+$logoutCsrfToken = csrf_token('logout_form');
 
 // Déterminer le chemin courant (normalisé sans slash final sauf pour la racine)
 $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
@@ -33,7 +35,7 @@ if (!function_exists('asset')) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Portail Étudiant</title>
     <link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/global.css')) ?>">
-    <meta name="csrf-token" content="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+    <meta name="csrf-token" content="<?= htmlspecialchars($logoutCsrfToken, ENT_QUOTES, 'UTF-8') ?>">
 </head>
 <body>
 
@@ -76,7 +78,7 @@ if (!function_exists('asset')) {
             <form action="<?= htmlspecialchars('/logout') ?>" method="POST" style="display:inline;">
                 <input type="hidden"
                        name="csrf_token"
-                       value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                       value="<?= htmlspecialchars($logoutCsrfToken, ENT_QUOTES, 'UTF-8') ?>">
                 <button type="submit"
                         class="btn-secondary_log"
                         value="logout"

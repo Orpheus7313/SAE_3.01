@@ -1,5 +1,6 @@
 <?php
 include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
+require_once __DIR__ . '/../../Representation/utils/csrf.php';
 require_once __DIR__ . '/../../Representation/logger.php';
 require_once __DIR__ . '/../../Model/Bdd.php';
 
@@ -14,6 +15,8 @@ try {
 if ($pdo instanceof PDO) {
     logAction($pdo, 'Depot secretaire ', 'Depot CSV secretaire');
 }
+
+$uploadVtCsrfToken = csrf_token('upload_vt_form');
 ?>
     <!DOCTYPE html>
     <html lang="fr">
@@ -34,7 +37,7 @@ if ($pdo instanceof PDO) {
         <h1 class="page-title">Déposer les fichiers de VT</h1>
 
         <form id="uploadForm" method="POST" action="/upload-absences" enctype="multipart/form-data">
-            <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '', ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($uploadVtCsrfToken, ENT_QUOTES, 'UTF-8') ?>">
 
         <div class="file-upload-sec">
             <input type="file" id="file-upload-sec" name="file-upload-sec[]" style="display:none;" accept=".csv" multiple>

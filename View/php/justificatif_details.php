@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../Representation/utils/status_utils.php';
+require_once __DIR__ . '/../../Representation/utils/csrf.php';
 require_once __DIR__ . '/../../Representation/utils/token.php'; ?>
 <?php
 $idAbsence = $idAbsence ?? null;
@@ -11,6 +12,9 @@ if (!isset($target)) {
 }
 // Base URL for front-controller actions
 $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
+$csrfDemandeInfos = csrf_token('demander_infos_form');
+$csrfValiderAbsence = csrf_token('valider_absence_form');
+$csrfRefuserAbsence = csrf_token('refuser_absence_form');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -298,7 +302,7 @@ $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
                     <form method="POST" action="/demander-infos">
                          <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                          <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
-                         <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                         <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($csrfDemandeInfos, ENT_QUOTES, 'UTF-8') ?>">
                         <label for="maZoneTexte_<?= $uniq ?>" class="sr-only">Commentaire de demande d'informations</label>
                         <textarea name="commentaire_infos" id="maZoneTexte_<?= $uniq ?>" rows="4" cols="50"
                                   placeholder="Demander plus d'informations..."></textarea><br>
@@ -310,7 +314,7 @@ $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
                     <form method="POST" action="/valider-absence">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
-                        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($csrfValiderAbsence, ENT_QUOTES, 'UTF-8') ?>">
                         <label for="maZoneTexte_validate_<?= $uniq ?>" class="sr-only">Commentaire de validation (optionnel)</label>
                         <textarea name="commentaire_infos" id="maZoneTexte_validate_<?= $uniq ?>" rows="4" cols="50"
                                   placeholder="Ajouter un commentaire (optionnel) pour la validation..."></textarea><br>
@@ -322,7 +326,7 @@ $base = $_SERVER['SCRIPT_NAME'] ?? '/index.php';
                     <form method="POST" action="/refuser-absence">
                         <input type="hidden" name="idAbsence" value="<?= $idAbsence ?>">
                         <input type="hidden" name="justif_id" value="<?= htmlspecialchars($currentJid ?? '') ?>">
-                        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                        <input type="hidden" name="_csrf_token" value="<?= htmlspecialchars($csrfRefuserAbsence, ENT_QUOTES, 'UTF-8') ?>">
                         <label for="maZoneTexte_refuse_<?= $uniq ?>" class="sr-only">Commentaire de refus (optionnel)</label>
                         <textarea name="commentaire_infos" id="maZoneTexte_refuse_<?= $uniq ?>" rows="4" cols="50"
                                   placeholder="Ajouter un commentaire (optionnel) pour le refus..."></textarea><br>

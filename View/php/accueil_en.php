@@ -1,7 +1,9 @@
 <?php
 include_once __DIR__ . '/../../Representation/utils/verify_connexion.php';
+require_once __DIR__ . '/../../Representation/utils/csrf.php';
 $role = $_SESSION['role'] ?? null;
 $prenom = $_SESSION['prenom'] ?? null;
+$logoutCsrfToken = csrf_token('logout_form');
 ?>
 
 <!DOCTYPE html>
@@ -59,7 +61,7 @@ $prenom = $_SESSION['prenom'] ?? null;
 
             <!-- action de déconnexion relative depuis View/php -->
             <form action="/logout" method="POST" style="display:inline;">
-                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'] ?? '') ?>">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($logoutCsrfToken, ENT_QUOTES, 'UTF-8') ?>">
 
                 <button type="submit" class="btn-secondary_log" value="logout" name="btn">Logout</button>
             </form>
