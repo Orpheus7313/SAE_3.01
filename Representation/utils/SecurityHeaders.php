@@ -3,6 +3,18 @@ declare(strict_types=1);
 
 class SecurityHeaders
 {
+    private static bool $securityHeadersApplied = false;
+
+    /**
+     * Ces headers sont souvent définis par le reverse-proxy (Nginx).
+     * On les désactive côté application par défaut pour éviter les doublons.
+     * Activer via APP_SET_EDGE_SECURITY_HEADERS=1 si l'app est exposée sans proxy.
+     */
+    private static function shouldSetEdgeSecurityHeaders(): bool
+    {
+        return getenv('APP_SET_EDGE_SECURITY_HEADERS') === '1';
+    }
+
     /**
      * Applique les headers de securite HTTP.
      *
@@ -13,11 +25,21 @@ class SecurityHeaders
      */
     public static function applySecurityHeaders(bool $withHsts = true, bool $withPreload = false): void
     {
+        if (self::$securityHeadersApplied || headers_sent()) {
+            return;
+        }
+
+        $setEdgeHeaders = self::shouldSetEdgeSecurityHeaders();
+
         // Empecher MIME type sniffing
-        header('X-Content-Type-Options: nosniff');
+        if ($setEdgeHeaders) {
+            header('X-Content-Type-Options: nosniff', true);
+        }
 
         // Empecher clickjacking
-        header('X-Frame-Options: DENY');
+        if ($setEdgeHeaders) {
+            header('X-Frame-Options: DENY', true);
+        }
 
         // Protection XSS (navigateurs legacy)
         header('X-XSS-Protection: 1; mode=block');
@@ -30,11 +52,13 @@ class SecurityHeaders
             if ($withPreload) {
                 $hsts .= '; preload';
             }
-            header($hsts);
+            if ($setEdgeHeaders) {
+                header($hsts, true);
+            }
         }
 
         // Referrer Policy
-        header('Referrer-Policy: strict-origin-when-cross-origin');
+        header('Referrer-Policy: strict-origin-when-cross-origin', true);
 
         // Content Security Policy
         // Autorise explicitement hCaptcha (script + iframe + requetes reseau)
@@ -50,15 +74,19 @@ class SecurityHeaders
             . "form-action 'self'; "
             . "base-uri 'self'; "
             . "upgrade-insecure-requests"
-        );
+        , true);
 
         // Permissions Policy
-        header('Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()');
+        if ($setEdgeHeaders) {
+            header('Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()', true);
+        }
 
         // Desactiver le cache pour les pages sensibles
-        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
-        header('Pragma: no-cache');
-        header('Expires: 0');
+        header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0', true);
+        header('Pragma: no-cache', true);
+        header('Expires: 0', true);
+
+        self::$securityHeadersApplied = true;
 
         // FIX -- Content-Type retire : il ecrase les headers deja envoyes
         // (application/json, application/zip, etc.) dans les contextes non-HTML.
