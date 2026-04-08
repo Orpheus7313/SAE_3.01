@@ -6,9 +6,9 @@ class SecurityHeaders
     private static bool $securityHeadersApplied = false;
 
     /**
-     * Ces headers sont souvent définis par le reverse-proxy (Nginx).
-     * On les désactive côté application par défaut pour éviter les doublons.
-     * Activer via APP_SET_EDGE_SECURITY_HEADERS=1 si l'app est exposée sans proxy.
+     * Par defaut, l'application n'envoie aucun header HTTP de securite/cache.
+     * Activer via APP_SET_EDGE_SECURITY_HEADERS=1 seulement en fallback
+     * si l'app est exposee sans reverse-proxy.
      */
     private static function shouldSetEdgeSecurityHeaders(): bool
     {
@@ -31,15 +31,17 @@ class SecurityHeaders
 
         $setEdgeHeaders = self::shouldSetEdgeSecurityHeaders();
 
-        // Empecher MIME type sniffing
-        if ($setEdgeHeaders) {
-            header('X-Content-Type-Options: nosniff', true);
+        // Nginx est source de verite des headers: no-op par defaut cote PHP.
+        if (!$setEdgeHeaders) {
+            self::$securityHeadersApplied = true;
+            return;
         }
 
+        // Empecher MIME type sniffing
+        header('X-Content-Type-Options: nosniff', true);
+
         // Empecher clickjacking
-        if ($setEdgeHeaders) {
-            header('X-Frame-Options: DENY', true);
-        }
+        header('X-Frame-Options: DENY', true);
 
         // Protection XSS (navigateurs legacy)
         header('X-XSS-Protection: 1; mode=block');
@@ -52,9 +54,7 @@ class SecurityHeaders
             if ($withPreload) {
                 $hsts .= '; preload';
             }
-            if ($setEdgeHeaders) {
-                header($hsts, true);
-            }
+            header($hsts, true);
         }
 
         // Referrer Policy
@@ -77,9 +77,7 @@ class SecurityHeaders
         , true);
 
         // Permissions Policy
-        if ($setEdgeHeaders) {
-            header('Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()', true);
-        }
+        header('Permissions-Policy: geolocation=(), microphone=(), camera=(), payment=()', true);
 
         // Desactiver le cache pour les pages sensibles
         header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0', true);
