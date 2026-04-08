@@ -34,7 +34,33 @@ define('HCAPTCHA_SITE_KEY', '658a9206-87a4-40fe-84bc-d7f45de840ee');
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UPHF — Connexion</title>
     <link rel="stylesheet" href="/View/css/login.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <script src="https://js.hcaptcha.com/1/api.js" async defer></script>
+    <style>
+        /* Styles rapides pour l'icône de visibilité */
+        .password-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .password-wrapper input {
+            width: 100%;
+            padding-right: 40px; /* Espace pour l'icône */
+        }
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            cursor: pointer;
+            color: #666;
+            background: none;
+            border: none;
+            padding: 0;
+            z-index: 10;
+        }
+        .toggle-password:hover {
+            color: #333;
+        }
+    </style>
 </head>
 <body>
 
@@ -73,23 +99,23 @@ define('HCAPTCHA_SITE_KEY', '658a9206-87a4-40fe-84bc-d7f45de840ee');
 
                 <div class="form-group">
                     <label for="password">Mot de passe</label>
-                    <input type="password"
-                           id="password"
-                           name="password"
-                           placeholder="Mot de passe*"
-                           required
-                           autocomplete="current-password"
-                            <?= !empty($message['seconds']) ? 'disabled' : '' ?>>
+                    <div class="password-wrapper">
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               placeholder="Mot de passe*"
+                               required
+                               autocomplete="current-password"
+                                <?= !empty($message['seconds']) ? 'disabled' : '' ?>>
+                        <button type="button" id="togglePassword" class="toggle-password">
+                            <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Widget hCaptcha -->
-                <div class="h-captcha"
-                     data-sitekey="<?= htmlspecialchars(HCAPTCHA_SITE_KEY) ?>">
-                </div>
+                <div class="h-captcha" data-sitekey="<?= htmlspecialchars(HCAPTCHA_SITE_KEY) ?>"></div>
 
-                <button type="submit"
-                        class="btn-primary"
-                        <?= !empty($message['seconds']) ? 'disabled' : '' ?>>
+                <button type="submit" class="btn-primary" <?= !empty($message['seconds']) ? 'disabled' : '' ?>>
                     Se connecter
                 </button>
             </form>
@@ -102,6 +128,23 @@ define('HCAPTCHA_SITE_KEY', '658a9206-87a4-40fe-84bc-d7f45de840ee');
 </div>
 
 <script src="/View/js/activePage.js" defer></script>
+
+<script>
+    // Logique pour afficher/masquer le mot de passe
+    const togglePassword = document.querySelector('#togglePassword');
+    const passwordInput = document.querySelector('#password');
+    const eyeIcon = document.querySelector('#eyeIcon');
+
+    togglePassword.addEventListener('click', function (e) {
+        // On bascule le type
+        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        passwordInput.setAttribute('type', type);
+
+        // On bascule l'icône
+        eyeIcon.classList.toggle('fa-eye');
+        eyeIcon.classList.toggle('fa-eye-slash');
+    });
+</script>
 
 <?php if (!empty($message['seconds'])): ?>
     <script>
