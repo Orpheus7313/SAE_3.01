@@ -34,6 +34,12 @@ include_once __DIR__ . '/components/header.php';
         </div>
     </form>
 
+    <section style="margin-top:0;">
+        <h2>Rattrapages</h2>
+        <p>Total d'évaluations: <?= (int)($rattr['total_eval'] ?? 0) ?></p>
+        <p>Évaluations avec au moins un absent (à rattraper): <?= (int)($rattr['eval_with_absents'] ?? 0) ?></p>
+    </section>
+
     <div class="table-container">
         <?php if (empty($countsByMatiere)): ?>
             <p>Aucune évaluation trouvée pour la période sélectionnée.</p>
@@ -59,12 +65,6 @@ include_once __DIR__ . '/components/header.php';
             </table>
         <?php endif; ?>
     </div>
-
-    <section style="margin-top:0;">
-        <h2>Rattrapages</h2>
-        <p>Total d'évaluations: <?= (int)($rattr['total_eval'] ?? 0) ?></p>
-        <p>Évaluations avec au moins un absent (à rattraper): <?= (int)($rattr['eval_with_absents'] ?? 0) ?></p>
-    </section>
 
     <?php if (!empty($evalCours)): ?>
         <section style="margin-top:0;">
