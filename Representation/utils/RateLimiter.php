@@ -13,8 +13,19 @@ class RateLimiter
     /**
      * Récupère l'IP du client
      */
-    public static function clientIp(): string
-    {
+    public static function clientIp(): string {
+        // 1. On teste le X-Forwarded-For (standard proxy)
+        if (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+            $ips = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+            return trim($ips[0]);
+        }
+
+        // 2. On teste le X-Real-IP (souvent utilisé par Nginx)
+        if (!empty($_SERVER['HTTP_X_REAL_IP'])) {
+            return $_SERVER['HTTP_X_REAL_IP'];
+        }
+
+        // 3. Par défaut
         return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
     }
 
