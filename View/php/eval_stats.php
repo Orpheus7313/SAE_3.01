@@ -77,8 +77,10 @@ include_once __DIR__ . '/components/header.php';
                         <td><?= htmlspecialchars($c['date_debut']) ?></td>
                         <td><?= htmlspecialchars($c['date_fin']) ?></td>
                         <td>
-                            <a href="<?= htmlspecialchars('/rattrapages?id_cours=' . (int)$c['id_cours']) ?>" class="btn btn-primary">Liste absents</a>
-                        </td>
+                            <form method="GET" action="/absents" style="display:inline; margin:0;" accept-charset="UTF-8">
+                                <input type="hidden" name="id_cours" value="<?= (int)$c['id_cours'] ?>">
+                                <button type="submit" class="btn">Liste absents</button>
+                            </form>                        </td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
