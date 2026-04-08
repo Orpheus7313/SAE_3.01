@@ -102,6 +102,11 @@ $routes = [
         'methods' => ['GET'],
         'roles'   => [ROLE_ENSEIGNANT_RESPONSABLE],
     ],
+    '/absents' => [
+        'file'    => 'View/php/eval_students.php',
+        'methods' => ['GET'],
+        'roles'   => [ROLE_ENSEIGNANT_RESPONSABLE],
+    ],
     '/details-justificatif' => [
         'file'    => 'Representation/Details.php',
         'methods' => ['GET', 'POST'],
