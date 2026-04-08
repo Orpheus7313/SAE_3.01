@@ -8,10 +8,9 @@ require_once __DIR__ . '/utils/csrf.php';
 require_once __DIR__ . '/../Model/userData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
 require_once __DIR__ . '/../Model/loginAttempts.php';
+require_once __DIR__ . '/utils/RateLimiter.php';
 
 const HCAPTCHA_SECRET = 'ES_9aac839fdf654715b6b2387444eaeaab';
-
-// session deja initialisee par SecurityHeaders::configureSecureSession()
 
 $loginUrl = '/connexion';
 
@@ -25,7 +24,24 @@ try {
     $pdo = $bdd->getConnection();
 
     // ─────────────────────────────────────────────
-    // Vérification CSRF
+    // 1. Rate limiting par IP  ← premier filtre, peu coûteux
+    // ─────────────────────────────────────────────
+    $rateLimiter = new RateLimiter($pdo);
+    $clientIp    = RateLimiter::clientIp();
+
+    $ipCheck = $rateLimiter->checkLoginIp($clientIp);
+    if ($ipCheck['blocked']) {
+        $_SESSION['flash'] = [
+            'type'    => 'error',
+            'text'    => 'Trop de tentatives depuis votre adresse. Réessayez dans',
+            'seconds' => $ipCheck['seconds'],
+        ];
+        header('Location: ' . $loginUrl);
+        exit;
+    }
+
+    // ─────────────────────────────────────────────
+    // 2. Vérification CSRF
     // ─────────────────────────────────────────────
     if (!csrf_validate(csrf_post_token(), 'login_form')) {
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Requête invalide, veuillez réessayer.'];
@@ -34,7 +50,7 @@ try {
     }
 
     // ─────────────────────────────────────────────
-    // Sanitize + validation format
+    // 3. Sanitize + validation format
     // ─────────────────────────────────────────────
     $username = filter_input(INPUT_POST, 'username', FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
     $password = filter_input(INPUT_POST, 'password', FILTER_DEFAULT)                ?? '';
@@ -52,7 +68,7 @@ try {
     }
 
     // ─────────────────────────────────────────────
-    // Vérification hCaptcha
+    // 4. Vérification hCaptcha
     // ─────────────────────────────────────────────
     $hcaptchaToken = $_POST['h-captcha-response'] ?? '';
 
@@ -82,7 +98,7 @@ try {
     }
 
     // ─────────────────────────────────────────────
-    // Brute-force par username
+    // 5. Brute-force par username
     // ─────────────────────────────────────────────
     $window      = 15 * 60;
     $maxTries    = 5;
@@ -103,31 +119,36 @@ try {
     }
 
     // ─────────────────────────────────────────────
-    // Vérification existence username en BDD
+    // 6. Vérification existence username en BDD
     // ─────────────────────────────────────────────
     $repo = new UserData($pdo);
     if (!$repo->usernameExists($username)) {
+        // On incrémente l'IP même sur un username inexistant
+        // pour éviter l'énumération de comptes par timing
+        $rateLimiter->recordFailedLogin($clientIp);
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant ou mot de passe incorrect.'];
         header('Location: ' . $loginUrl);
         exit;
     }
 
     // ─────────────────────────────────────────────
-    // Authentification
+    // 7. Authentification
     // ─────────────────────────────────────────────
     $user = $repo->loginUser($username, $password);
 
     if (!$user) {
         $attemptRepo->upsert($username);
+        $rateLimiter->recordFailedLogin($clientIp); // ← incrément IP
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant ou mot de passe incorrect.'];
         header('Location: ' . $loginUrl);
         exit;
     }
 
     // ─────────────────────────────────────────────
-    // Connexion réussie
+    // 8. Connexion réussie
     // ─────────────────────────────────────────────
     $attemptRepo->reset($username);
+    $rateLimiter->resetLoginIp($clientIp); // ← reset IP
 
     session_regenerate_id(true);
     $_SESSION['CREATED']       = time();
@@ -155,10 +176,3 @@ try {
     header('Location: ' . $loginUrl);
     exit;
 }
-//sanitize + format username
-//2. hCaptcha ← bot éliminé ici
-//3. Brute-force par username
-//4. CSRF
-//5. Username existe en BDD
-//6. Mot de passe correct
-//7. Connexion réussie
