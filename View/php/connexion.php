@@ -3,8 +3,6 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../Representation/utils/csrf.php';
 
-require_once __DIR__.'/../../Representation/utils/RateLimiter.php';
-echo "Ton IP vue par le serveur est : " . RateLimiter::clientIp();
 if (session_status() === PHP_SESSION_NONE) {
     session_set_cookie_params([
             'lifetime' => 0,
