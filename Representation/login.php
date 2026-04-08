@@ -1,164 +1,119 @@
 <?php
 declare(strict_types=1);
 
+// 1. Sécurité des sessions et inclusions
 require_once __DIR__ . '/utils/SecurityHeaders.php';
 SecurityHeaders::configureSecureSession();
 SecurityHeaders::applySecurityHeaders();
+
 require_once __DIR__ . '/utils/csrf.php';
 require_once __DIR__ . '/../Model/userData.php';
 require_once __DIR__ . '/../Model/Bdd.php';
-require_once __DIR__ . '/../Model/loginAttempts.php';
+require_once __DIR__ . '/utils/RateLimiter.php';
 
+// Configuration
 const HCAPTCHA_SECRET = 'ES_9aac839fdf654715b6b2387444eaeaab';
-
-// session deja initialisee par SecurityHeaders::configureSecureSession()
-
 $loginUrl = '/connexion';
 
+// Protection : On n'accepte que le POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Location: ' . $loginUrl);
     exit;
 }
 
 try {
-    $bdd = Bdd::getInstance();
-    $pdo = $bdd->getConnection();
+    $pdo = Bdd::getInstance()->getConnection();
+    $rateLimiter = new RateLimiter($pdo);
+    $clientIp = RateLimiter::clientIp();
 
-    // ─────────────────────────────────────────────
-    // Vérification CSRF
-    // ─────────────────────────────────────────────
+    // --- ÉTAPE 1 : VÉRIFICATION DU BANNISSEMENT ---
+    $ipCheck = $rateLimiter->checkLoginIp($clientIp);
+    if ($ipCheck['blocked']) {
+        $_SESSION['flash'] = [
+            'type'    => 'error',
+            'text'    => 'Trop de tentatives. Réessayez dans ',
+            'seconds' => $ipCheck['seconds']
+        ];
+        header('Location: ' . $loginUrl);
+        exit;
+    }
+
+    // --- ÉTAPE 2 : VÉRIFICATION CSRF ---
+    // Si le token est absent ou faux, on considère ça comme une tentative suspecte
     if (!csrf_validate(csrf_post_token(), 'login_form')) {
-        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Requête invalide, veuillez réessayer.'];
+        $rateLimiter->recordFailedLogin($clientIp);
+        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Session invalide.'];
         header('Location: ' . $loginUrl);
         exit;
     }
 
-    // ─────────────────────────────────────────────
-    // Sanitize + validation format
-    // ─────────────────────────────────────────────
-    $username = filter_input(INPUT_POST, 'username', FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
-    $password = filter_input(INPUT_POST, 'password', FILTER_DEFAULT)                ?? '';
-
-    if (empty($username) || empty($password)) {
-        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Veuillez remplir tous les champs.'];
+    // --- ÉTAPE 3 : VÉRIFICATION HCAPTCHA ---
+    $hResponse = $_POST['h-captcha-response'] ?? '';
+    if (empty($hResponse)) {
+        $rateLimiter->recordFailedLogin($clientIp); // On punit l'absence de captcha
+        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Veuillez cocher le captcha.'];
         header('Location: ' . $loginUrl);
         exit;
     }
 
-    if (!preg_match('/^[a-zA-Z0-9_\-\.@]{1,50}$/', $username)) {
-        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant invalide.'];
-        header('Location: ' . $loginUrl);
-        exit;
-    }
-
-    // ─────────────────────────────────────────────
-    // Vérification hCaptcha
-    // ─────────────────────────────────────────────
-    $hcaptchaToken = $_POST['h-captcha-response'] ?? '';
-
-    if (empty($hcaptchaToken)) {
-        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Veuillez compléter le captcha.'];
-        header('Location: ' . $loginUrl);
-        exit;
-    }
-
+    // Validation du captcha auprès de hCaptcha
     $verify = file_get_contents('https://hcaptcha.com/siteverify', false, stream_context_create([
         'http' => [
             'method'  => 'POST',
             'header'  => 'Content-Type: application/x-www-form-urlencoded',
             'content' => http_build_query([
                 'secret'   => HCAPTCHA_SECRET,
-                'response' => $hcaptchaToken,
+                'response' => $hResponse
             ]),
         ],
     ]));
-
     $result = json_decode($verify, true);
 
-    if (!$result || !$result['success']) {
-        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Captcha invalide, veuillez réessayer.'];
+    if (!$result || !($result['success'] ?? false)) {
+        $rateLimiter->recordFailedLogin($clientIp); // On punit un captcha raté
+        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Captcha invalide.'];
         header('Location: ' . $loginUrl);
         exit;
     }
 
-    // ─────────────────────────────────────────────
-    // Brute-force par username
-    // ─────────────────────────────────────────────
-    $window      = 15 * 60;
-    $maxTries    = 5;
-    $attemptRepo = new LoginAttempts($pdo);
+    // --- ÉTAPE 4 : IDENTIFICATION ---
+    $username = filter_input(INPUT_POST, 'username', FILTER_SANITIZE_SPECIAL_CHARS) ?? '';
+    $password = $_POST['password'] ?? '';
 
-    $attemptRepo->cleanExpired($window);
-    $row = $attemptRepo->getByUsername($username);
-
-    if ($row && $row['attempts'] >= $maxTries) {
-        $remaining = (int) ($window - (time() - $row['first']));
-        $_SESSION['flash'] = [
-            'type'    => 'error',
-            'text'    => 'Trop de tentatives. Réessayez dans',
-            'seconds' => max(0, $remaining),
-        ];
+    if (empty($username) || empty($password)) {
+        $rateLimiter->recordFailedLogin($clientIp);
+        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiants requis.'];
         header('Location: ' . $loginUrl);
         exit;
     }
 
-    // ─────────────────────────────────────────────
-    // Vérification existence username en BDD
-    // ─────────────────────────────────────────────
     $repo = new UserData($pdo);
-    if (!$repo->usernameExists($username)) {
-        $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant ou mot de passe incorrect.'];
-        header('Location: ' . $loginUrl);
-        exit;
-    }
-
-    // ─────────────────────────────────────────────
-    // Authentification
-    // ─────────────────────────────────────────────
     $user = $repo->loginUser($username, $password);
 
     if (!$user) {
-        $attemptRepo->upsert($username);
+        // MAUVAIS MOT DE PASSE : On incrémente le compteur
+        $rateLimiter->recordFailedLogin($clientIp);
         $_SESSION['flash'] = ['type' => 'error', 'text' => 'Identifiant ou mot de passe incorrect.'];
         header('Location: ' . $loginUrl);
         exit;
     }
 
-    // ─────────────────────────────────────────────
-    // Connexion réussie
-    // ─────────────────────────────────────────────
-    $attemptRepo->reset($username);
+    // --- ÉTAPE 5 : SUCCÈS ---
+    // On réinitialise les tentatives si la connexion réussit
+    $rateLimiter->resetLoginIp($clientIp);
 
     session_regenerate_id(true);
-    $_SESSION['CREATED']       = time();
-    $_SESSION['LAST_ACTIVITY'] = time();
-    $_SESSION['user_id']       = $user->getId();
-    $_SESSION['username']      = $user->getIdentifiant();
-    $_SESSION['prenom']        = $user->getPrenom();
-    $_SESSION['role']          = $user->getRole();
+    $_SESSION['user_id']  = $user->getId();
+    $_SESSION['username'] = $user->getIdentifiant();
+    $_SESSION['role']     = $user->getRole();
 
-    $redirect = $_SESSION['redirect_after_login'] ?? null;
-    unset($_SESSION['redirect_after_login']);
-
-    if (empty($redirect)) {
-        $redirect = '/accueil';
-    }
-
-    header('Location: ' . $redirect);
+    header('Location: /accueil');
     exit;
 
 } catch (Throwable $e) {
-    $_SESSION['flash'] = [
-        'type' => 'error',
-        'text' => $e->getMessage() . ' dans ' . $e->getFile() . ' ligne ' . $e->getLine(),
-    ];
+    // En cas de crash BDD ou autre, on ne bloque pas l'utilisateur mais on log l'erreur
+    error_log($e->getMessage());
+    $_SESSION['flash'] = ['type' => 'error', 'text' => 'Erreur technique.'];
     header('Location: ' . $loginUrl);
     exit;
 }
-//sanitize + format username
-//2. hCaptcha ← bot éliminé ici
-//3. Brute-force par username
-//4. CSRF
-//5. Username existe en BDD
-//6. Mot de passe correct
-//7. Connexion réussie
