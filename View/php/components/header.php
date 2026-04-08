@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../../Representation/utils/csrf.php';
 
 $role   = $_SESSION['role']   ?? null;
 $prenom = $_SESSION['prenom'] ?? null;
+$displayName = $prenom ?: ($_SESSION['username'] ?? null);
 $logoutCsrfToken = csrf_token('logout_form');
 
 // Déterminer le chemin courant (normalisé sans slash final sauf pour la racine)
@@ -72,8 +73,8 @@ if (!function_exists('asset')) {
         </div>
 
         <div class="user-info">
-            <?php if ($prenom): ?>
-                <span><?= htmlspecialchars($prenom) ?></span>
+            <?php if ($displayName): ?>
+                <span><?= htmlspecialchars((string)$displayName, ENT_QUOTES, 'UTF-8') ?></span>
             <?php endif; ?>
             <form action="<?= htmlspecialchars('/logout') ?>" method="POST" style="display:inline;">
                 <input type="hidden"

@@ -105,6 +105,12 @@ try {
     session_regenerate_id(true);
     $_SESSION['user_id']  = $user->getId();
     $_SESSION['username'] = $user->getIdentifiant();
+    if (method_exists($user, 'getPrenom')) {
+        $_SESSION['prenom'] = (string)$user->getPrenom();
+    }
+    if (method_exists($user, 'getNom')) {
+        $_SESSION['nom'] = (string)$user->getNom();
+    }
     $_SESSION['role']     = $user->getRole();
 
     header('Location: /accueil');
