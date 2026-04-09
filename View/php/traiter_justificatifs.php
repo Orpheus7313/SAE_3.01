@@ -78,7 +78,7 @@ $absences = $absences ?? [];
             <div class="filter-control" style="align-self:end;">
                 <button type="submit" class="btn">Filtrer</button></div>
             <div class="filter-control" style="align-self:end;">
-                <button type="button" class="btn btn-reset" style="margin-left:0.5rem;" onclick="window.location.href='/traiter-justificatifs';">Réinitialiser</button>
+                <button type="button" class="btn btn-reset" style="margin-left:0.5rem;" data-reset-href="/traiter-justificatifs" aria-label="Réinitialiser les filtres">Réinitialiser</button>
             </div>
         </form>
     </div>

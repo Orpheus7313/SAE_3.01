@@ -3,7 +3,6 @@
 // $countsByMatiere, $rattr, $start, $end, $evalCours, $selectMatiere disponibles
 include_once __DIR__ . '/components/header.php';
 ?>
-<link rel="stylesheet" href="<?= htmlspecialchars(asset('View/css/histo.css')) ?>">
 
 <main class="main-content">
     <h1 class="page-title">Rattrapages</h1>
@@ -30,7 +29,7 @@ include_once __DIR__ . '/components/header.php';
         </div>
 
         <div class="filter-control" style="align-self:flex-end;">
-            <button type="button" class="btn btn-reset" style="margin-left:0.5rem;" onclick="window.location.href='/rattrapages';">Réinitialiser</button>
+            <button type="button" class="btn btn-reset" style="margin-left:0.5rem;" data-reset-href="/rattrapages" aria-label="Réinitialiser les filtres">Réinitialiser</button>
         </div>
     </form>
 
@@ -98,4 +97,3 @@ include_once __DIR__ . '/components/header.php';
 
 </body>
 </html>
-

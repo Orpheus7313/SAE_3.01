@@ -109,7 +109,7 @@ $absences = $absences ?? [];
             </div>
 
             <div class="filter-control" style="align-self:end;">
-                <button type="button" class="btn btn-reset" style="margin-left:0.5rem;" onclick="window.location.href='/historique-decisions';">Réinitialiser</button>
+                <button type="button" class="btn btn-reset" style="margin-left:0.5rem;" data-reset-href="/historique-decisions" aria-label="Réinitialiser les filtres">Réinitialiser</button>
             </div>
         </form>
     </div>
@@ -196,4 +196,3 @@ $absences = $absences ?? [];
 
 </body>
 </html>
-
