@@ -41,3 +41,17 @@ jobs:
           fi
       - name: Installer les dépendances
         run: composer install --no-interaction --no-progress
+
+  analyse-statique:
+    name: Analyse statique (PHPStan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - name: Bloquer toute nouvelle erreur
+        # Les erreurs déjà présentes sont listées dans phpstan-baseline.neon
+        run: composer stan
