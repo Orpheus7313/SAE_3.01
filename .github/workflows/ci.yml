@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  syntaxe:
+    name: Syntaxe PHP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: Vérifier la syntaxe de chaque fichier PHP
+        # xargs renvoie un code d'erreur dès qu'un seul php -l échoue
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
