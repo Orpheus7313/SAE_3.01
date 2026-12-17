@@ -1,5 +1,26 @@
 {
+    "name": "orpheus7313/sae-gestion-absences",
+    "description": "SAÉ 3.01 : application web de gestion des absences",
+    "type": "project",
+    "license": "proprietary",
     "require": {
+        "php": ">=8.3",
+        "ext-pdo_pgsql": "*",
         "phpmailer/phpmailer": "^7.0"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.1"
+    },
+    "config": {
+        "platform": {
+            "php": "8.3.0"
+        },
+        "sort-packages": true
+    },
+    "scripts": {
+        "stan": "phpstan analyse --memory-limit=1G"
+    },
+    "scripts-descriptions": {
+        "stan": "Analyse statique du code (PHPStan)"
     }
 }
