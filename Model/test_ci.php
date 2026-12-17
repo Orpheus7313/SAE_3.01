@@ -1,1 +1,1 @@
-<?php if (
+<?php fonction_inexistante();
