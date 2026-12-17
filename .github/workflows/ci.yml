@@ -55,3 +55,33 @@ jobs:
       - name: Bloquer toute nouvelle erreur
         # Les erreurs déjà présentes sont listées dans phpstan-baseline.neon
         run: composer stan
+
+  base-de-donnees:
+    name: Base de données
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sae
+          POSTGRES_PASSWORD: sae
+          POSTGRES_DB: sae
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U sae -d sae"
+          --health-interval=5s --health-timeout=5s --health-retries=10
+    env:
+      DATABASE_URL: postgresql://sae:sae@127.0.0.1:5432/sae
+    steps:
+      - uses: actions/checkout@v7
+      - name: Créer les tables à partir du script SQL
+        # ON_ERROR_STOP : sans lui, psql continue après une erreur et renvoie 0
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/schema.sql
+      - name: Charger les données de test
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/seed.sql
+      - name: Vérifier que les données sont bien là
+        run: |
+          nb=$(psql "$DATABASE_URL" -tAc "SELECT COUNT(*) FROM utilisateurs")
+          echo "Utilisateurs en base : $nb"
+          test "$nb" -eq 4
