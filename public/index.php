@@ -103,7 +103,7 @@ $routes = [
         'roles'   => [ROLE_ENSEIGNANT_RESPONSABLE],
     ],
     '/absents' => [
-        'file'    => 'View/php/EvalStudents.php',
+        'file'    => 'Representation/EvalStudents.php',
         'methods' => ['GET'],
         'roles'   => [ROLE_ENSEIGNANT_RESPONSABLE],
     ],
