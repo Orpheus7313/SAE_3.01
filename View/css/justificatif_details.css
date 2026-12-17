@@ -1,0 +1,210 @@
+/* Justificatif Details Page Styles - UPHF Professional */
+main.main-content {
+    background: white;
+    padding: 2rem;
+    border-radius: 8px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+main.main-content h1 {
+    font-size: 2rem;
+    color: #0088a0;
+    margin-bottom: 2rem;
+    border-bottom: 3px solid #0088a0;
+    padding-bottom: 1rem;
+}
+
+.justificatif-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.justificatif-list li {
+    background: #f9f9f9;
+    padding: 1.5rem;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    border-left: 4px solid #0088a0;
+    transition: all 0.3s ease;
+}
+
+.justificatif-list li:hover {
+    box-shadow: 0 2px 8px rgba(0, 136, 160, 0.1);
+}
+
+.justificatif-meta {
+    margin-bottom: 1rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.justificatif-meta div {
+    background: white;
+    padding: 0.75rem;
+    border-radius: 4px;
+    border: 1px solid #e0e0e0;
+}
+
+.justificatif-meta strong {
+    color: #0088a0;
+    display: block;
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+}
+
+.justificatif-actions {
+    display: flex;
+    gap: 1rem;
+}
+
+.btn-download {
+    background-color: var(--uphf-teal);
+    color: var(--uphf-white);
+}
+
+.btn-download:hover {
+    background-color: var(--uphf-dark-teal);
+    color: var(--uphf-white);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 136, 160, 0.3);
+}
+
+.btn-return {
+    display: inline-block;
+    padding: 0.75rem 1.5rem;
+    background-color: #d4d4d4;
+    color: #1a1a1a;
+    text-decoration: none;
+    border-radius: 4px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    margin-top: 2rem;
+}
+
+.btn-return:hover {
+    background-color: #b8b8b8;
+}
+
+.no-justificatif {
+    background: #e3f2fd;
+    padding: 1.5rem;
+    border-radius: 4px;
+    color: #0088a0;
+    font-weight: 500;
+    text-align: center;
+    margin: 2rem 0;
+    border-left: 4px solid #0088a0;
+}
+
+.actions-container {
+    margin-top: 15px;
+    display: flex;
+    gap: 10px;
+    /* S'assurer que les boutons d'action restent au-dessus des overlays éventuels */
+    position: relative;
+    z-index: 10001;
+}
+
+.btn-action {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    color: white;
+    /* Forcer la réception des clics et placement front */
+    position: relative;
+    z-index: 10002;
+    pointer-events: auto !important;
+}
+
+.btn-validate {
+    background-color: #2ecc71;
+}
+
+.btn-refuse {
+    background-color: #e74c3c;
+}
+
+.btn-info {
+    background-color: #3498db;
+}
+
+.absence-details {
+    padding: 15px;
+    background: #f8f8fa;
+    border-radius: 10px;
+    margin-bottom: 25px;
+}
+
+.btn-info-submit {
+    background-color: #3498db;
+    color: white;
+}
+
+/* Boutons de confirmation : mêmes couleurs que les boutons d'action */
+.btn-validate-submit {
+    background-color: #2ecc71; /* vert */
+    color: #ffffff;
+}
+
+.btn-refuse-submit {
+    background-color: #e74c3c; /* rouge */
+    color: #ffffff;
+}
+
+/* Hover / focus states pour les boutons de confirmation */
+.btn-validate-submit:hover,
+.btn-validate-submit:focus {
+    background-color: #28b765;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(46,204,113,0.18);
+}
+
+.btn-refuse-submit:hover,
+.btn-refuse-submit:focus {
+    background-color: #d6453a;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(231,76,60,0.18);
+}
+
+.btn-info-submit:hover,
+.btn-info-submit:focus {
+    background-color: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(52,152,219,0.18);
+}
+
+
+@media (max-width: 768px) {
+    main.main-content h1 {
+        font-size: 1.5rem;
+    }
+
+    .justificatif-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .justificatif-actions {
+        flex-direction: column;
+    }
+
+    .btn-download,
+    .btn-return {
+        width: 100%;
+        text-align: center;
+    }
+    .alert-success {
+        background-color: #d4edda;
+        color: #155724;
+        padding: 12px 16px;
+        border-radius: 6px;
+        border: 1px solid #c3e6cb;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+}

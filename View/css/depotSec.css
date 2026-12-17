@@ -1,0 +1,29 @@
+.file-list-sec {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+
+.file-item {
+    padding: .5rem .75rem;
+    border: 1px solid #d4d4d4;
+    border-radius: 6px;
+    background: #fafafa;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.btn-remove {
+    background: #c62828;
+    color: white;
+    border: none;
+    padding: .3rem .6rem;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.btn-remove:hover {
+    background: #b71c1c;
+}
