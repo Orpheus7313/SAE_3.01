@@ -1,0 +1,1 @@
+<?php fonction_inexistante();
