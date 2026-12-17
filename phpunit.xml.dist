@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit colors="true" bootstrap="vendor/autoload.php">
+  <testsuites>
+    <testsuite name="Project">
+      <directory suffix="Test.php">tests</directory>
+    </testsuite>
+  </testsuites>
+
+  <php>
+    <!--
+      Variables d’environnement pour les tests d’intégration.
+      via le script :
+        .\tools\set_test_env.ps1 -Dsn "..." -User "..." -Pass "..."
+    -->
+    <env name="TEST_PG_DSN" value=""/>
+    <env name="TEST_PG_USER" value=""/>
+    <env name="TEST_PG_PASS" value=""/>
+  </php>
+</phpunit>
+

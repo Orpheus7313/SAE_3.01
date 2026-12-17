@@ -1,0 +1,197 @@
+/* History Pages Styles - UPHF Design */
+.controls {
+    background: white;
+    padding: 1.5rem 1.25rem; /* la carte garde un petit padding interne */
+    border-radius: 8px;
+    margin: 0 0 1rem; /* réduit l'écart pour coller aux bords du main */
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+    max-width: none; /* s'étend sur toute la largeur disponible */
+    width: 100%;
+}
+
+/* Filtres */
+.filter-control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 180px;
+}
+
+.filter-control label {
+    font-weight: 600;
+    color: #1a1a1a;
+    font-size: 0.95rem;
+}
+
+/* Champ uniforme : date + select */
+.filter-control select,
+.filter-control input[type="date"] {
+    padding: 0.75rem;
+    border: 2px solid #d4d4d4;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    background-color: white;
+    color: #1a1a1a;
+    cursor: pointer;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Règles pour coller avec la maquette : champs plus aérés */
+.filter-control input[type="date"],
+.filter-control select {
+    min-width: 220px;
+    box-shadow: none;
+}
+
+/* Container de la table pour gérer les coins arrondis */
+.table-container {
+    max-width: none;
+    margin: 0; /* supprimer l'écart entre section et table pour aligner */
+    width: 100%;
+}
+
+/* Table style: en-tête teal arrondi et lignes séparées */
+.absence-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+}
+
+.absence-table thead th {
+    background: var(--uphf-teal);
+    color: #fff;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    font-weight: 700;
+}
+
+.absence-table thead th:first-child { border-top-left-radius: 8px; }
+.absence-table thead th:last-child { border-top-right-radius: 8px; }
+
+.absence-table tbody td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid #f0f0f0;
+    vertical-align: middle;
+}
+
+/* Status cell (dernier column) mise en forme comme sur la maquette */
+.absence-table tbody td.status {
+    /* Si la classe status est appliquée directement sur le <td>,
+       conserver le comportement natif de cellule de table pour
+       assurer un centrage vertical réaliste dans toutes les lignes. */
+    vertical-align: middle;
+    text-align: center;
+    min-width: 90px;
+    padding: 0.6rem 0.9rem;
+}
+
+.absence-table tbody td .status {
+    /* Si la classe status est appliquée à un élément interne (badge),
+       utiliser inline-flex pour centrer son contenu. */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    min-width: 90px;
+    padding: 0.6rem 0.9rem;
+    border-radius: 6px;
+    text-align: center;
+    font-weight: 700;
+}
+
+/* Si un bouton ou un formulaire est placé dans une cellule de statut,
+   s'assurer qu'il est centré et sans marges parasites qui poussent le contenu vers le haut. */
+.absence-table tbody td.status button,
+.absence-table tbody td.status form,
+.absence-table tbody td .status button,
+.absence-table tbody td .status form {
+    margin: 0;
+    padding: 0.45rem 0.9rem; /* conserver un padding cohérent avec les badges */
+    display: inline-block;
+    align-self: center; /* centrer verticalement si parent est flex */
+}
+
+/* Ajustement responsive */
+@media (max-width: 1024px) {
+    .filter-control input[type="date"], .filter-control select { min-width: 160px; }
+    .controls { padding: 1rem; }
+    .table-container { padding: 0 1rem; }
+}
+
+/* Focus */
+.filter-control select:focus,
+.filter-control input[type="date"]:focus {
+    outline: none;
+    border-color: #0088a0;
+    box-shadow: 0 0 5px rgba(0, 136, 160, 0.3);
+}
+
+.filter-control input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    filter: invert(0.3);
+}
+
+/* Table interactions */
+.absence-table tbody tr {
+    cursor: pointer;
+}
+
+/* Statuts */
+.status{
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    text-align: center;
+    min-width: 80px;
+}
+
+.status.EN_ATTENTE {
+    /* Statut en attente : fond gris visible et texte blanc */
+    background-color: #6c757d;
+    color: #ffffff;
+}
+
+.status.VALIDEE {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status.REFUSEE {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.controle{
+    font-weight: 600;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    text-align: center;
+    min-width: 80px;
+}
+
+.controle.Oui {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.controle.Non {
+    background-color: #f1bbbf;
+    color: #721c24;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .controls {
+        flex-direction: column;
+    }
+
+    .filter-control {
+        min-width: unset;
+    }
+}
