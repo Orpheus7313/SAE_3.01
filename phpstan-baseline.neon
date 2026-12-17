@@ -1,0 +1,55 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Variable \$evalsByAbs on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.variable
+			count: 1
+			path: Representation/upload_justificatif.php
+
+		-
+			message: '#^Variable \$pdo in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: Representation/upload_justificatif.php
+
+		-
+			message: '#^Variable \$filterStatut in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 3
+			path: View/php/historique.php
+
+		-
+			message: '#^Variable \$hasJustif in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 1
+			path: View/php/historique.php
+
+		-
+			message: '#^Variable \$page in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 3
+			path: View/php/historique.php
+
+		-
+			message: '#^Variable \$totalPages in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 2
+			path: View/php/historique.php
+
+		-
+			message: '#^Variable \$page in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 3
+			path: View/php/historiqueRP.php
+
+		-
+			message: '#^Variable \$totalPages in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.variable
+			count: 2
+			path: View/php/historiqueRP.php
+
+		-
+			message: '#^Variable \$pdo might not be defined\.$#'
+			identifier: variable.undefined
+			count: 2
+			path: View/php/parametrages.php
