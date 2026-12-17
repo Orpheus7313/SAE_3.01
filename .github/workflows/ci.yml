@@ -85,3 +85,53 @@ jobs:
           nb=$(psql "$DATABASE_URL" -tAc "SELECT COUNT(*) FROM utilisateurs")
           echo "Utilisateurs en base : $nb"
           test "$nb" -eq 4
+
+  tests-de-fumee:
+    name: Tests de fumée
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sae
+          POSTGRES_PASSWORD: sae
+          POSTGRES_DB: sae
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U sae -d sae"
+          --health-interval=5s --health-timeout=5s --health-retries=10
+    env:
+      DATABASE_URL: postgresql://sae:sae@127.0.0.1:5432/sae
+      # Variables lues par Model/Bdd.php
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_NAME: sae
+      DB_USERNAME: sae
+      DB_PASSWORD: sae
+      # Dossier de sessions partagé entre le serveur et tests/smoke-session.php
+      SMOKE_SESSIONS: /tmp/sessions
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - name: Préparer la base
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/schema.sql
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/seed.sql
+      - name: Démarrer le site en arrière-plan
+        run: |
+          mkdir -p "$SMOKE_SESSIONS"
+          php -d display_errors=1 -d html_errors=0 -d error_reporting=-1 \
+              -d session.save_path="$SMOKE_SESSIONS" \
+              -S 127.0.0.1:8000 -t public public/index.php > /tmp/php.log 2>&1 &
+          curl -s -o /dev/null --retry 10 --retry-delay 1 --retry-connrefused http://127.0.0.1:8000/connexion
+      - name: Interroger les pages
+        run: bash tests/smoke.sh
+      - name: Afficher le journal PHP en cas d'échec
+        if: failure()
+        run: cat /tmp/php.log
